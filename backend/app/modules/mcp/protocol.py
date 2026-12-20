@@ -25,9 +25,16 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
-# Newest first; the first entry is what an unknown client version is offered.
-SUPPORTED_PROTOCOL_VERSIONS: tuple[str, ...] = ("2025-06-18", "2025-03-26", "2024-11-05")
-LATEST_PROTOCOL_VERSION = SUPPORTED_PROTOCOL_VERSIONS[0]
+# Discovery advertises both eras. The old initialize exchange must only
+# negotiate a revision that still defines that handshake.
+MODERN_PROTOCOL_VERSION = "2026-07-28"
+LEGACY_PROTOCOL_VERSIONS: tuple[str, ...] = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
+SUPPORTED_PROTOCOL_VERSIONS: tuple[str, ...] = (MODERN_PROTOCOL_VERSION, *LEGACY_PROTOCOL_VERSIONS)
+LATEST_PROTOCOL_VERSION = LEGACY_PROTOCOL_VERSIONS[0]
+META_PROTOCOL_VERSION = "io.modelcontextprotocol/protocolVersion"
+META_CLIENT_CAPABILITIES = "io.modelcontextprotocol/clientCapabilities"
+HEADER_MISMATCH = -32020
+UNSUPPORTED_VERSION = -32022
 
 PARSE_ERROR = -32700
 INVALID_REQUEST = -32600
@@ -50,7 +57,7 @@ class JsonRpcError(Exception):
 
 def negotiate_version(requested: Any) -> str:
     """The version to answer ``initialize`` with: the client's when supported, else the newest."""
-    if isinstance(requested, str) and requested in SUPPORTED_PROTOCOL_VERSIONS:
+    if isinstance(requested, str) and requested in LEGACY_PROTOCOL_VERSIONS:
         return requested
     return LATEST_PROTOCOL_VERSION
 

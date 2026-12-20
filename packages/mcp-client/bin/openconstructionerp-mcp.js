@@ -71,7 +71,31 @@ function idsOf(msg) {
   return list.filter((m) => m && m.id !== undefined && m.id !== null).map((m) => m.id);
 }
 
-export async function forward(endpoint, token, msg, fetchImpl = fetch) {
+const META_VERSION = 'io.modelcontextprotocol/protocolVersion';
+const NEEDS_NAME = { 'tools/call': 'name', 'prompts/get': 'name', 'resources/read': 'uri' };
+
+export function protocolHeaders(msg, legacyVersion) {
+  const version = msg?.params?._meta?.[META_VERSION];
+  if (typeof version !== 'string') {
+    return legacyVersion ? { 'MCP-Protocol-Version': legacyVersion } : {};
+  }
+  const method = msg.method;
+  if (typeof method !== 'string' || !/^[a-z][a-zA-Z0-9_./-]*$/.test(method)
+      || !/^\d{4}-\d{2}-\d{2}$/.test(version)) {
+    throw new Error('Invalid MCP request metadata.');
+  }
+  const headers = { 'MCP-Protocol-Version': version, 'Mcp-Method': method };
+  const field = NEEDS_NAME[method];
+  if (field) {
+    const name = msg.params?.[field];
+    if (typeof name !== 'string' || !name) throw new Error('Missing MCP route name.');
+    headers['Mcp-Name'] = /^[!-~](?:[ -~]*[!-~])?$/.test(name) && !name.startsWith('=?base64?')
+      ? name : `=?base64?${Buffer.from(name, 'utf8').toString('base64')}?=`;
+  }
+  return headers;
+}
+
+export async function forward(endpoint, token, msg, fetchImpl = fetch, legacyVersion = undefined) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
   const ids = idsOf(msg);
@@ -88,6 +112,7 @@ export async function forward(endpoint, token, msg, fetchImpl = fetch) {
         'Content-Type': 'application/json',
         Accept: 'application/json, text/event-stream',
         'User-Agent': `gfd-qsm-mcp/${VERSION}`,
+        ...protocolHeaders(msg, legacyVersion),
       },
       body: JSON.stringify(msg),
       signal: ctrl.signal,
@@ -170,6 +195,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
 
   const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
   let pending = Promise.resolve();
+  let legacyVersion;
   rl.on('line', (line) => {
     if (!line.trim()) return;
     let msg;
@@ -183,7 +209,10 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
     }
     // Answers keep the order of requests, which some clients rely on.
     pending = pending.then(async () => {
-      const answer = await forward(endpoint, opts.token, msg);
+      const answer = await forward(endpoint, opts.token, msg, fetch, legacyVersion);
+      if (msg?.method === 'initialize' && /^(2025-11-25|2025-06-18)$/.test(answer?.result?.protocolVersion || '')) {
+        legacyVersion = answer.result.protocolVersion;
+      }
       if (answer !== null && answer !== undefined) process.stdout.write(JSON.stringify(answer) + '\n');
     });
   });

@@ -1,6 +1,6 @@
 # GFD QSM local MCP bridge
 
-The private source bridge lets a **local** MCP client speak stdio to a running GFD QSM application over loopback. It does not start GFD QSM, expose a hosted endpoint, call a model, or need a GFD model key. Bring your own Claude, Codex or Gemini configuration. See [client setup and read/proposal acceptance](../../docs/api/mcp.md).
+The private source bridge lets a **local** MCP client speak stdio to a running GFD QSM application over loopback. It does not start GFD QSM, expose a hosted endpoint, call a model, or need a GFD model key. Bring your own Claude, Codex, Google Antigravity, or Gemini CLI configuration. No shared model API key is required. See [client setup and read/proposal acceptance](../../docs/api/mcp.md).
 
 Run the checked-out entry point with Node.js 18 or later. Do not use a registry package. The legacy filename is retained for local compatibility:
 
@@ -33,8 +33,18 @@ export GFD_QSM_URL GFD_QSM_MCP_STAGES GFD_QSM_MCP_TOKEN
 exec '/absolute/path/to/node' '/absolute/path/to/GFD-QSM/packages/mcp-client/bin/openconstructionerp-mcp.js' "$@"
 ```
 
-3. In a local terminal run the launcher with `--check` and `--list-tools`. Use the launcher path as the stdio command in the three client examples. It places the secret into the child environment without printing it or supplying it as an argument. Do not run the launcher with shell tracing enabled. For separate client tokens, use distinct local Keychain item names in private launchers.
+3. In a local terminal run the launcher with `--check` and `--list-tools`. Use the launcher path as the stdio command in the local client examples, including [Google Antigravity](../../docs/api/mcp.md#google-antigravity-appide). It places the secret into the child environment without printing it or supplying it as an argument. Do not run the launcher with shell tracing enabled. For separate client tokens, use distinct local Keychain item names in private launchers.
 4. On other platforms, use an approved local secret store or a client environment that inherits the token. Do not assume a GUI app inherits shell variables. If it cannot, use a private launcher for that OS or use a supported CLI client launched from the local environment instead. Never work around missing inheritance by publishing an endpoint.
+
+## Same-machine scope
+
+The Node.js 18+ stdio bridge is a configuration path for macOS, Windows and Linux hosts running GFD QSM locally; it does not certify individual desktop clients or installers. On a client with supported direct Streamable HTTP and a locally injected bearer token, use the [direct local transport](../../docs/api/mcp.md#codex-desktop-stdio-or-direct-http) instead of the bridge. For a remote/cloud client, loopback names its own host, not your GFD QSM Mac or PC. Do not expose, tunnel, or forward the loopback server to make a remote connection.
+
+Use the four-stage listing for authorized measurement work and test each intended workflow independently. `--check` and `--list-tools` prove discovery, not application or compatibility with unrelated MCP extensions.
+
+## Tool-server revisions
+
+The [local GFD QSM tool-server profiles](../../docs/api/mcp.md#tool-server-protocol-profiles) cover stateless `2026-07-28` (`server/discover` plus per-request `params._meta` version and capabilities) and the legacy `initialize` profiles `2025-11-25`, `2025-06-18`, `2025-03-26`, and `2024-11-05`. For modern requests, the bridge carries the matching version, method, and tool name (on a tool call) in the HTTP headers to the local server. This is for discovering and invoking authorized tools and does not add resources, prompts, sampling, tasks, server push, or a hosted endpoint.
 
 ## Options and behavior
 
@@ -44,8 +54,8 @@ exec '/absolute/path/to/node' '/absolute/path/to/GFD-QSM/packages/mcp-client/bin
 | `GFD_QSM_MCP_TOKEN` / `OCERP_MCP_TOKEN` | Token supplied through environment only; `--token-env NAME` selects another variable by name, not value. |
 | `GFD_QSM_MCP_STAGES` / `OCERP_MCP_STAGES` / `--stages` | List `setup,measure,revise,handoff` or use `all`. If omitted, the server applies its default listing. Listing is not authorization. |
 | `OCERP_MCP_TIMEOUT_MS` | Legacy per-request timeout setting; default 60000 ms. |
-| `--check` | Initialize, list tools, and print server/count diagnostics. |
-| `--list-tools` | Initialize and print allowed tool names as JSON. |
+| `--check` | Discover the local tool server (or initialize a legacy server), list tools, and print server/count diagnostics. |
+| `--list-tools` | Discover or initialize the local tool server and print allowed tool names as JSON. |
 
 In stdio mode stdout is reserved for JSON-RPC and diagnostics go to stderr. A desktop client's inability to connect proves neither that the GFD service is down nor that it is exposed elsewhere: first confirm its local process, port, token, and client support. Use synthetic data and revoke temporary tokens after evaluation.
 

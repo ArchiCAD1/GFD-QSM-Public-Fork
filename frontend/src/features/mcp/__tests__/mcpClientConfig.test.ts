@@ -42,6 +42,16 @@ describe('mcpClientConfig', () => {
     });
   });
 
+  it('generates Antigravity local stdio JSON without even a token field', () => {
+    const config = JSON.parse(buildDesktopClientConfig('antigravity', ORIGIN));
+    expect(config.mcpServers[MCP_SERVER_KEY]).toEqual({
+      command: 'node',
+      args: [MCP_BRIDGE_PATH],
+      env: { GFD_QSM_URL: ORIGIN, GFD_QSM_MCP_STAGES: 'setup,measure,revise,handoff' },
+    });
+    expect(() => buildDesktopClientConfig('antigravity', 'https://example.com')).toThrow(RangeError);
+  });
+
   it('generates the local Codex TOML section without a live credential', () => {
     const config = buildDesktopClientConfig('codex', ORIGIN);
     expect(config).toContain('[mcp_servers.gfd-qsm]');

@@ -267,7 +267,7 @@ export function McpSettingsPanel({ origin }: McpSettingsPanelProps) {
         <p className="text-sm text-content-secondary">
           {t('mcp.gfd_desktop_intro', {
             defaultValue:
-              'Run GFD QSM and the client on the same computer with Node.js 18 or newer and the GFD QSM source checkout. The client uses its own model account; GFD QSM supplies no provider API key or public endpoint.',
+              'Run GFD QSM and the client on the same computer with Node.js 18 or newer and the GFD QSM source checkout. The client uses its own model account; GFD QSM supplies no provider API key or public endpoint. The local connection does not mean your client processes model requests locally.',
           })}
         </p>
         <p className="text-sm text-content-secondary">
@@ -287,6 +287,11 @@ export function McpSettingsPanel({ origin }: McpSettingsPanelProps) {
         >
           {t('mcp.gfd_setup_guide', { defaultValue: 'Read the local setup guide' })}
         </a>
+        <p className="text-xs text-content-secondary" data-testid="mcp-external-platform-note">
+          {t('mcp.gfd_external_platforms', {
+            defaultValue: 'External MCP setup does not require Apple Intelligence or a specific macOS version. On Mac, Windows, or Linux, choose a client that supports local MCP on your operating system.',
+          })}
+        </p>
         <details className="rounded border border-border-light px-3 py-2" data-testid="mcp-apple-local-pilot">
           <summary className="cursor-pointer text-sm font-medium text-content-primary">
             {t('mcp.gfd_apple_title', { defaultValue: 'Apple Intelligence on Mac (source pilot)' })}
@@ -294,7 +299,7 @@ export function McpSettingsPanel({ origin }: McpSettingsPanelProps) {
           <p className="mt-2 text-sm text-content-secondary">
             {t('mcp.gfd_apple_intro', {
               defaultValue:
-                'On a supported Mac, the local pilot uses your on-device Apple model with a selected drawing feature. GFD QSM calculates the measurement and keeps it pending until you review it. No model API key is needed. This is not built into the installer.',
+                'This optional source pilot uses the on-device model on supported Apple silicon. If you are on macOS 27.3, Apple Intelligence must still be available and enabled. GFD QSM calculates the measurement and leaves it pending for review. No model API key is needed. The pilot is not built into the installer, and iPad and iPhone are roadmap only.',
             })}
           </p>
           <div className="mt-2 flex flex-wrap gap-4 text-sm font-medium text-oe-blue">
@@ -330,21 +335,50 @@ export function McpSettingsPanel({ origin }: McpSettingsPanelProps) {
                 <option value="claude">Claude Desktop</option>
                 <option value="codex">Codex desktop</option>
                 <option value="gemini">Gemini CLI</option>
+                <option value="antigravity">Google Antigravity</option>
               </select>
             </label>
-            <p className="text-xs text-content-secondary">
-              {desktopClient === 'claude'
-                ? t('mcp.gfd_claude_location', { defaultValue: 'Merge the entry into the mcpServers section of your personal claude_desktop_config.json, then restart Claude Desktop.' })
-                : desktopClient === 'codex'
-                  ? t('mcp.gfd_codex_location', { defaultValue: 'Add this section to your personal ~/.codex/config.toml (not a project config), then reload Codex.' })
-                  : t('mcp.gfd_gemini_location', { defaultValue: 'Merge the entry into the mcpServers section of your personal ~/.gemini/settings.json, then restart Gemini CLI.' })}
-            </p>
-            <p className="text-xs text-content-secondary">
-              {t('mcp.gfd_template_hint', {
-                defaultValue:
-                  'Replace the checkout path with its absolute location and the token placeholder with your MCP token, only in your private client settings. Do not paste the token into chat, logs, or a repository. Use the absolute path to node if the client cannot find it.',
-              })}
-            </p>
+            {desktopClient === 'antigravity' ? (
+              <>
+                <p className="text-xs text-content-secondary">
+                  {t('mcp.gfd_antigravity_location', {
+                    defaultValue:
+                      'In the locally running Google Antigravity App, IDE, or CLI, merge the entry into mcpServers in your personal ~/.gemini/config/mcp_config.json. Replace the checkout path, reload your local client and confirm gfd-qsm is listed. This does not connect ordinary Gemini web chat, Antigravity Remote Agents, or a remote MCP server.',
+                  })}
+                  {' '}
+                  <a
+                    href="https://antigravity.google/docs/mcp/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-oe-blue hover:underline"
+                  >
+                    {t('mcp.gfd_antigravity_guide', { defaultValue: 'Google Antigravity MCP guide' })}
+                  </a>
+                </p>
+                <p className="text-xs text-content-secondary">
+                  {t('mcp.gfd_antigravity_token_setup', {
+                    defaultValue:
+                      'The template contains no token. Supply GFD_QSM_MCP_TOKEN privately to the bridge process through its environment or use a private launcher from the local setup guide. If the desktop client does not inherit the secret, use the launcher; do not put the token into mcp_config.json. Use the absolute path to node if needed.',
+                  })}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-xs text-content-secondary">
+                  {desktopClient === 'claude'
+                    ? t('mcp.gfd_claude_location', { defaultValue: 'Merge the entry into the mcpServers section of your personal claude_desktop_config.json, then restart Claude Desktop.' })
+                    : desktopClient === 'codex'
+                      ? t('mcp.gfd_codex_location', { defaultValue: 'Add this section to your personal ~/.codex/config.toml (not a project config), then reload Codex.' })
+                      : t('mcp.gfd_gemini_location', { defaultValue: 'Merge the entry into the mcpServers section of your personal ~/.gemini/settings.json, then restart Gemini CLI.' })}
+                </p>
+                <p className="text-xs text-content-secondary">
+                  {t('mcp.gfd_template_hint', {
+                    defaultValue:
+                      'Replace the checkout path with its absolute location and the token placeholder with your MCP token, only in your private client settings. Do not paste the token into chat, logs, or a repository. Use the absolute path to node if the client cannot find it.',
+                  })}
+                </p>
+              </>
+            )}
             <pre className="max-h-56 overflow-auto rounded bg-surface-secondary p-2 text-xs" dir="ltr" data-testid="mcp-config">
               {config}
             </pre>

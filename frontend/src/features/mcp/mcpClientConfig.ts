@@ -1,12 +1,12 @@
 // DDC-CWICR-OE: DataDrivenConstruction · OpenConstructionERP​‌‍⁠​‌‍⁠​‌‍⁠​‌‍⁠
 // Copyright (c) 2026 Artem Boiko / DataDrivenConstruction
 /**
- * Local stdio client examples. Templates always use a placeholder; the live
- * credential is handled separately in the one-time token display.
+ * Local stdio examples never contain a live credential. Antigravity does
+ * not place even a token field in its JSON; a private launcher supplies it.
  */
 import { MCP_ENDPOINT_PATH, MCP_WORKFLOW_STAGES } from './api';
 
-export type DesktopMcpClient = 'claude' | 'codex' | 'gemini';
+export type DesktopMcpClient = 'claude' | 'codex' | 'gemini' | 'antigravity';
 export const MCP_SERVER_KEY = 'gfd-qsm';
 export const TOKEN_PLACEHOLDER = '<your-token>';
 export const MCP_BRIDGE_PATH = '<absolute-path-to-GFD-QSM>/packages/mcp-client/bin/openconstructionerp-mcp.js';
@@ -31,6 +31,19 @@ export function localMcpOrigin(value: string): string | null {
 export function buildDesktopClientConfig(client: DesktopMcpClient, origin: string): string {
   const url = localMcpOrigin(origin);
   if (!url) throw new RangeError('GFD QSM desktop setup requires a loopback origin.');
+  if (client === 'antigravity') {
+    // Antigravity starts a local stdio process from command/args/env. Do not
+    // depend on token substitution in its JSON or configure a remote server.
+    return JSON.stringify({
+      mcpServers: {
+        [MCP_SERVER_KEY]: {
+          command: 'node',
+          args: [MCP_BRIDGE_PATH],
+          env: { GFD_QSM_URL: url, GFD_QSM_MCP_STAGES: MCP_STAGE_LIST },
+        },
+      },
+    }, null, 2);
+  }
   const env = { OCERP_URL: url, OCERP_MCP_TOKEN: TOKEN_PLACEHOLDER, OCERP_MCP_STAGES: MCP_STAGE_LIST };
   if (client === 'codex') {
     return [

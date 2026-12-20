@@ -14,7 +14,13 @@ vi.mock('@/shared/lib/api', async () => {
   return { ...actual, apiGet: vi.fn(), apiPut: vi.fn(), apiPost: vi.fn(), apiDelete: vi.fn() };
 });
 
+vi.mock('@/shared/lib/browser', async () => {
+  const actual = await vi.importActual<typeof import('@/shared/lib/browser')>('@/shared/lib/browser');
+  return { ...actual, copyToClipboard: vi.fn(async () => true) };
+});
+
 import * as api from '@/shared/lib/api';
+import { copyToClipboard } from '@/shared/lib/browser';
 import { useFloatingChatStore } from '@/features/erp-chat/useFloatingChat';
 import { McpSettingsPanel } from '../McpSettingsPanel';
 
@@ -91,9 +97,16 @@ describe('McpSettingsPanel', () => {
     renderPanel();
     const pilot = await screen.findByTestId('mcp-apple-local-pilot');
     expect(pilot).not.toHaveAttribute('open');
+    expect(screen.getByTestId('mcp-external-platform-note')).toHaveTextContent(
+      'External MCP setup does not require Apple Intelligence or a specific macOS version.',
+    );
+    expect(screen.getByTestId('mcp-external-platform-note')).toHaveTextContent('Mac, Windows, or Linux');
+    expect(screen.getByRole('combobox', { name: 'AI client' })).toBeEnabled();
     expect(pilot).toHaveTextContent('Apple Intelligence on Mac (source pilot)');
     fireEvent.click(screen.getByText('Apple Intelligence on Mac (source pilot)'));
     expect(pilot).toHaveAttribute('open');
+    expect(pilot).toHaveTextContent('If you are on macOS 27.3');
+    expect(pilot).toHaveTextContent('iPad and iPhone are roadmap only');
     expect(screen.getByRole('link', { name: 'Mac pilot setup' })).toHaveAttribute(
       'href', 'https://github.com/ArchiCAD1/GFD-QSM/blob/main/packages/apple-intelligence/README.md',
     );
@@ -148,7 +161,7 @@ describe('McpSettingsPanel', () => {
     expect(screen.getByTestId('mcp-config')).toBeInTheDocument();
   });
 
-  it('offers three local client formats and uses the running desktop port', async () => {
+  it('offers four local client choices and uses the running desktop port', async () => {
     serve();
     renderPanel();
     expect(await screen.findByTestId('mcp-local-endpoint')).toHaveTextContent('http://127.0.0.1:49157/api/v1/mcp');
@@ -159,9 +172,38 @@ describe('McpSettingsPanel', () => {
     expect(screen.getByTestId('mcp-config')).toHaveTextContent('[mcp_servers.gfd-qsm]');
     fireEvent.change(client, { target: { value: 'gemini' } });
     expect(screen.getByTestId('mcp-config')).toHaveTextContent('"mcpServers"');
+    fireEvent.change(client, { target: { value: 'antigravity' } });
+    expect(screen.getByText(/personal ~\/\.gemini\/config\/mcp_config\.json/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Google Antigravity MCP guide' })).toHaveAttribute(
+      'href', 'https://antigravity.google/docs/mcp/',
+    );
+    expect(screen.getByRole('combobox', { name: 'AI client' })).toHaveValue('antigravity');
     expect(screen.getByRole('link', { name: 'Read the local setup guide' })).toHaveAttribute(
       'href', 'https://github.com/ArchiCAD1/GFD-QSM/blob/main/docs/api/mcp.md',
     );
+  });
+
+  it('never copies the displayed credential or a remote endpoint into Antigravity config', async () => {
+    serve();
+    apiPost.mockResolvedValue({ ...TOKEN, token: 'oe_example_test_fixture' });
+    renderPanel();
+    fireEvent.change(screen.getByRole('combobox', { name: 'AI client' }), { target: { value: 'antigravity' } });
+    const starter = screen.getByRole('button', { name: 'Create read-only starter token' });
+    await waitFor(() => expect(starter).toBeEnabled());
+    fireEvent.click(starter);
+    expect(await screen.findByTestId('mcp-revealed')).toHaveTextContent('oe_example_test_fixture');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copy configuration template' }));
+    const copied = vi.mocked(copyToClipboard).mock.calls[0]?.[0];
+    expect(copied).toBeDefined();
+    const entry = JSON.parse(copied ?? '').mcpServers['gfd-qsm'];
+    expect(entry.env).toEqual({
+      GFD_QSM_URL: 'http://127.0.0.1:49157',
+      GFD_QSM_MCP_STAGES: 'setup,measure,revise,handoff',
+    });
+    expect(entry).not.toHaveProperty('serverUrl');
+    expect(entry).not.toHaveProperty('headers');
+    expect(copied).not.toMatch(/oe_example_test_fixture|<your-token>|MCP_TOKEN/);
   });
 
   it('creates a short-lived starter with no proposal privileges', async () => {

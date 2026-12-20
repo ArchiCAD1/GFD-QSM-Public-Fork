@@ -18,6 +18,8 @@ Mounted at ``/api/v1/mcp``:
 
 from __future__ import annotations
 
+import base64
+import binascii
 import json
 import logging
 import uuid
@@ -30,8 +32,16 @@ from fastapi.responses import JSONResponse
 from app.dependencies import CurrentUserId, RequirePermission, SessionDep
 from app.modules.mcp.auth import McpAuthError, resolve_principal
 from app.modules.mcp.protocol import (
+    HEADER_MISMATCH,
+    INVALID_PARAMS,
     INVALID_REQUEST,
+    LEGACY_PROTOCOL_VERSIONS,
+    META_CLIENT_CAPABILITIES,
+    META_PROTOCOL_VERSION,
+    METHOD_NOT_FOUND,
+    MODERN_PROTOCOL_VERSION,
     PARSE_ERROR,
+    UNSUPPORTED_VERSION,
     SUPPORTED_PROTOCOL_VERSIONS,
     error_message,
 )
@@ -77,6 +87,54 @@ def _rpc_error(status_code: int, code: int, message: str, data: Any = None, **he
     return JSONResponse(status_code=status_code, content=error_message(None, code, message, data), headers=headers)
 
 
+def _modern_error(body: Any, error: int, message: str, data: Any = None) -> JSONResponse:
+    raw_id = body.get("id") if isinstance(body, dict) else None
+    msg_id = raw_id if type(raw_id) in (int, str) else None
+    return JSONResponse(
+        status_code=400, content=error_message(msg_id, error, message, data),
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+def _decode_name(value: str | None) -> str | None:
+    prefix, suffix = "=?base64?", "?="
+    if value and value.startswith(prefix):
+        if not value.endswith(suffix):
+            return None
+        try:
+            return base64.b64decode(value[len(prefix):-len(suffix)], validate=True).decode("utf-8")
+        except (ValueError, UnicodeError, binascii.Error):
+            return None
+    return value
+
+
+def _validate_modern(request: Request, body: Any) -> JSONResponse | None:
+    if not isinstance(body, dict) or body.get("jsonrpc") != "2.0" or not isinstance(body.get("method"), str):
+        return _modern_error(body, INVALID_REQUEST, "Send one JSON-RPC request or notification per POST.")
+    if "id" in body and type(body["id"]) not in (int, str):
+        return _modern_error(body, INVALID_REQUEST, "'id' must be a string or integer.")
+    params = body.get("params")
+    meta = params.get("_meta") if isinstance(params, dict) else None
+    if not isinstance(meta, dict) or not isinstance(meta.get(META_PROTOCOL_VERSION), str):
+        return _modern_error(body, INVALID_PARAMS, f"params._meta must contain {META_PROTOCOL_VERSION}.")
+    version = meta[META_PROTOCOL_VERSION]
+    header = request.headers.get("mcp-protocol-version")
+    method = body["method"]
+    if version != header or request.headers.get("mcp-method") != method:
+        return _modern_error(body, HEADER_MISMATCH, "MCP protocol-version or method header does not match the request.")
+    if version != MODERN_PROTOCOL_VERSION:
+        return _modern_error(body, UNSUPPORTED_VERSION, "Unsupported protocol version.",
+                             {"supported": list(SUPPORTED_PROTOCOL_VERSIONS), "requested": version})
+    if not isinstance(meta.get(META_CLIENT_CAPABILITIES), dict):
+        return _modern_error(body, INVALID_PARAMS, f"params._meta must contain object {META_CLIENT_CAPABILITIES}.")
+    name_key = {"tools/call": "name", "prompts/get": "name", "resources/read": "uri"}.get(method)
+    if name_key is not None:
+        name = params.get(name_key)
+        if not isinstance(name, str) or not name or _decode_name(request.headers.get("mcp-name")) != name:
+            return _modern_error(body, HEADER_MISMATCH, "Mcp-Name must match the requested tool, prompt, or resource.")
+    return None
+
+
 @router.post("", include_in_schema=False, response_model=None)
 @router.post("/", response_model=None, summary="MCP endpoint (streamable HTTP, JSON responses)")
 async def mcp_endpoint(request: Request, session: SessionDep) -> Response:
@@ -84,10 +142,6 @@ async def mcp_endpoint(request: Request, session: SessionDep) -> Response:
     if not _origin_allowed(request):
         return _rpc_error(403, INVALID_REQUEST, "Origin not allowed.")
     version = request.headers.get("mcp-protocol-version")
-    if version and version not in SUPPORTED_PROTOCOL_VERSIONS:
-        return _rpc_error(
-            400, INVALID_REQUEST, f"Unsupported MCP-Protocol-Version: {version}", list(SUPPORTED_PROTOCOL_VERSIONS)
-        )
     try:
         principal = await resolve_principal(request, session)
     except McpAuthError as exc:
@@ -109,6 +163,18 @@ async def mcp_endpoint(request: Request, session: SessionDep) -> Response:
     except (ValueError, UnicodeDecodeError):
         return _rpc_error(400, PARSE_ERROR, "Parse error.")
 
+    params = body.get("params") if isinstance(body, dict) else None
+    meta = params.get("_meta") if isinstance(params, dict) else None
+    has_modern_meta = isinstance(meta, dict) and META_PROTOCOL_VERSION in meta
+    modern = (
+        has_modern_meta or request.headers.get("mcp-method") is not None
+        or (version is not None and version not in LEGACY_PROTOCOL_VERSIONS)
+    )
+    if modern:
+        validation = _validate_modern(request, body)
+        if validation is not None:
+            return validation
+
     from app.core import cost_scope, rls
     from app.core.tenant_scope import resolve_tenant_id
 
@@ -116,7 +182,9 @@ async def mcp_endpoint(request: Request, session: SessionDep) -> Response:
     owned_by_middleware = cost_scope.in_request()
     cost_token = cost_scope.bind_caller(principal.user_id)
     try:
-        dispatcher = McpServer(session, principal, parse_stages(request.query_params.get("stages"))).dispatcher()
+        dispatcher = McpServer(
+            session, principal, parse_stages(request.query_params.get("stages")),
+        ).dispatcher(modern=modern)
         answer = await dispatcher.handle_body(body)
     finally:
         if not owned_by_middleware:
@@ -126,6 +194,17 @@ async def mcp_endpoint(request: Request, session: SessionDep) -> Response:
     if answer is None:
         return Response(status_code=202)
     status_code = 429 if dispatcher.rate_limited and not isinstance(answer, list) else 200
+    if modern and isinstance(answer, dict):
+        if "result" in answer:
+            result = answer["result"]
+            result["resultType"] = "complete"
+            if body["method"] in ("server/discover", "tools/list"):
+                result.update(ttlMs=0, cacheScope="private")
+            if body["method"] == "tools/list":
+                result["tools"].sort(key=lambda tool: tool["name"])
+        elif answer.get("error", {}).get("code") == METHOD_NOT_FOUND:
+            status_code = 404
+        return JSONResponse(status_code=status_code, content=answer, headers={"Cache-Control": "no-store"})
     return JSONResponse(status_code=status_code, content=answer)
 
 

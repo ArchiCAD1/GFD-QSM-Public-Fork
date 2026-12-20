@@ -108,16 +108,29 @@ class McpServer:
         self.principal = principal
         self.stages = stages or principal.default_stages or DEFAULT_STAGES
 
-    def dispatcher(self) -> Dispatcher:
+    def dispatcher(self, *, modern: bool = False) -> Dispatcher:
         """A dispatcher bound to this caller."""
-        return Dispatcher(
-            {
-                "initialize": self.initialize,
-                "ping": self.ping,
-                "tools/list": self.tools_list,
-                "tools/call": self.tools_call,
-            }
-        )
+        methods = {
+            "ping": self.ping,
+            "tools/list": self.tools_list,
+            "tools/call": self.tools_call,
+        }
+        if modern:
+            methods["server/discover"] = self.discover
+        else:
+            methods["initialize"] = self.initialize
+        return Dispatcher(methods)
+
+    async def discover(self, _params: dict[str, Any]) -> dict[str, Any]:
+        """Identify the stateless tool surface, without expanding caller scope."""
+        return {
+            "supportedVersions": list(SUPPORTED_PROTOCOL_VERSIONS),
+            "capabilities": {"tools": {"listChanged": False}},
+            "_meta": {"io.modelcontextprotocol/serverInfo": {
+                "name": SERVER_NAME, "title": SERVER_TITLE, "version": _app_version(),
+            }},
+            "instructions": SERVER_INSTRUCTIONS,
+        }
 
     async def initialize(self, params: dict[str, Any]) -> dict[str, Any]:
         """Version negotiation and capabilities (tools only)."""

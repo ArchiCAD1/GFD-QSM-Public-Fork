@@ -122,3 +122,29 @@ test('desktop diagnostic lists authorized tools with the full stages and no toke
     server.close();
   }
 });
+
+test('a modern stdio client receives a stateless response with routing headers carried to HTTP', async () => {
+  const { protocolHeaders } = await import('../bin/openconstructionerp-mcp.js');
+  const version = '2026-07-28';
+  const frame = { jsonrpc: '2.0', id: 7, method: 'tools/call',
+    params: { name: 'get_boq', _meta: {
+      'io.modelcontextprotocol/protocolVersion': version,
+      'io.modelcontextprotocol/clientCapabilities': {},
+    } } };
+  assert.deepEqual(protocolHeaders(frame), {
+    'MCP-Protocol-Version': version, 'Mcp-Method': 'tools/call', 'Mcp-Name': 'get_boq',
+  });
+  assert.deepEqual(protocolHeaders({ method: 'ping' }, '2025-11-25'), { 'MCP-Protocol-Version': '2025-11-25' });
+  assert.match(protocolHeaders({ ...frame, params: { ...frame.params, name: 'café' } })['Mcp-Name'], /^=\?base64\?.*\?=$/);
+  const result = await forward('http://127.0.0.1:9000/api/v1/mcp', 'test-token', frame,
+    async (_url, init) => {
+      assert.equal(init.headers['Mcp-Method'], 'tools/call');
+      assert.equal(init.headers['Mcp-Name'], 'get_boq');
+      assert.equal(init.headers['MCP-Protocol-Version'], version);
+      assert.deepEqual(JSON.parse(init.body), frame);
+      return new Response(JSON.stringify({ jsonrpc: '2.0', id: 7, result: { resultType: 'complete' } }), {
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+  assert.deepEqual(result, { jsonrpc: '2.0', id: 7, result: { resultType: 'complete' } });
+});

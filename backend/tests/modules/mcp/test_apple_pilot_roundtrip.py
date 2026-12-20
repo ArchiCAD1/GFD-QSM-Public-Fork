@@ -38,6 +38,9 @@ async def test_source_apple_pilot_reads_real_geometry_and_only_queues_one_propos
     pdf_path = tmp_path / "synthetic-closed-room.pdf"
     pdf = canvas.Canvas(str(pdf_path), pagesize=(1400, 1000))
     pdf.rect(100, 100, 1000, 500, stroke=1, fill=0)
+    pdf.rect(100, 650, 500, 200, stroke=1, fill=0)
+    for x in (120, 160, 200, 240):
+        pdf.rect(x, 900, 8, 8, stroke=1, fill=0)
     pdf.save()
     sheet.file_path = str(pdf_path)
     sheet.page_scales = {"byPage": {"1": {"pixelsPerUnit": 100, "unitLabel": "m"}}}
@@ -47,7 +50,7 @@ async def test_source_apple_pilot_reads_real_geometry_and_only_queues_one_propos
 
     async def classify(intent):
         seen.append(intent)
-        return "area"
+        return "count" if intent.startswith("Count") else "area"
 
     monkeypatch.setattr(pilot, "classify_intent", classify)
     endpoint = socket.socket()
@@ -65,10 +68,15 @@ async def test_source_apple_pilot_reads_real_geometry_and_only_queues_one_propos
         mcp.initialize()
         selected = pilot.SheetSelection(str(project.id), str(sheet.id), 1)
         page = pilot._selected_page(mcp, selected)
-        outline, = [x for x in page["features"] if x["kind"] == "outline"]
+        outlines = [x for x in page["features"] if x["kind"] == "outline"]
+        group, = [x for x in page["features"] if x["kind"] == "symbols"]
+        assert len(outlines) == 2
+        outline = outlines[0]
         result = pilot.propose(mcp, selected, outline["id"], "Measure the area of this outline")
         again = pilot.propose(mcp, selected, outline["id"], "Measure the area of this outline")
-        return result, again
+        batch = pilot.propose(mcp, selected, [row["id"] for row in outlines], "Measure both selected room areas")
+        count = pilot.propose(mcp, selected, group["id"], "Count the selected markers")
+        return result, again, batch, count
 
     try:
         for _ in range(100):
@@ -78,18 +86,22 @@ async def test_source_apple_pilot_reads_real_geometry_and_only_queues_one_propos
                 await task
             await asyncio.sleep(0.01)
         assert server.started
-        first, replay = await asyncio.to_thread(run_pilot)
+        first, replay, batch, count = await asyncio.to_thread(run_pilot)
     finally:
         server.should_exit = True
         await asyncio.wait_for(task, timeout=5)
         endpoint.close()
 
-    assert seen == ["Measure the area of this outline"] * 2
+    assert seen == ["Measure the area of this outline"] * 2 + ["Measure both selected room areas", "Count the selected markers"]
     assert first["status"] == "proposed"
     assert replay["action_id"] == first["action_id"] and replay["replayed"] is True
     assert (await session.execute(select(func.count(TakeoffMeasurement.id)))).scalar_one() == 0
     rows = (
         await session.execute(select(ChatAction).where(ChatAction.source == "mcp"))
     ).scalars().all()
-    assert len(rows) == 1 and rows[0].status == "proposed"
-    assert rows[0].payload["shapes"][0]["value"] == 50
+    assert len(rows) == 3 and all(row.status == "proposed" for row in rows)
+    by_id = {str(row.id): row for row in rows}
+    assert by_id[first["action_id"]].payload["shapes"][0]["value"] == 50
+    assert sorted(shape["value"] for shape in by_id[batch["action_id"]].payload["shapes"]) == [10, 50]
+    assert count["detected_markers"] == 4
+    assert sum(shape["value"] for shape in by_id[count["action_id"]].payload["shapes"]) == 4

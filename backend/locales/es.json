@@ -1572,7 +1572,7 @@
         "no_data_heading": "No hay datos disponibles",
         "no_data_body": "Este informe se generó con una instantánea de datos vacía. Compruebe que los módulos de origen (finanzas, programación, seguridad, etc.) devolvieron datos para el proyecto seleccionado.",
         "no_data_body_short": "Este informe se generó con una instantánea de datos vacía. Compruebe que los módulos de origen devolvieron datos para el proyecto seleccionado.",
-        "footer_generated_by": "Generado por OpenConstructionERP el {timestamp}.",
+        "footer_generated_by": "Generado por {product} el {timestamp}.",
         "worksheet_name": "Informe",
         "pdf_subject": "Informe de proyecto",
         "overall_progress": "Avance general",

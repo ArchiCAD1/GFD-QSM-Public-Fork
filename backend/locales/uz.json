@@ -1588,7 +1588,7 @@
         "no_data_heading": "Ma'lumot mavjud emas",
         "no_data_body": "Ushbu hisobot bo'sh ma'lumotlar nusxasi bilan yaratilgan. Tanlangan loyiha uchun manba modullar (moliya, jadval, xavfsizlik va boshqalar) ma'lumot qaytarganini tekshiring.",
         "no_data_body_short": "Ushbu hisobot bo'sh ma'lumotlar nusxasi bilan yaratilgan. Tanlangan loyiha uchun manba modullar ma'lumot qaytarganini tekshiring.",
-        "footer_generated_by": "OpenConstructionERP tomonidan {timestamp} da yaratildi.",
+        "footer_generated_by": "{product} tomonidan {timestamp} da yaratildi.",
         "worksheet_name": "Hisobot",
         "pdf_subject": "Loyiha hisoboti",
         "overall_progress": "Umumiy progress",

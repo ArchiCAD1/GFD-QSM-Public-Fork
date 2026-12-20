@@ -1572,7 +1572,7 @@
         "no_data_heading": "Aucune donnée disponible",
         "no_data_body": "Ce rapport a été généré à partir d'un instantané de données vide. Vérifiez que les modules sources (finances, planning, sécurité, etc.) ont renvoyé des données pour le projet sélectionné.",
         "no_data_body_short": "Ce rapport a été généré à partir d'un instantané de données vide. Vérifiez que les modules sources ont renvoyé des données pour le projet sélectionné.",
-        "footer_generated_by": "Généré par OpenConstructionERP le {timestamp}.",
+        "footer_generated_by": "Généré par {product} le {timestamp}.",
         "worksheet_name": "Rapport",
         "pdf_subject": "Rapport de projet",
         "overall_progress": "Avancement global",

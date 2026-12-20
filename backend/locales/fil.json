@@ -1572,7 +1572,7 @@
         "no_data_heading": "Walang available na datos",
         "no_data_body": "Nilikha ang ulat na ito gamit ang walang lamang snapshot ng datos. Suriin kung nagbalik ng datos ang mga pinagmulang module (pananalapi, iskedyul, kaligtasan, atbp.) para sa napiling proyekto.",
         "no_data_body_short": "Nilikha ang ulat na ito gamit ang walang lamang snapshot ng datos. Suriin kung nagbalik ng datos ang mga pinagmulang module para sa napiling proyekto.",
-        "footer_generated_by": "Nilikha ng OpenConstructionERP noong {timestamp}.",
+        "footer_generated_by": "Nilikha ng {product} noong {timestamp}.",
         "worksheet_name": "Ulat",
         "pdf_subject": "Ulat ng Proyekto",
         "overall_progress": "Kabuuang Progreso",

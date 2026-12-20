@@ -15,5 +15,14 @@ describe('desktop MCP privacy notice', () => {
   it('keeps regional Spanish readable and Traditional Chinese in its own script', () => {
     expect(desktopMcpPrivacyNotice('es-CO')).toBe(desktopMcpPrivacyNotice('es'));
     expect(desktopMcpPrivacyNotice('zh-HK')).not.toBe(desktopMcpPrivacyNotice('zh'));
+    expect(desktopMcpPrivacyNotice('zh-Hant-TW')).toBe(desktopMcpPrivacyNotice('zh-HK'));
+  });
+
+  it('uses English for missing or unsupported locale codes, not an inherited property', () => {
+    const english = desktopMcpPrivacyNotice('en');
+    expect(desktopMcpPrivacyNotice()).toBe(english);
+    expect(desktopMcpPrivacyNotice('')).toBe(english);
+    expect(desktopMcpPrivacyNotice('unknown')).toBe(english);
+    expect(desktopMcpPrivacyNotice('constructor')).toBe(english);
   });
 });

@@ -1572,7 +1572,7 @@
         "no_data_heading": "Brak danych",
         "no_data_body": "Raport wygenerowano z pustego zestawu danych. Sprawdź, czy moduły źródłowe (finanse, harmonogram, bezpieczeństwo itd.) zwróciły dane dla wybranego projektu.",
         "no_data_body_short": "Raport wygenerowano z pustego zestawu danych. Sprawdź, czy moduły źródłowe zwróciły dane dla wybranego projektu.",
-        "footer_generated_by": "Wygenerowano przez OpenConstructionERP: {timestamp}.",
+        "footer_generated_by": "Wygenerowano przez {product}: {timestamp}.",
         "worksheet_name": "Raport",
         "pdf_subject": "Raport projektu",
         "overall_progress": "Ogólny postęp",

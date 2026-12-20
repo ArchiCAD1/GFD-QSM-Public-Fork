@@ -1579,7 +1579,7 @@
         "no_data_heading": "אין נתונים זמינים",
         "no_data_body": "דוח זה נוצר עם תמונת נתונים ריקה. יש לוודא שמודולי המקור (כספים, לוח זמנים, בטיחות וכו') החזירו נתונים עבור הפרויקט שנבחר.",
         "no_data_body_short": "דוח זה נוצר עם תמונת נתונים ריקה. יש לוודא שמודולי המקור החזירו נתונים עבור הפרויקט שנבחר.",
-        "footer_generated_by": "נוצר על ידי OpenConstructionERP בתאריך {timestamp}.",
+        "footer_generated_by": "נוצר על ידי {product} בתאריך {timestamp}.",
         "worksheet_name": "דוח",
         "pdf_subject": "דוח פרויקט",
         "overall_progress": "התקדמות כללית",

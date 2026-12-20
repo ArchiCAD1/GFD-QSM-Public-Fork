@@ -161,6 +161,16 @@ def test_german_reaches_the_chrome_the_labels_and_the_lang_attribute() -> None:
     assert "<td>Ja</td>" in doc
 
 
+@pytest.mark.parametrize("locale", cat.SUPPORTED_REPORT_LOCALES)
+def test_report_footer_names_the_product_and_interpolates_the_timestamp(locale: str) -> None:
+    assert "{product}" in cat._STRINGS[locale]["footer_generated_by"]
+    footer = _html(locale).split('<footer class="report-footer">', 1)[1].split("</footer>", 1)[0]
+    assert "GFD QSM" in footer
+    assert _META["generated_at"] in footer
+    assert "{product}" not in footer
+    assert "{timestamp}" not in footer
+
+
 def test_russian_empty_snapshot_notice_is_russian() -> None:
     doc = _html("ru", snapshot={})
     assert '<html lang="ru">' in doc

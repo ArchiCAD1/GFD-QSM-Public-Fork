@@ -1572,7 +1572,7 @@
         "no_data_heading": "Ingen data tilgængelige",
         "no_data_body": "Denne rapport blev genereret med et tomt datagrundlag. Kontrollér, at kildemodulerne (økonomi, tidsplan, sikkerhed osv.) returnerede data for det valgte projekt.",
         "no_data_body_short": "Denne rapport blev genereret med et tomt datagrundlag. Kontrollér, at kildemodulerne returnerede data for det valgte projekt.",
-        "footer_generated_by": "Genereret af OpenConstructionERP kl. {timestamp}.",
+        "footer_generated_by": "Genereret af {product} kl. {timestamp}.",
         "worksheet_name": "Rapport",
         "pdf_subject": "Projektrapport",
         "overall_progress": "Samlet fremdrift",

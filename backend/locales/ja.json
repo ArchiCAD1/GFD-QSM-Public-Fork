@@ -1572,7 +1572,7 @@
         "no_data_heading": "データがありません",
         "no_data_body": "このレポートは空のデータスナップショットから作成されました。選択したプロジェクトについて、元のモジュール（財務、工程、安全など）がデータを返しているかご確認ください。",
         "no_data_body_short": "このレポートは空のデータスナップショットから作成されました。選択したプロジェクトについて、元のモジュールがデータを返しているかご確認ください。",
-        "footer_generated_by": "OpenConstructionERP により {timestamp} に作成されました。",
+        "footer_generated_by": "{product} により {timestamp} に作成されました。",
         "worksheet_name": "レポート",
         "pdf_subject": "プロジェクトレポート",
         "overall_progress": "全体進捗",

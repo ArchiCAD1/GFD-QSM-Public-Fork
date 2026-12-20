@@ -1572,7 +1572,7 @@
         "no_data_heading": "Sem dados disponíveis",
         "no_data_body": "Este relatório foi gerado com um instantâneo de dados vazio. Verifique se os módulos de origem (finanças, cronograma, segurança, etc.) devolveram dados para o projeto selecionado.",
         "no_data_body_short": "Este relatório foi gerado com um instantâneo de dados vazio. Verifique se os módulos de origem devolveram dados para o projeto selecionado.",
-        "footer_generated_by": "Gerado pelo OpenConstructionERP em {timestamp}.",
+        "footer_generated_by": "Gerado pelo {product} em {timestamp}.",
         "worksheet_name": "Relatório",
         "pdf_subject": "Relatório de projeto",
         "overall_progress": "Progresso global",

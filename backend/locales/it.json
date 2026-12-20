@@ -1572,7 +1572,7 @@
         "no_data_heading": "Nessun dato disponibile",
         "no_data_body": "Questa relazione è stata generata con un'istantanea di dati vuota. Verificare che i moduli di origine (contabilità, programma, sicurezza, ecc.) abbiano restituito dati per il progetto selezionato.",
         "no_data_body_short": "Questa relazione è stata generata con un'istantanea di dati vuota. Verificare che i moduli di origine abbiano restituito dati per il progetto selezionato.",
-        "footer_generated_by": "Generato da OpenConstructionERP il {timestamp}.",
+        "footer_generated_by": "Generato da {product} il {timestamp}.",
         "worksheet_name": "Relazione",
         "pdf_subject": "Relazione di progetto",
         "overall_progress": "Avanzamento complessivo",

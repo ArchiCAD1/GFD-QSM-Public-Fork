@@ -1572,7 +1572,7 @@
         "no_data_heading": "Inga data tillgängliga",
         "no_data_body": "Denna rapport genererades med en tom datasnapshot. Kontrollera att källmodulerna (ekonomi, tidplan, säkerhet m.fl.) returnerade data för det valda projektet.",
         "no_data_body_short": "Denna rapport genererades med en tom datasnapshot. Kontrollera att källmodulerna returnerade data för det valda projektet.",
-        "footer_generated_by": "Genererad av OpenConstructionERP {timestamp}.",
+        "footer_generated_by": "Genererad av {product} {timestamp}.",
         "worksheet_name": "Rapport",
         "pdf_subject": "Projektrapport",
         "overall_progress": "Total framdrift",

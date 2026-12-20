@@ -1572,7 +1572,7 @@
         "no_data_heading": "暂无数据",
         "no_data_body": "本报告基于空的数据快照生成。请核实所选项目的源模块（财务、进度计划、安全等）是否返回了数据。",
         "no_data_body_short": "本报告基于空的数据快照生成。请核实源模块是否返回了所选项目的数据。",
-        "footer_generated_by": "由 OpenConstructionERP 生成于 {timestamp}。",
+        "footer_generated_by": "由 {product} 生成于 {timestamp}。",
         "worksheet_name": "报告",
         "pdf_subject": "项目报告",
         "overall_progress": "总体进度",

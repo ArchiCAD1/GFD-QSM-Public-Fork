@@ -1572,7 +1572,7 @@
         "no_data_heading": "Nincs elérhető adat",
         "no_data_body": "Ez a jelentés üres adatpillanatképpel készült. Ellenőrizze, hogy a forrásmodulok (pénzügy, ütemterv, munkavédelem stb.) adatot szolgáltattak-e a kiválasztott projekthez.",
         "no_data_body_short": "Ez a jelentés üres adatpillanatképpel készült. Ellenőrizze, hogy a forrásmodulok adatot szolgáltattak-e a kiválasztott projekthez.",
-        "footer_generated_by": "Készítette: OpenConstructionERP, {timestamp}.",
+        "footer_generated_by": "Készítette: {product}, {timestamp}.",
         "worksheet_name": "Jelentés",
         "pdf_subject": "Projektjelentés",
         "overall_progress": "Összesített előrehaladás",

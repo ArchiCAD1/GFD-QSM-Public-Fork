@@ -1572,7 +1572,7 @@
         "no_data_heading": "Ingen data tilgjengelig",
         "no_data_body": "Denne rapporten ble generert med et tomt datautdrag. Kontroller at kildemodulene (økonomi, fremdrift, HMS osv.) returnerte data for valgt prosjekt.",
         "no_data_body_short": "Denne rapporten ble generert med et tomt datautdrag. Kontroller at kildemodulene returnerte data for valgt prosjekt.",
-        "footer_generated_by": "Generert av OpenConstructionERP {timestamp}.",
+        "footer_generated_by": "Generert av {product} {timestamp}.",
         "worksheet_name": "Rapport",
         "pdf_subject": "Prosjektrapport",
         "overall_progress": "Samlet fremdrift",

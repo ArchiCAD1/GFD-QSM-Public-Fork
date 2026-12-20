@@ -1572,7 +1572,7 @@
         "no_data_heading": "Tidak ada data",
         "no_data_body": "Laporan ini dibuat dengan snapshot data yang kosong. Periksa apakah modul sumber (keuangan, jadwal, keselamatan, dan lainnya) mengembalikan data untuk proyek yang dipilih.",
         "no_data_body_short": "Laporan ini dibuat dengan snapshot data yang kosong. Periksa apakah modul sumber mengembalikan data untuk proyek yang dipilih.",
-        "footer_generated_by": "Dibuat oleh OpenConstructionERP pada {timestamp}.",
+        "footer_generated_by": "Dibuat oleh {product} pada {timestamp}.",
         "worksheet_name": "Laporan",
         "pdf_subject": "Laporan Proyek",
         "overall_progress": "Kemajuan Keseluruhan",

@@ -1572,7 +1572,7 @@
         "no_data_heading": "Geen gegevens beschikbaar",
         "no_data_body": "Dit rapport is gegenereerd met een lege gegevensmomentopname. Controleer of de brongegevens (financiën, planning, veiligheid, enz.) gegevens hebben geleverd voor het geselecteerde project.",
         "no_data_body_short": "Dit rapport is gegenereerd met een lege gegevensmomentopname. Controleer of de brongegevens gegevens hebben geleverd voor het geselecteerde project.",
-        "footer_generated_by": "Gegenereerd door OpenConstructionERP op {timestamp}.",
+        "footer_generated_by": "Gegenereerd door {product} op {timestamp}.",
         "worksheet_name": "Rapport",
         "pdf_subject": "Projectrapport",
         "overall_progress": "Totale voortgang",

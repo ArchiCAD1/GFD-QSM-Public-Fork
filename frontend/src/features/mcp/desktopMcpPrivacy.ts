@@ -48,7 +48,7 @@ export function desktopMcpPrivacyNotice(locale?: string): string {
   const code = locale?.toLowerCase() ?? 'en';
   if (code === 'zh-hk' || code.startsWith('zh-hant')) return warning['zh-HK'];
   const base = code.split('-')[0];
-  return Object.prototype.hasOwnProperty.call(warning, base)
+  return base !== undefined && Object.prototype.hasOwnProperty.call(warning, base)
     ? warning[base as keyof typeof warning]
     : warning.en;
 }

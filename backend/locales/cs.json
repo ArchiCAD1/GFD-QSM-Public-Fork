@@ -1572,7 +1572,7 @@
         "no_data_heading": "Žádná data",
         "no_data_body": "Tato zpráva byla vygenerována s prázdným datovým snímkem. Ověřte, zda zdrojové moduly (finance, harmonogram, bezpečnost apod.) vrátily data pro vybraný projekt.",
         "no_data_body_short": "Tato zpráva byla vygenerována s prázdným datovým snímkem. Ověřte, zda zdrojové moduly vrátily data pro vybraný projekt.",
-        "footer_generated_by": "Vygenerováno systémem OpenConstructionERP: {timestamp}.",
+        "footer_generated_by": "Vygenerováno systémem {product}: {timestamp}.",
         "worksheet_name": "Zpráva",
         "pdf_subject": "Projektová zpráva",
         "overall_progress": "Celkový postup",

@@ -1572,7 +1572,7 @@
         "no_data_heading": "Andmed puuduvad",
         "no_data_body": "See aruanne genereeriti tühja andmeseisuga. Kontrollige, kas allikmoodulid (finants, graafik, ohutus jt) tagastasid andmed valitud projekti kohta.",
         "no_data_body_short": "See aruanne genereeriti tühja andmeseisuga. Kontrollige, kas allikmoodulid tagastasid valitud projekti kohta andmed.",
-        "footer_generated_by": "Genereeris OpenConstructionERP ajahetkel {timestamp}.",
+        "footer_generated_by": "Genereeris {product} ajahetkel {timestamp}.",
         "worksheet_name": "Aruanne",
         "pdf_subject": "Projekti aruanne",
         "overall_progress": "Üldine edenemine",

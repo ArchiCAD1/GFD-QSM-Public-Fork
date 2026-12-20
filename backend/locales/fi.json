@@ -1572,7 +1572,7 @@
         "no_data_heading": "Tietoja ei ole saatavilla",
         "no_data_body": "Tämä raportti luotiin tyhjällä tietokuvalla. Tarkista, että lähdemoduulit (talous, aikataulu, työturvallisuus jne.) palauttivat tietoja valitulle projektille.",
         "no_data_body_short": "Tämä raportti luotiin tyhjällä tietokuvalla. Tarkista, että lähdemoduulit palauttivat tietoja valitulle projektille.",
-        "footer_generated_by": "Luonut OpenConstructionERP {timestamp}.",
+        "footer_generated_by": "Luonut {product} {timestamp}.",
         "worksheet_name": "Raportti",
         "pdf_subject": "Projektiraportti",
         "overall_progress": "Kokonaisedistyminen",

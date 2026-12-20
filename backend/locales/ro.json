@@ -1572,7 +1572,7 @@
         "no_data_heading": "Nu există date disponibile",
         "no_data_body": "Acest raport a fost generat cu un instantaneu de date gol. Verificați dacă modulele sursă (finanțe, grafic, siguranță etc.) au returnat date pentru proiectul selectat.",
         "no_data_body_short": "Acest raport a fost generat cu un instantaneu de date gol. Verificați dacă modulele sursă au returnat date pentru proiectul selectat.",
-        "footer_generated_by": "Generat de OpenConstructionERP la {timestamp}.",
+        "footer_generated_by": "Generat de {product} la {timestamp}.",
         "worksheet_name": "Raport",
         "pdf_subject": "Raport de proiect",
         "overall_progress": "Progres general",

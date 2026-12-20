@@ -1572,7 +1572,7 @@
         "no_data_heading": "데이터가 없습니다",
         "no_data_body": "이 보고서는 빈 데이터 스냅샷으로 생성되었습니다. 선택한 프로젝트에 대해 원본 모듈(재무, 공정, 안전 등)이 데이터를 반환했는지 확인하십시오.",
         "no_data_body_short": "이 보고서는 빈 데이터 스냅샷으로 생성되었습니다. 선택한 프로젝트에 대해 원본 모듈이 데이터를 반환했는지 확인하십시오.",
-        "footer_generated_by": "OpenConstructionERP에서 {timestamp}에 생성됨.",
+        "footer_generated_by": "{product}에서 {timestamp}에 생성됨.",
         "worksheet_name": "보고서",
         "pdf_subject": "프로젝트 보고서",
         "overall_progress": "전체 공정률",

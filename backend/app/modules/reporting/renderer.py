@@ -76,6 +76,7 @@ from __future__ import annotations
 import html
 from typing import Any
 
+from app.core.product_brand import PRODUCT_NAME
 from app.modules.reporting.report_translations import (
     DEFAULT_REPORT_LOCALE,
     field_label,
@@ -191,7 +192,9 @@ class ReportRenderer:
                 "</p></section>"
             )
 
-        footer = tr(locale, "footer_generated_by", timestamp=html.escape(generated_at))
+        footer = tr(
+            locale, "footer_generated_by", product=html.escape(PRODUCT_NAME), timestamp=html.escape(generated_at)
+        )
         parts.extend(
             [
                 "</main>",

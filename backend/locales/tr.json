@@ -1548,7 +1548,7 @@
         "no_data_heading": "Veri mevcut değil",
         "no_data_body": "Bu rapor boş bir veri anlık görüntüsüyle oluşturuldu. Seçilen proje için kaynak modüllerin (finans, takvim, iş güvenliği vb.) veri döndürüp döndürmediğini kontrol edin.",
         "no_data_body_short": "Bu rapor boş bir veri anlık görüntüsüyle oluşturuldu. Seçilen proje için kaynak modüllerin veri döndürüp döndürmediğini kontrol edin.",
-        "footer_generated_by": "OpenConstructionERP tarafından {timestamp} tarihinde oluşturuldu.",
+        "footer_generated_by": "{product} tarafından {timestamp} tarihinde oluşturuldu.",
         "worksheet_name": "Rapor",
         "pdf_subject": "Proje Raporu",
         "overall_progress": "Genel İlerleme",

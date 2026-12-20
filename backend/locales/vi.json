@@ -1572,7 +1572,7 @@
         "no_data_heading": "Không có dữ liệu",
         "no_data_body": "Báo cáo này được tạo từ ảnh chụp dữ liệu rỗng. Hãy kiểm tra xem các module nguồn (tài chính, tiến độ, an toàn, v.v.) có trả về dữ liệu cho dự án đã chọn hay không.",
         "no_data_body_short": "Báo cáo này được tạo từ ảnh chụp dữ liệu rỗng. Hãy kiểm tra xem các module nguồn có trả về dữ liệu cho dự án đã chọn hay không.",
-        "footer_generated_by": "Được tạo bởi OpenConstructionERP lúc {timestamp}.",
+        "footer_generated_by": "Được tạo bởi {product} lúc {timestamp}.",
         "worksheet_name": "Báo cáo",
         "pdf_subject": "Báo cáo dự án",
         "overall_progress": "Tiến độ tổng thể",

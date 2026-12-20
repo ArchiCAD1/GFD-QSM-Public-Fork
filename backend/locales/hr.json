@@ -1572,7 +1572,7 @@
         "no_data_heading": "Nema dostupnih podataka",
         "no_data_body": "Ovo izvješće generirano je s praznim skupom podataka. Provjerite jesu li izvorni moduli (financije, raspored, sigurnost itd.) vratili podatke za odabrani projekt.",
         "no_data_body_short": "Ovo izvješće generirano je s praznim skupom podataka. Provjerite jesu li izvorni moduli vratili podatke za odabrani projekt.",
-        "footer_generated_by": "Generirao OpenConstructionERP, {timestamp}.",
+        "footer_generated_by": "Generirao {product}, {timestamp}.",
         "worksheet_name": "Izvješće",
         "pdf_subject": "Izvješće o projektu",
         "overall_progress": "Ukupni napredak",

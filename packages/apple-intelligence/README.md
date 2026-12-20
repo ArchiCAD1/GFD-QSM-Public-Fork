@@ -8,17 +8,22 @@ This is an optional source-checkout pilot, not a bundled macOS feature. It runs 
 
 **Acceptance target:** [macOS 27.3 Golden Gate](https://developer.apple.com/news/releases/release-20261214e), not iOS 27.3. The SDK's compatibility floor is not the same as a validated build. The pilot does not require or use Siri, Siri AI, Private Cloud Compute, or Apple's image and server-model APIs.
 
-Apple lists these prerequisites for its [Foundation Models SDK for Python](https://apple.github.io/python-apple-fm-sdk/index.html): Apple silicon, macOS 26 or later, Xcode 26 or later with the agreements accepted, and Python 3.10 or later. Turn on Apple Intelligence and allow its on-device model to finish downloading. Use native ARM Python rather than Python running through Rosetta. For this pilot, install the optional SDK only into an isolated environment:
+On an Apple silicon Mac running macOS 27 or later, turn on Apple Intelligence and allow its on-device model to finish downloading. Run the pilot with native ARM Python 3.10 or later. The pilot first checks Apple’s built-in [`fm` command](https://developer.apple.com/videos/play/wwdc2026/334/?time=176). If present, use it without an SDK virtual environment or a model key:
 
 ```bash
 cd /absolute/path/to/GFD-QSM
+python3 packages/apple-intelligence/gfd_qsm_apple.py status --smoke-test
+```
+
+The pilot calls Apple's on-device default and neither selects `--model pcc` nor falls back to any cloud service. The short intent is passed to a local process; do not put confidential information or a token in this text. The process does not inherit the GFD token. If the system tool is absent, the optional [Apple Python SDK](https://apple.github.io/python-apple-fm-sdk/index.html) works on supported Apple silicon with macOS 26+, native Python 3.10+, and Xcode 26+ with its agreements accepted:
+
+```bash
 python3 -m venv "$HOME/.venvs/gfd-qsm-apple"
-/bin/bash -c 'source "$HOME/.venvs/gfd-qsm-apple/bin/activate" &&
-  python -m pip install "apple-fm-sdk==0.2.3"'
+"$HOME/.venvs/gfd-qsm-apple/bin/python" -m pip install "apple-fm-sdk==0.2.3"
 "$HOME/.venvs/gfd-qsm-apple/bin/python" packages/apple-intelligence/gfd_qsm_apple.py status --smoke-test
 ```
 
-`status` needs no app token. It reports the installed macOS version, whether it matches the acceptance target, and whether the on-device model is available. Add `--smoke-test` to also classify a built-in synthetic instruction on that Mac without connecting to GFD QSM. If unavailable, it exits with status 3 and gives a reason; it does not fall back to another provider. PDF feature discovery uses only the Python standard library and can run without the Apple SDK.
+`status` needs no GFD token. It reports the OS, the macOS 27.3 acceptance target and the selected on-device engine. For the built-in engine it performs one synthetic local classification; `--smoke-test` requests the same check for the SDK. If Apple’s system tool is present but unavailable or returns invalid output, the pilot refuses the operation instead of switching engines or providers. Feature discovery itself needs only Python’s standard library.
 
 ## 2. Connect to your own local app
 
@@ -29,7 +34,7 @@ python3 -m venv "$HOME/.venvs/gfd-qsm-apple"
 Run this example from the checkout root, substituting your actual port and UUIDs:
 
 ```bash
-PYTHON="$HOME/.venvs/gfd-qsm-apple/bin/python"
+PYTHON=python3  # use the venv Python instead if the optional SDK is needed
 PILOT=packages/apple-intelligence/gfd_qsm_apple.py
 export GFD_QSM_MCP_URL='http://127.0.0.1:8080/api/v1/mcp/'
 export GFD_QSM_MCP_TOKEN="$(/usr/bin/security find-generic-password -s 'GFD QSM MCP' -a 'gfd-qsm' -w)"

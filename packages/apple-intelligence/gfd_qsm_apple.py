@@ -10,7 +10,10 @@ import math
 import os
 import platform
 import re
+import subprocess
 import sys
+import tempfile
+from pathlib import Path
 import uuid
 from dataclasses import dataclass
 from urllib.parse import urlsplit
@@ -67,7 +70,64 @@ def _apple_model():
     return sdk, model
 
 
+def _system_fm() -> Path | None:
+    """Consider only Apple's system executable, not a user PATH override."""
+    if platform.system() != "Darwin" or platform.machine() != "arm64":
+        return None
+    try:
+        major = int(platform.mac_ver()[0].split(".", 1)[0])
+    except ValueError:
+        return None
+    if major < 27:
+        return None
+    path = Path("/usr/bin/fm")
+    return path if path.is_file() and os.access(path, os.X_OK) else None
+
+
+def _classify_with_fm(executable: Path, intent: str) -> str:
+    # The official macOS 27 command uses the on-device model by default.
+    # Never accept a model/command flag from the user or environment. In
+    # particular, do not send the MCP token to a child process.
+    env = {k: os.environ[k] for k in ("HOME", "USER", "LOGNAME", "TMPDIR", "LANG", "LC_ALL")
+           if k in os.environ}
+    env["PATH"] = "/usr/bin:/bin:/usr/sbin:/sbin"
+
+    def invoke(args: list[str], timeout: int) -> dict:
+        r = subprocess.run(
+            [str(executable), *args], env=env, capture_output=True,
+            timeout=timeout, check=True, text=True, encoding="utf-8",
+        )
+        if len(r.stdout) > 32_768:
+            raise ValueError("Apple returned an oversized response")
+        out = json.loads(r.stdout)
+        if not isinstance(out, dict):
+            raise ValueError("Apple did not return an object")
+        return out
+
+    try:
+        schema = invoke(["schema", "object", "--name", "GFDQSMIntent", "--string", "operation"], 10)
+        with tempfile.TemporaryDirectory(prefix="gfd-qsm-apple-") as directory:
+            schema_path = Path(directory) / "intent.json"
+            schema_path.write_text(json.dumps(schema), encoding="utf-8")
+            result = invoke([
+                "respond", "--instructions", INSTRUCTIONS +
+                " Return operation as exactly area, length, count, or unsupported.",
+                "Takeoff intent: " + intent, "--schema", str(schema_path),
+            ], 45)
+    except (OSError, subprocess.SubprocessError, ValueError) as exc:
+        raise PilotError(
+            "system_model_unavailable",
+            "Apple's on-device fm tool could not complete the request. Check Apple Intelligence; no proposal was sent.",
+        ) from exc
+    operation = result.get("operation")
+    return operation if isinstance(operation, str) and operation in OPERATIONS else "unsupported"
+
+
 async def classify_intent(intent: str) -> str:
+    executable = _system_fm()
+    if executable is not None:
+        # A failing system model fails closed, not over to another provider.
+        return await asyncio.to_thread(_classify_with_fm, executable, intent)
     sdk, model = _apple_model()
     try:
         @sdk.generable("One takeoff operation for the selected features")
@@ -429,8 +489,10 @@ def _status(smoke_test: bool) -> int:
         "macos_version": release or None, "acceptance_target": TARGET_MACOS,
         "matches_acceptance_target": release == TARGET_MACOS or release.startswith(TARGET_MACOS + "."),
     }
+    native_fm = _system_fm() is not None
+    checked_model = smoke_test or native_fm
     try:
-        if smoke_test:
+        if checked_model:
             operation = asyncio.run(classify_intent("Measure the length of the selected line"))
             if operation != "length":
                 raise PilotError("smoke_test_failed", "The on-device model did not classify the synthetic line as length.")
@@ -440,7 +502,9 @@ def _status(smoke_test: bool) -> int:
         print(json.dumps({**details, "available": False, "error": exc.code, "message": str(exc)}))
         return 3
     print(json.dumps({
-        **details, "available": True, "runtime": "on_device", "guided_smoke_test": "passed" if smoke_test else "not_run",
+        **details, "available": True, "runtime": "on_device",
+        "engine": "system_fm" if native_fm else "python_sdk",
+        "guided_smoke_test": "passed" if checked_model else "not_run",
     }))
     return 0
 

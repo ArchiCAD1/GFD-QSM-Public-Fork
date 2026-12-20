@@ -3,6 +3,8 @@ import contextlib
 import copy
 import io
 import json
+from pathlib import Path
+import subprocess
 from email.message import Message
 from types import SimpleNamespace
 import unittest
@@ -244,13 +246,13 @@ class AppleModelTests(unittest.TestCase):
 
     def test_27_3_target_smoke_reports_separately_from_availability_without_mcp(self):
         output = io.StringIO()
-        with patch.object(pilot.platform, "system", return_value="Darwin"), patch.object(pilot.platform, "mac_ver", return_value=("27.3.1", (), "")), patch.object(pilot, "classify_intent", AsyncMock(return_value="length")) as local, patch.object(pilot, "LocalMcp") as mcp, contextlib.redirect_stdout(output):
+        with patch.object(pilot.platform, "system", return_value="Darwin"), patch.object(pilot.platform, "mac_ver", return_value=("27.3.1", (), "")), patch.object(pilot, "_system_fm", return_value=None), patch.object(pilot, "classify_intent", AsyncMock(return_value="length")) as local, patch.object(pilot, "LocalMcp") as mcp, contextlib.redirect_stdout(output):
             self.assertEqual(pilot.main(["status", "--smoke-test"]), 0)
         local.assert_awaited_once()
         mcp.assert_not_called()
         self.assertEqual(json.loads(output.getvalue()), {
             "available": True, "runtime": "on_device", "guided_smoke_test": "passed", "macos_version": "27.3.1",
-            "acceptance_target": "27.3", "matches_acceptance_target": True,
+            "acceptance_target": "27.3", "matches_acceptance_target": True, "engine": "python_sdk",
         })
 
     def test_unavailable_model_is_explicit_and_has_no_token_or_connection(self):
@@ -332,6 +334,32 @@ class TransportTests(unittest.TestCase):
         conn.assert_not_called()
         with self.assertRaises(pilot.PilotError):
             pilot.LocalMcp(pilot.LocalEndpoint("127.0.0.1", 12345), "invalid\r\nheader")
+
+
+class SystemFmTests(unittest.TestCase):
+    def test_native_runtime_does_not_call_sdk_or_share_the_mcp_token(self):
+        seen = []
+        def respond(args, **kw):
+            seen.append((args, kw["env"]))
+            self.assertNotIn("GFD_QSM_MCP_TOKEN", kw["env"])
+            self.assertNotIn("--model", args)
+            if args[1] == "schema":
+                return SimpleNamespace(stdout='{"type":"object"}')
+            schema = Path(args[args.index("--schema") + 1])
+            self.assertTrue(schema.is_file())
+            self.assertIn("Takeoff intent: Measure the area", args)
+            return SimpleNamespace(stdout='{"operation":"area"}')
+        with patch.object(pilot, "_system_fm", return_value=Path("/usr/bin/fm")),              patch.object(pilot, "_apple_model") as sdk,              patch.object(pilot.subprocess, "run", side_effect=respond),              patch.dict(pilot.os.environ, {"GFD_QSM_MCP_TOKEN":"private-test-token"}):
+            self.assertEqual(asyncio.run(pilot.classify_intent("Measure the area")), "area")
+        self.assertEqual([args[1] for args, _ in seen], ["schema", "respond"])
+        sdk.assert_not_called()
+
+    def test_system_failure_does_not_switch_to_another_engine(self):
+        with patch.object(pilot, "_system_fm", return_value=Path("/usr/bin/fm")),              patch.object(pilot, "_apple_model") as sdk,              patch.object(pilot.subprocess, "run", side_effect=subprocess.CalledProcessError(1, "fm")):
+            with self.assertRaises(pilot.PilotError) as cm:
+                asyncio.run(pilot.classify_intent("Measure this line"))
+        self.assertEqual(cm.exception.code, "system_model_unavailable")
+        sdk.assert_not_called()
 
 
 if __name__ == "__main__":

@@ -4153,16 +4153,16 @@ exports[`Visual Regression - Logo > Logo - large with animation 1`] = `
     <img
       alt=""
       aria-hidden="true"
-      class="block h-full w-full select-none dark:hidden"
+      class="block h-full w-full select-none object-contain rounded-[15%] dark:hidden"
       draggable="false"
-      src="/brand/erp/erp-mark-light.svg"
+      src="/brand/gfd/company-logo.png"
     />
     <img
       alt=""
       aria-hidden="true"
-      class="block h-full w-full select-none hidden dark:block"
+      class="block h-full w-full select-none object-contain rounded-[15%] hidden dark:block"
       draggable="false"
-      src="/brand/erp/erp-mark-dark.svg"
+      src="/brand/gfd/company-logo.png"
     />
   </span>
 </div>
@@ -4177,16 +4177,16 @@ exports[`Visual Regression - Logo > Logo - small 1`] = `
     <img
       alt=""
       aria-hidden="true"
-      class="block h-full w-full select-none dark:hidden"
+      class="block h-full w-full select-none object-contain rounded-[15%] dark:hidden"
       draggable="false"
-      src="/brand/erp/erp-mark-light.svg"
+      src="/brand/gfd/company-logo.png"
     />
     <img
       alt=""
       aria-hidden="true"
-      class="block h-full w-full select-none hidden dark:block"
+      class="block h-full w-full select-none object-contain rounded-[15%] hidden dark:block"
       draggable="false"
-      src="/brand/erp/erp-mark-dark.svg"
+      src="/brand/gfd/company-logo.png"
     />
   </span>
 </div>
@@ -4195,7 +4195,7 @@ exports[`Visual Regression - Logo > Logo - small 1`] = `
 exports[`Visual Regression - Logo > LogoWithText - default 1`] = `
 <div>
   <span
-    aria-label="OpenConstructionERP"
+    aria-label="GFD QSM"
     class="inline-flex items-center gap-2"
     role="img"
   >
@@ -4206,16 +4206,16 @@ exports[`Visual Regression - Logo > LogoWithText - default 1`] = `
       <img
         alt=""
         aria-hidden="true"
-        class="block h-full w-full select-none dark:hidden"
+        class="block h-full w-full select-none object-contain rounded-[15%] dark:hidden"
         draggable="false"
-        src="/brand/erp/erp-mark-light.svg"
+        src="/brand/gfd/company-logo.png"
       />
       <img
         alt=""
         aria-hidden="true"
-        class="block h-full w-full select-none hidden dark:block"
+        class="block h-full w-full select-none object-contain rounded-[15%] hidden dark:block"
         draggable="false"
-        src="/brand/erp/erp-mark-dark.svg"
+        src="/brand/gfd/company-logo.png"
       />
     </span>
     <span
@@ -4225,12 +4225,12 @@ exports[`Visual Regression - Logo > LogoWithText - default 1`] = `
       <span
         class="font-normal"
       >
-        OpenConstruction
+        GFD 
       </span>
       <span
         class="font-semibold"
       >
-        ERP
+        QSM
       </span>
     </span>
   </span>
@@ -4240,7 +4240,7 @@ exports[`Visual Regression - Logo > LogoWithText - default 1`] = `
 exports[`Visual Regression - Logo > LogoWithText - without version 1`] = `
 <div>
   <span
-    aria-label="OpenConstructionERP"
+    aria-label="GFD QSM"
     class="inline-flex items-center gap-2"
     role="img"
   >
@@ -4251,16 +4251,16 @@ exports[`Visual Regression - Logo > LogoWithText - without version 1`] = `
       <img
         alt=""
         aria-hidden="true"
-        class="block h-full w-full select-none dark:hidden"
+        class="block h-full w-full select-none object-contain rounded-[15%] dark:hidden"
         draggable="false"
-        src="/brand/erp/erp-mark-light.svg"
+        src="/brand/gfd/company-logo.png"
       />
       <img
         alt=""
         aria-hidden="true"
-        class="block h-full w-full select-none hidden dark:block"
+        class="block h-full w-full select-none object-contain rounded-[15%] hidden dark:block"
         draggable="false"
-        src="/brand/erp/erp-mark-dark.svg"
+        src="/brand/gfd/company-logo.png"
       />
     </span>
     <span
@@ -4270,12 +4270,12 @@ exports[`Visual Regression - Logo > LogoWithText - without version 1`] = `
       <span
         class="font-normal"
       >
-        OpenConstruction
+        GFD 
       </span>
       <span
         class="font-semibold"
       >
-        ERP
+        QSM
       </span>
     </span>
   </span>

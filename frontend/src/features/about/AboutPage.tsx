@@ -13,7 +13,7 @@ import {
 export function AboutPage() {
   const { t } = useTranslation();
   return (
-    <main className="mx-auto max-w-4xl space-y-8 px-6 py-10">
+    <div className="space-y-5 animate-fade-in">
       <section className="space-y-3">
         <h1><LogoWithText size="xl" /></h1>
         <p>{GFD_COMPANY_NAME}</p>
@@ -34,6 +34,6 @@ export function AboutPage() {
           <li><a className="underline" href={GFD_REPOSITORY_URL + '/blob/main/NOTICE'}>{t('about.third_party_notice', { defaultValue: 'Full NOTICE, component by component' })}</a></li>
         </ul>
       </section>
-    </main>
+    </div>
   );
 }

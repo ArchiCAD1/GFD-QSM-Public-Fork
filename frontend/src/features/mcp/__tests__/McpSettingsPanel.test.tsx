@@ -8,6 +8,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import i18next from 'i18next';
 
 vi.mock('@/shared/lib/api', async () => {
   const actual = await vi.importActual<typeof import('@/shared/lib/api')>('@/shared/lib/api');
@@ -97,7 +98,7 @@ describe('McpSettingsPanel', () => {
     renderPanel();
     const pilot = await screen.findByTestId('mcp-apple-local-pilot');
     expect(pilot).not.toHaveAttribute('open');
-    expect(screen.getByTestId('mcp-external-platform-note')).toHaveTextContent('macOS · Windows · Linux');
+    expect(screen.getByTestId('mcp-external-platform-note')).toHaveTextContent('macOS, Windows, Linux');
     expect(screen.getByTestId('mcp-provider-notice')).toHaveTextContent(/AI provider may receive project data/);
     expect(screen.getByRole('combobox', { name: 'AI clients (MCP)' })).toBeEnabled();
     expect(pilot).toHaveTextContent('Apple Intelligence · macOS 27.3');
@@ -106,10 +107,39 @@ describe('McpSettingsPanel', () => {
     expect(screen.getByRole('link', { name: 'Source code · macOS' })).toHaveAttribute(
       'href', 'https://github.com/ArchiCAD1/GFD-QSM/blob/main/packages/apple-intelligence/README.md',
     );
-    expect(screen.getByRole('link', { name: 'Documentation · iPad / iPhone' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Documentation · iPad, iPhone' })).toHaveAttribute(
       'href', 'https://github.com/ArchiCAD1/GFD-QSM/blob/main/docs/apple-platform-support.md',
     );
     expect(apiPost).not.toHaveBeenCalled();
+  });
+
+  it('formats visible workflow and platform lists in the reader language without changing client data', async () => {
+    serve();
+    if (!i18next.isInitialized) await i18next.init({ lng: 'en', resources: {}, initAsync: false });
+    const previousLanguage = i18next.language;
+    try {
+      await i18next.changeLanguage('ja');
+      renderPanel();
+      const stageText = screen.getByTestId('mcp-workflow-stages');
+      const platforms = screen.getByTestId('mcp-external-platform-note');
+      fireEvent.click(screen.getByText('Apple Intelligence · macOS 27.3'));
+      const mobileLink = screen.getByRole('link', { name: 'Documentation · iPad、iPhone' });
+      expect(stageText).toHaveTextContent('setup、measure、revise、handoff');
+      expect(platforms).toHaveTextContent('macOS、Windows、Linux');
+      expect(mobileLink).toBeInTheDocument();
+      expect(JSON.parse(screen.getByTestId('mcp-config').textContent ?? '')).toHaveProperty('mcpServers');
+
+      apiPost.mockResolvedValue({ ...TOKEN, id: 't-2', name: 'IDE', token: 'oe_the_secret' });
+      await screen.findByText('Laptop');
+      fireEvent.change(screen.getByTestId('mcp-token-name'), { target: { value: 'IDE' } });
+      fireEvent.click(screen.getByTestId('mcp-create-token'));
+      await waitFor(() => expect(apiPost).toHaveBeenCalledWith(
+        '/v1/mcp/tokens/',
+        expect.objectContaining({ stages: ['setup', 'measure', 'revise', 'handoff'] }),
+      ));
+    } finally {
+      await i18next.changeLanguage(previousLanguage);
+    }
   });
 
   it('lists the tools with their kind and marks a tool whose module is off', async () => {

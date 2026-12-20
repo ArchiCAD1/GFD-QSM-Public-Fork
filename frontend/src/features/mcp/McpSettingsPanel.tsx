@@ -19,7 +19,7 @@ import { Badge, Button, Card, ConfirmDialog, Input } from '@/shared/ui';
 import type { BadgeVariant } from '@/shared/ui';
 import { copyToClipboard } from '@/shared/lib/browser';
 import { GFD_REPOSITORY_URL } from '@/shared/lib/gfdBrand';
-import { fmtDate } from '@/shared/lib/formatters';
+import { fmtDate, fmtList } from '@/shared/lib/formatters';
 import { useConfirm } from '@/shared/hooks/useConfirm';
 import { useToastStore } from '@/stores/useToastStore';
 import { listChatActions } from '@/features/erp-chat/actions/api';
@@ -285,7 +285,7 @@ export function McpSettingsPanel({ origin }: McpSettingsPanelProps) {
           {t('nav.docs', { defaultValue: 'Documentation' })} · MCP
         </a>
         <p className="text-xs text-content-secondary" data-testid="mcp-external-platform-note">
-          {DESKTOP_PLATFORMS.join(' · ')}
+          {fmtList(DESKTOP_PLATFORMS)}
         </p>
         <details className="rounded border border-border-light px-3 py-2" data-testid="mcp-apple-local-pilot">
           <summary className="cursor-pointer text-sm font-medium text-content-primary">
@@ -306,7 +306,7 @@ export function McpSettingsPanel({ origin }: McpSettingsPanelProps) {
               rel="noopener noreferrer"
               className="hover:underline"
             >
-              {t('nav.docs', { defaultValue: 'Documentation' })} · {APPLE_MOBILE_PLATFORMS.join(' / ')}
+              {t('nav.docs', { defaultValue: 'Documentation' })} · {fmtList(APPLE_MOBILE_PLATFORMS)}
             </a>
           </div>
         </details>
@@ -316,7 +316,7 @@ export function McpSettingsPanel({ origin }: McpSettingsPanelProps) {
               {t('settings.desktop_server_url_label', { defaultValue: 'Server address' })}:{' '}
               <code dir="ltr" data-testid="mcp-local-endpoint">{mcpEndpointUrl(localOrigin)}</code>
               {' · '}
-              <code dir="ltr" data-testid="mcp-workflow-stages">{MCP_WORKFLOW_STAGES.join(', ')}</code>
+              <code dir="ltr" data-testid="mcp-workflow-stages">{fmtList(MCP_WORKFLOW_STAGES)}</code>
             </p>
             <label className="flex flex-wrap items-center gap-2 text-sm text-content-primary">
               {t('mcp.title', { defaultValue: 'AI clients (MCP)' })}

@@ -4,7 +4,10 @@ import { AboutPage } from './AboutPage';
 
 describe('GFD QSM About', () => {
   it('shows company identity, fork resources, and the license and attribution notices', () => {
-    render(<AboutPage />);
+    render(<main><AboutPage /></main>);
+    // The AppLayout owns the sole main landmark and page spacing.
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+    expect(screen.getByRole('main')).toContainElement(screen.getByRole('heading', { level: 1 }));
     expect(screen.getByText('Gerardo Faustin Designs Limited')).toBeInTheDocument();
     const links = screen.getAllByRole('link');
     expect(links).toHaveLength(6);

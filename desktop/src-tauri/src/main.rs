@@ -1078,7 +1078,7 @@ fn set_backend_silent_notice(handle: &tauri::AppHandle, shown: bool) {
         let text = js_escape(
             "The application backend has not answered for about two minutes. It may be working \
 through a long operation, such as a large import, and this notice will disappear as soon as it \
-responds. If the window stays unusable, close it and start OpenConstructionERP again.",
+responds. If the window stays unusable, close it and start GFD QSM again.",
         );
         format!(
             "(function(){{\
@@ -1128,8 +1128,8 @@ const LIVENESS_SILENT_STRIKES: u32 = 12;
 /// What to say when a server this machine was running has gone.
 const LOCAL_BACKEND_LOST_DETAIL: &str =
     "Nothing is listening on the local address any more, so this window can no longer load or \
-save anything. Please close it and start OpenConstructionERP again. If this keeps happening, \
-send the log file to info@datadrivenconstruction.io. Installation help: https://openconstructionerp.com/install-help";
+save anything. Please close it and start GFD QSM again. If this keeps happening, \
+share a reviewed log privately with the GFD QSM repository owner. Setup guide: https://github.com/ArchiCAD1/GFD-QSM/blob/main/DEVELOPING.md";
 
 /// What to say when a server somewhere else has gone.
 ///
@@ -1141,7 +1141,7 @@ fn remote_backend_lost_detail(url: &str) -> String {
     format!(
         "The server at {url} is no longer answering, so this window can no longer load or save \
 anything. Check that the server is running and that this computer can still reach it, then \
-start OpenConstructionERP again. You can also switch back to a server on this computer from \
+start GFD QSM again. You can also switch back to a server on this computer from \
 the tray icon menu."
     )
 }
@@ -2346,7 +2346,7 @@ fn new_shutdown_token() -> String {
 /// simply did not say it.
 fn startup_timeout_message(stage: Option<&(String, String)>, kind: &TimeoutKind) -> String {
     let tail = "Please close this window and try again. If the problem persists, please send the \
-log file to info@datadrivenconstruction.io. Installation help: https://openconstructionerp.com/install-help";
+log file to the GFD QSM repository owner privately after reviewing it for sensitive details. Setup guide: https://github.com/ArchiCAD1/GFD-QSM/blob/main/DEVELOPING.md";
 
     // Said before anything is asked about the stage, because this is the one
     // case where there cannot be a stage: nothing was ever reported. It is a
@@ -2529,7 +2529,7 @@ server is running and reachable from here."
         // because the address is almost right and the user is about to stare at
         // it looking for a typo that is not there.
         return Err(
-            "Something answered at that address, but it is not an OpenConstructionERP server. \
+            "Something answered at that address, but it is not a compatible GFD QSM server. \
 Check that the address is complete, including any folder the server is published under."
                 .to_string(),
         );
@@ -2673,7 +2673,7 @@ fn report_remote_unreachable(
     reason: &str,
 ) {
     let message = format!(
-        "Could not reach the OpenConstructionERP server at {base_url}, which is configured in \
+        "Could not reach the configured GFD QSM server at {base_url}, which is configured in \
 {}. {reason} Use the button below to run a server on this computer instead.",
         source.describe()
     );
@@ -3740,7 +3740,7 @@ fn legacy_leftovers_sentence(root: &str, found: &LegacyLeftovers) -> String {
         " Earlier versions of this application unpacked themselves into {root} and did not \
 clear up after themselves, leaving {floor}{} folders there that hold {floor}{}. Their names \
 begin with {EXTRACTION_PREFIX}, no program is running out of the ones counted here, and \
-deleting them with OpenConstructionERP closed frees that space. This version unpacks into a \
+deleting them with GFD QSM closed frees that space. This version unpacks into a \
 folder it clears up on its own, so they will not come back.",
         found.directories,
         human_bytes(found.bytes)
@@ -3826,7 +3826,7 @@ fn cause_is_a_full_disk(cause: &str) -> bool {
 fn full_disk_message(notes: &str) -> String {
     format!(
         "The drive ran out of space while the application was starting, so its backend could \
-not finish. Free some space and start OpenConstructionERP again.{notes}"
+not finish. Free some space and start GFD QSM again.{notes}"
     )
 }
 
@@ -3861,7 +3861,7 @@ fn out_of_space_message(dir: &str, free: u64) -> String {
     format!(
         "There is not enough free space to start the application. It unpacks itself into \
 {dir} every time it starts, which needs about {}, and the drive holding that folder has \
-{} free. Free some space on that drive and start OpenConstructionERP again.",
+{} free. Free some space on that drive and start GFD QSM again.",
         human_bytes(EXTRACTION_ESTIMATED_BYTES),
         human_bytes(free)
     )
@@ -4128,7 +4128,7 @@ the application."
                     "sidecar",
                     &format!(
                         "The backend component could not be started ({e}). Some antivirus \
-tools block newly installed programs; allow OpenConstructionERP and try again."
+tools block newly installed programs; allow GFD QSM and try again."
                     ),
                 );
                 return;
@@ -4370,7 +4370,7 @@ tools block newly installed programs; allow OpenConstructionERP and try again."
                             // (the splash shows an Open-log button).
                             let detail = format!(
                                 "{core} Open the log file for the full details, and if \
-this keeps happening send it to info@datadrivenconstruction.io. Installation help: https://openconstructionerp.com/install-help"
+this keeps happening send it to the GFD QSM repository owner privately after reviewing it for sensitive details. Setup guide: https://github.com/ArchiCAD1/GFD-QSM/blob/main/DEVELOPING.md"
                             );
                             // The database step was set active before the
                             // process was spawned, and bootStage back-fills
@@ -4402,7 +4402,7 @@ this keeps happening send it to info@datadrivenconstruction.io. Installation hel
                                     &handle_evt,
                                     &lost_flag,
                                     "The application backend stopped, restarting",
-                                    "OpenConstructionERP is starting the backend again. Your saved work is kept. This window will reload in a moment.",
+                                    "GFD QSM is starting the backend again. Your saved work is kept. This window will reload in a moment.",
                                 );
                                 std::thread::sleep(std::time::Duration::from_secs(3));
                                 handle_evt.restart();
@@ -4423,8 +4423,8 @@ this keeps happening send it to info@datadrivenconstruction.io. Installation hel
                                 &format!(
                                     "The backend exited unexpectedly ({}), so \
 this window can no longer load or save anything. Please close it and start \
-OpenConstructionERP again. If this keeps happening, send the log file to \
-info@datadrivenconstruction.io. Installation help: https://openconstructionerp.com/install-help",
+GFD QSM again. If this keeps happening, send the log file to \
+the GFD QSM repository owner privately after reviewing it for sensitive details. Setup guide: https://github.com/ArchiCAD1/GFD-QSM/blob/main/DEVELOPING.md",
                                     startup_repair::describe_exit_code(payload.code)
                                 ),
                             );
@@ -4450,8 +4450,8 @@ info@datadrivenconstruction.io. Installation help: https://openconstructionerp.c
                     &lost_flag,
                     "The connection to the application backend was lost",
                     "The launcher can no longer see the backend it started, so this \
-window may stop working. Please close it and start OpenConstructionERP again. If this keeps \
-happening, send the log file to info@datadrivenconstruction.io. Installation help: https://openconstructionerp.com/install-help",
+window may stop working. Please close it and start GFD QSM again. If this keeps \
+happening, share a reviewed log privately with the GFD QSM repository owner. Setup guide: https://github.com/ArchiCAD1/GFD-QSM/blob/main/DEVELOPING.md",
                 );
             }
         });
@@ -4542,7 +4542,7 @@ happening, send the log file to info@datadrivenconstruction.io. Installation hel
                         &format!(
                             "The backend started, but {reason}, so the app cannot open. \
 Please close this window and try again. If the problem persists, please send the log file to \
-info@datadrivenconstruction.io. Installation help: https://openconstructionerp.com/install-help"
+the GFD QSM repository owner privately after reviewing it for sensitive details. Setup guide: https://github.com/ArchiCAD1/GFD-QSM/blob/main/DEVELOPING.md"
                         ),
                     );
                 }
@@ -4614,7 +4614,7 @@ fn main() {
     // even if building the Tauri app itself (WebView2 missing, etc.) blows up
     // before any window appears.
     log_line(&format!(
-        "=== OpenConstructionERP desktop launcher starting (v{}) ===",
+        "=== GFD QSM desktop launcher starting (v{}) ===",
         env!("CARGO_PKG_VERSION")
     ));
 
@@ -4745,7 +4745,7 @@ fn main() {
                         // panic, keeping the no-panic startup contract.
                         tauri::image::Image::new_owned(vec![0, 0, 0, 0], 1, 1)
                     }))
-                    .tooltip("OpenConstructionERP")
+                    .tooltip("GFD QSM")
                     .menu(&menu)
                     // Keep the existing left-click-to-show behaviour. The menu
                     // shows on right-click; suppressing menu-on-left-click means
@@ -4781,7 +4781,7 @@ fn main() {
                     log_line(&format!("warning: tray menu build failed (non-fatal): {e}"));
                     // Fall back to the plain icon-only tray (left-click shows).
                     TrayIconBuilder::new()
-                        .tooltip("OpenConstructionERP")
+                        .tooltip("GFD QSM")
                         .on_tray_icon_event(|tray, event| {
                             if let TrayIconEvent::Click {
                                 button: MouseButton::Left,
@@ -4889,7 +4889,7 @@ fn main() {
                             "sidecar",
                             &format!(
                                 "The backend could not be started ({e}). Close anything else \
-that is running and start OpenConstructionERP again."
+that is running and start GFD QSM again."
                             ),
                         );
                     }
@@ -5247,15 +5247,15 @@ fn show_startup_failure_dialog(message: &str) {
         .map(|p| format!("\n\nA full diagnostic log was written to:\n{}", p.display()))
         .unwrap_or_default();
     let body = format!(
-        "OpenConstructionERP could not start.\n\n{message}{log_hint}\n\n\
-If this keeps happening, please send the log file to info@datadrivenconstruction.io. Installation help: https://openconstructionerp.com/install-help"
+        "GFD QSM could not start.\n\n{message}{log_hint}\n\n\
+If this keeps happening, please share a reviewed log privately with the GFD QSM repository owner. Setup guide: https://github.com/ArchiCAD1/GFD-QSM/blob/main/DEVELOPING.md"
     );
 
     let to_wide = |s: &str| -> Vec<u16> {
         s.encode_utf16().chain(std::iter::once(0)).collect::<Vec<u16>>()
     };
     let body_w = to_wide(&body);
-    let title_w = to_wide("OpenConstructionERP failed to start");
+    let title_w = to_wide("GFD QSM failed to start");
 
     // SAFETY: both buffers are valid, NUL-terminated UTF-16; a null HWND is the
     // documented way to show an owner-less message box.
@@ -5687,7 +5687,7 @@ RuntimeError: locale catalogue missing",
             server_config::ChoiceSource::AdminFile,
         ] {
             let message = format!(
-                "Could not reach the OpenConstructionERP server at {}, which is configured in \
+                "Could not reach the configured GFD QSM server at {}, which is configured in \
 {}. {} Use the button below to run a server on this computer instead.",
                 "https://erp.example.com/",
                 source.describe(),
@@ -6077,14 +6077,14 @@ Content-Length: {}\r\nConnection: close\r\n\r\n{}",
         let message = startup_timeout_message(None, &TimeoutKind::TookTooLong);
         assert!(message.contains("did not start in time"), "got: {message}");
         assert!(
-            message.contains("info@datadrivenconstruction.io"),
+            message.contains("GFD QSM repository owner"),
             "got: {message}"
         );
         assert!(
-            message.contains("https://openconstructionerp.com/install-help"),
+            message.contains("https://github.com/ArchiCAD1/GFD-QSM/blob/main/DEVELOPING.md"),
             "got: {message}"
         );
-        assert!(LOCAL_BACKEND_LOST_DETAIL.contains("https://openconstructionerp.com/install-help"));
+        assert!(LOCAL_BACKEND_LOST_DETAIL.contains("https://github.com/ArchiCAD1/GFD-QSM/blob/main/DEVELOPING.md"));
     }
 
     #[test]

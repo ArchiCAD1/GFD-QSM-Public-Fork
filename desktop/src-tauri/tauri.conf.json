@@ -44,7 +44,7 @@
     "copyright": "Copyright DataDrivenConstruction. Licensed under AGPL-3.0.",
     "category": "Business",
     "shortDescription": "Open-source construction cost estimation and BOQ platform.",
-    "longDescription": "GFD QSM is an internal evaluation fork of OpenConstructionERP, an open-source platform for construction cost estimation, bills of quantities, and data validation, with CAD/BIM quantity takeoff and multi-currency support across 29 locales. It runs fully local on an embedded database, so there is no Python install or extra setup to manage. Import, validate, estimate, and report from a single desktop app that works offline.",
+    "longDescription": "GFD QSM is an evaluation build by Gerardo Faustin Designs Limited for drawing measurement, estimating, and bills of quantities. It is not a production release.",
     "licenseFile": "../../LICENSE",
     "icon": [
       "icons/gfd/icon-32.png",
@@ -107,7 +107,9 @@
         "bundleMediaFramework": false
       },
       "deb": {
-        "depends": ["libwebkit2gtk-4.1-0"],
+        "depends": [
+          "libwebkit2gtk-4.1-0"
+        ],
         "section": "science"
       },
       "rpm": {

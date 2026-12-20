@@ -4,6 +4,24 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { useTranslation as useI18nTranslation } from 'react-i18next';
 
+const GFD_PRODUCT_LABELS = new Set([
+  'app.name',
+  'auth.register_subtitle',
+  'dashboard.welcome',
+  'dashboard.welcome_title',
+  'marketplace.description',
+]);
+
+function brandGfdLabels(values: Record<string, string>): Record<string, string> {
+  const branded = { ...values };
+  for (const key of GFD_PRODUCT_LABELS) {
+    if (typeof branded[key] === 'string') {
+      branded[key] = branded[key].replaceAll('OpenConstructionERP', 'GFD QSM');
+    }
+  }
+  return branded;
+}
+
 export const SUPPORTED_LANGUAGES = [
   // Plain English names no region, and the two entries under it are how a
   // reader says which one they mean rather than working out what unqualified
@@ -352,7 +370,7 @@ async function loadLocaleChunk(code: string): Promise<boolean> {
     // ``match_elements.title``, which then can't be found by the flat
     // lookup the rest of the app expects (and breaks Header/Sidebar
     // translations for any locale loaded after init).
-    i18n.addResourceBundle(code, 'translation', resource.translation, false, true);
+    i18n.addResourceBundle(code, 'translation', brandGfdLabels(resource.translation), false, true);
     loadedLocales.add(code);
     return true;
   } catch (err) {
@@ -621,7 +639,7 @@ i18n
     // lazy-loaded by ``loadLocaleResource`` below. ``fallbackLng: 'en'``
     // means missing keys (e.g. while the locale chunk is still in
     // flight) render in English instead of as raw key strings.
-    resources: { en: enResource },
+    resources: { en: { ...enResource, translation: brandGfdLabels(enResource.translation) } },
     lng: initialLanguage,
     // The regional variants fall back to their own language before English, so
     // a key not localised for Chile shows Spanish rather than English. That is

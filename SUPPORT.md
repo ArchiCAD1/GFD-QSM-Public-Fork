@@ -1,11 +1,5 @@
-# Getting Help
+# GFD QSM evaluation support
 
-**Bugs and feature requests.** Open an issue at
-[github.com/datadrivenconstruction/OpenConstructionERP/issues](https://github.com/datadrivenconstruction/OpenConstructionERP/issues).
-Include the version you run and the steps that lead to the problem.
+Report fork-specific problems to the GFD QSM repository owner. Include the commit, platform, expected result, and reproducible steps with a synthetic fixture. Never include client documents, rates, tokens, credentials, or full logs in a public message.
 
-**Questions and chat.** Join the community chat on [Telegram](https://t.me/datadrivenconstruction).
-
-**Commercial licensing, consulting and enterprise support.** Write to info@datadrivenconstruction.io.
-
-Security vulnerabilities do not go in public issues. See [SECURITY.md](SECURITY.md).
+For security issues, contact the repository owner through a private channel. The upstream project does not provide GFD QSM support. Refer to the [upstream credits](README.md#upstream-attribution) for upstream project information.

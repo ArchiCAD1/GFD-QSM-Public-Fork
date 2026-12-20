@@ -1,4 +1,6 @@
-# OpenConstructionERP Desktop
+# GFD QSM desktop development
+
+**Scope:** Build GFD QSM from this checkout. This page retains inherited technical instructions for local development. Any upstream download, published package, support link, or installer mentioned below is an upstream reference, not a GFD QSM release. See [the GFD QSM developer guide](../DEVELOPING.md).
 
 This folder holds the desktop build of OpenConstructionERP by DataDrivenConstruction. The desktop app is a native shell built with Tauri that bundles the full backend and an embedded PostgreSQL database into a single installer. People who install it do not need Python, pip, Docker, or any database setup. They download one file, run it, and the app takes care of the rest.
 

@@ -1,4 +1,6 @@
-# OpenConstructionERP
+# GFD QSM backend development
+
+**Scope:** Build GFD QSM from this checkout. This page retains inherited technical instructions for local development. Any upstream download, published package, support link, or installer mentioned below is an upstream reference, not a GFD QSM release. See [the GFD QSM developer guide](../DEVELOPING.md).
 
 Open-source construction cost estimation: BOQ, cost matching, CAD/BIM takeoff.
 

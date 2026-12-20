@@ -280,6 +280,7 @@ class PortalMagicLinkRepository:
                     PortalMagicLink.portal_user_id == portal_user_id,
                     PortalMagicLink.purpose == purpose,
                     PortalMagicLink.consumed_at.is_(None),
+                    PortalMagicLink.expires_at > now,
                 )
             )
             .values(expires_at=now)
@@ -301,15 +302,12 @@ class PortalMagicLinkRepository:
         if computed:
             self.session.expire(instance, computed)
 
-    async def consume(self, link_id: uuid.UUID, *, consumed_at: datetime) -> bool:
-        """Atomically mark a magic link consumed.
+    async def consume(self, link_id: uuid.UUID, *, consumed_at: datetime, expected_expires_at: datetime) -> bool:
+        """Atomically consume only an unmodified, unexpired, unused link.
 
-        Guards against the consume-then-create race: only the first request
-        whose ``consumed_at`` is still ``NULL`` wins. Mirrors the conditional
-        ``UPDATE ... WHERE ... IS NULL`` pattern used by
-        :meth:`PortalSessionRepository.revoke_all_for_user`. Returns ``True``
-        when this call flipped the row (i.e. it was previously unconsumed),
-        ``False`` if another concurrent request already consumed it.
+        Require the expiry observed by the service to still match, so a
+        replaced invitation cannot leave a previously read link consumable.
+        Return whether one matching row changed.
         """
         stmt = (
             update(PortalMagicLink)
@@ -317,6 +315,8 @@ class PortalMagicLinkRepository:
                 and_(
                     PortalMagicLink.id == link_id,
                     PortalMagicLink.consumed_at.is_(None),
+                    PortalMagicLink.expires_at == expected_expires_at,
+                    PortalMagicLink.expires_at > consumed_at,
                 )
             )
             .values(consumed_at=consumed_at)

@@ -11,8 +11,7 @@ import sys
 
 def main() -> int:
     print(
-        "GFD QSM Python publishing is on hold; no public package target is configured. "
-        "No PyPI size check was run.",
+        "GFD QSM Python publishing is on hold; no public package target is configured. No PyPI size check was run.",
         file=sys.stderr,
     )
     return 1

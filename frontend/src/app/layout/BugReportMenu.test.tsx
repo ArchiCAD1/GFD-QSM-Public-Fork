@@ -1,154 +1,128 @@
 // DDC-CWICR-OE: DataDrivenConstruction · OpenConstructionERP
 // Copyright (c) 2026 Artem Boiko / DataDrivenConstruction
-/**
- * The bug menu must not be able to file a report that says nothing.
- *
- * A report arrived from /modules on 16.8.0 whose Description section still
- * held the template's own `<!-- describe what you were doing -->`. An HTML
- * comment renders as nothing on GitHub, so the issue looked deliberately
- * blank; the reporter had done everything the form asked of them and only
- * learned it was useless when we wrote back a day later to ask what they had
- * clicked. The defect was ours: the menu opened GitHub straight away with the
- * placeholder already in the body, and the only submit control in the flow
- * belonged to GitHub, where we cannot disable anything.
- *
- * So the guard has to sit on this side of the hand-off, which is why these
- * tests drive the menu rather than `buildBugReportUrl`. Two directions:
- *
- *  - the channels that transmit a written report are disabled, with the
- *    reason visible in the control itself, while the description is short;
- *  - once it is long enough, what actually leaves carries the reporter's
- *    words and no placeholder.
- *
- * The third test pins the mechanism rather than the result. Restoring
- * prefilled text would satisfy "the body is not empty" while restoring the
- * whole defect, so the untouched field is asserted to be empty: the prompt is
- * a placeholder attribute, which cannot travel.
- *
- * The fourth is a positive control. A gate that blocked every channel would
- * pass the first test for the wrong reason and would also stop somebody
- * downloading the log they were about to attach.
- *
- * `react-i18next` is mocked globally in `src/test/setup.ts` and returns each
- * `defaultValue` with `{{var}}` interpolated, so assertions read in English.
- */
+/** Drive the real diagnostic menu and browser clipboard boundary, not an issue URL. */
 
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 
 const openLink = vi.hoisted(() => vi.fn());
-
-// Keep the real module; observe only the call that hands the report off.
-vi.mock('@/shared/lib/desktop', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/shared/lib/desktop')>();
-  return { ...actual, openLink };
-});
+vi.mock('@/shared/lib/desktop', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@/shared/lib/desktop')>(),
+  openLink,
+}));
 
 import { BugReportMenu, MIN_DESCRIPTION_LENGTH } from './Header';
 
-/** A description a real reporter would write, comfortably over the minimum. */
 const REAL_DESCRIPTION =
   'I clicked Install on the UK JCT pack on the modules page and nothing happened.';
+const writeText = vi.fn<(text: string) => Promise<void>>();
+const legacyCopy = vi.fn(() => false);
+const originalClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+const originalExecCommand = Object.getOwnPropertyDescriptor(document, 'execCommand');
 
 function openMenu() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <MemoryRouter>
-        <BugReportMenu />
-      </MemoryRouter>
+      <MemoryRouter><BugReportMenu /></MemoryRouter>
     </QueryClientProvider>,
   );
-  fireEvent.click(screen.getByLabelText('Report a bug or send feedback'));
+  fireEvent.click(screen.getByRole('button', { name: 'Report a bug or send feedback' }));
 }
 
-// Located by their visible label rather than by role, so these queries hold
-// across the popover's move from `role="menu"` to `role="dialog"` - a menu is
-// not a valid parent for a text field. A role-based query would report the
-// pre-change build as "no such button", which would make every assertion below
-// pass or fail for a reason that has nothing to do with empty reports.
-const channel = (label: string) =>
-  screen.getByText(label).closest('button') as HTMLButtonElement;
-const githubChannel = () => channel('Report a bug (with logs)');
-const emailChannel = () => channel('Email the team');
-const downloadChannel = () => channel('Download log only');
-const descriptionField = () => screen.getByLabelText(/What happened/) as HTMLTextAreaElement;
-
+const dialog = () => within(screen.getByRole('dialog'));
+const copyButton = () => dialog().getByRole('button', { name: /^Copy diagnostic/ });
+const descriptionField = () => dialog().getByRole('textbox', { name: /What happened/ });
 function type(text: string) {
   fireEvent.change(descriptionField(), { target: { value: text } });
 }
 
 beforeEach(() => {
+  writeText.mockReset().mockResolvedValue(undefined);
+  legacyCopy.mockClear();
   openLink.mockClear();
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+  Object.defineProperty(document, 'execCommand', { configurable: true, value: legacyCopy });
 });
 
-describe('BugReportMenu - a report with no description cannot be sent', () => {
-  it('disables the reporting channels and says why in the control itself', () => {
+afterEach(() => {
+  if (originalClipboard) Object.defineProperty(navigator, 'clipboard', originalClipboard);
+  else Reflect.deleteProperty(navigator, 'clipboard');
+  if (originalExecCommand) Object.defineProperty(document, 'execCommand', originalExecCommand);
+  else Reflect.deleteProperty(document, 'execCommand');
+});
+
+describe('local diagnostic report', () => {
+  it('waits for an explicit copy and disables it with an explanation when the draft is empty', () => {
     openMenu();
-
-    expect(githubChannel().disabled).toBe(true);
-    expect(emailChannel().disabled).toBe(true);
-    // The reason travels with the control, not in a toast that would only
-    // appear after a click the button no longer accepts.
-    expect(githubChannel().textContent).toContain('Describe what happened above');
-
-    // The defect itself: before the guard, this click handed GitHub a body
-    // whose Description was the literal `<!-- describe what you were doing -->`
-    // and the reporter met our submit button already holding nothing to say.
-    fireEvent.click(githubChannel());
+    const minimum = new RegExp(`At least ${MIN_DESCRIPTION_LENGTH} characters`, 'i');
+    expect(copyButton()).toBeDisabled();
+    expect(copyButton()).toHaveAccessibleName(minimum);
+    expect(descriptionField()).toHaveAccessibleDescription(minimum);
+    fireEvent.click(copyButton());
+    expect(writeText).not.toHaveBeenCalled();
     expect(openLink).not.toHaveBeenCalled();
   });
 
-  it('still refuses a description too short to act on, and states the minimum up front', () => {
+  it('checks the trimmed minimum before copying', () => {
     openMenu();
-
-    // Stated before anyone types, not discovered on the way out.
-    expect(screen.getByText(new RegExp(`at least ${MIN_DESCRIPTION_LENGTH} characters`))).toBeTruthy();
-
     type('x'.repeat(MIN_DESCRIPTION_LENGTH - 1));
-    expect(githubChannel().disabled).toBe(true);
+    expect(copyButton()).toBeDisabled();
 
-    // Whitespace is not a description either.
     type(`   ${'x'.repeat(MIN_DESCRIPTION_LENGTH - 1)}   `);
-    expect(githubChannel().disabled).toBe(true);
+    expect(copyButton()).toBeDisabled();
 
     type('x'.repeat(MIN_DESCRIPTION_LENGTH));
-    expect(githubChannel().disabled).toBe(false);
+    expect(copyButton()).toBeEnabled();
+    expect(writeText).not.toHaveBeenCalled();
   });
 
-  it('sends the reporter words instead of a placeholder once the field is filled', () => {
+  it('copies the written report only to the local clipboard', async () => {
     openMenu();
     type(REAL_DESCRIPTION);
+    fireEvent.click(copyButton());
 
-    fireEvent.click(githubChannel());
-
-    expect(openLink).toHaveBeenCalledTimes(1);
-    const url = new URL(openLink.mock.calls[0]![0] as string);
-    const body = url.searchParams.get('body') ?? '';
-
-    expect(body).toContain('### Description');
-    expect(body).toContain(REAL_DESCRIPTION);
-    // The exact shape that shipped an invisible, empty report.
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(writeText).toHaveBeenCalledTimes(1);
+    const body = writeText.mock.calls[0]![0];
+    expect(body).toContain(`### Description\n${REAL_DESCRIPTION}\n`);
     expect(body).not.toContain('<!--');
-    // The description leads, so the size guard - which keeps the head and
-    // trims the tail - can never be what drops it.
-    expect(body.indexOf(REAL_DESCRIPTION)).toBeLessThan(body.indexOf('### Environment'));
-    // A quiet session is still a legitimate report; that line stays honest.
     expect(body).toContain('No error captured during this session');
+    expect(openLink).not.toHaveBeenCalled();
   });
 
-  it('prompts with a placeholder attribute, so an untouched field holds nothing', () => {
+  it('retains the draft when both clipboard methods fail', async () => {
+    writeText.mockRejectedValue(new Error('permission denied'));
     openMenu();
+    type(REAL_DESCRIPTION);
+    fireEvent.click(copyButton());
 
-    expect(descriptionField().value).toBe('');
-    expect(descriptionField().placeholder.length).toBeGreaterThan(0);
+    await waitFor(() => expect(copyButton()).toBeEnabled());
+    expect(writeText).toHaveBeenCalledTimes(1);
+    expect(legacyCopy).toHaveBeenCalledExactlyOnceWith('copy');
+    expect(descriptionField()).toHaveValue(REAL_DESCRIPTION);
+    expect(openLink).not.toHaveBeenCalled();
   });
 
-  it('never gates downloading the log, which is what people do before writing', () => {
+  it('uses a placeholder without pre-filling the draft', () => {
     openMenu();
+    expect(descriptionField()).toHaveValue('');
+    expect(descriptionField()).toHaveAttribute('placeholder', expect.stringMatching(/\S/));
+  });
 
-    expect(downloadChannel().disabled).toBe(false);
+  it('leaves GFD support and local download available before writing', () => {
+    openMenu();
+    expect(dialog().getByRole('button', { name: /^Download log only/ })).toBeEnabled();
+    const support = dialog().getByRole('button', { name: 'Help & feedback' });
+    expect(support).toBeEnabled();
+
+    type(REAL_DESCRIPTION);
+    fireEvent.click(support);
+    expect(openLink).toHaveBeenCalledExactlyOnceWith(
+      'https://github.com/ArchiCAD1/GFD-QSM/blob/main/SUPPORT.md',
+    );
+    expect(writeText).not.toHaveBeenCalled();
   });
 });

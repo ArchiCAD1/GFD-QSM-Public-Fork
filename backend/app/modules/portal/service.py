@@ -387,7 +387,7 @@ class PortalService:
             )
         expires_at = _ensure_aware(link.expires_at)
         now = now_utc()
-        if expires_at is not None and expires_at < now:
+        if expires_at is None or expires_at <= now:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Magic link expired",
@@ -416,17 +416,14 @@ class PortalService:
         # lazy-load. ``None`` when the invite did not set one.
         redirect_path = link.redirect_path
 
-        # Mark link consumed - atomically. The ``link.consumed_at is not None``
-        # check above is only a fast-path for the common already-consumed case;
-        # the actual one-time-use guarantee comes from this conditional
-        # ``UPDATE ... WHERE consumed_at IS NULL``. Under two concurrent
-        # requests both can pass the read-check (TOCTOU), but only the one whose
-        # row was still NULL flips it - the loser gets rowcount 0 and is
-        # rejected here, so exactly one session is ever opened per link.
-        if not await self.magic_repo.consume(link_id, consumed_at=now):
+        # Atomically consume only the same live link we inspected. Refresh
+        # the time after loading the user; expiry or replacement in the
+        # meantime cannot lead to opening a session.
+        now = now_utc()
+        if not await self.magic_repo.consume(link_id, consumed_at=now, expected_expires_at=expires_at):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Magic link already consumed",
+                detail="Magic link is no longer available",
             )
 
         # Activate first-login users.

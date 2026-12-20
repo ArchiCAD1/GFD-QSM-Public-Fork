@@ -215,18 +215,23 @@ class _StubMagicRepo(_BaseStubRepo):
 
     async def expire_open(self, portal_user_id: uuid.UUID, *, purpose: str, now: datetime) -> None:
         for r in self.rows.values():
-            if r.portal_user_id == portal_user_id and r.purpose == purpose and getattr(r, "consumed_at", None) is None:
+            if (
+                r.portal_user_id == portal_user_id
+                and r.purpose == purpose
+                and getattr(r, "consumed_at", None) is None
+                and r.expires_at > now
+            ):
                 r.expires_at = now
 
-    async def consume(self, link_id: uuid.UUID, *, consumed_at: datetime) -> bool:
-        """Atomically flip ``consumed_at`` only when still NULL.
-
-        Mirrors ``PortalMagicLinkRepository.consume`` conditional-UPDATE
-        semantics: returns ``True`` if this call consumed a previously
-        unconsumed link, ``False`` if it was already consumed (or missing).
-        """
+    async def consume(self, link_id: uuid.UUID, *, consumed_at: datetime, expected_expires_at: datetime) -> bool:
+        """Mirror the repository's atomic transition of a live, unchanged link."""
         row = self.rows.get(link_id)
-        if row is None or getattr(row, "consumed_at", None) is not None:
+        if (
+            row is None
+            or getattr(row, "consumed_at", None) is not None
+            or row.expires_at != expected_expires_at
+            or row.expires_at <= consumed_at
+        ):
             return False
         row.consumed_at = consumed_at
         return True

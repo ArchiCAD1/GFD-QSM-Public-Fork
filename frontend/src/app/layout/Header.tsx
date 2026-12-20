@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation, useMatch } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { openAiPanel } from '@/shared/lib/actions/askAi';
-import { Search, ChevronDown, ChevronRight, LogOut, User, Settings, Menu, MessageSquarePlus, FolderOpen, CheckCircle2, XCircle, Bug, BookOpen, Loader2, Upload, HelpCircle, GraduationCap, Mail, ExternalLink, Github, Sun, Moon, Monitor, Globe, Sparkles, Clock, SlidersHorizontal } from 'lucide-react';
+import { Search, ChevronDown, ChevronRight, LogOut, User, Settings, Menu, MessageSquarePlus, FolderOpen, CheckCircle2, XCircle, Bug, BookOpen, Loader2, Upload, HelpCircle, GraduationCap, Mail, ExternalLink, Github, ClipboardCopy, Sun, Moon, Monitor, Globe, Sparkles, Clock, SlidersHorizontal } from 'lucide-react';
 import { useMenuStudioStore } from '@/features/menu-studio/useMenuStudioStore';
 import { normalizeRole } from '@/shared/lib/roles';
 import clsx from 'clsx';
@@ -30,6 +30,7 @@ import { ProjectFacetSelects } from '@/shared/ui/ProjectFacetSelects';
 import { projectColor } from '@/shared/lib/projectColor';
 import { useActiveProjectColor } from '@/shared/hooks/useActiveProjectColor';
 import { copyToClipboard } from '@/shared/lib/browser';
+import { GFD_SUPPORT_URL } from '@/shared/lib/gfdBrand';
 import { apiGet, triggerDownload } from '@/shared/lib/api';
 import {
   exportErrorReport,
@@ -776,10 +777,9 @@ export function BugReportMenu() {
   // Once the user clicks "report anyway" we stop nagging them with the
   // network-only banner for the rest of the popover lifetime.
   const [overrodeNetworkWarning, setOverrodeNetworkWarning] = useState(false);
-  // What the reporter is telling us. Held here rather than prefilled into the
-  // issue body so there is nothing to accidentally send: an untouched field is
-  // empty, and empty cannot be filed.
+  // An untouched draft is empty; a written report is only copied on request.
   const [description, setDescription] = useState('');
+  const [copyingReport, setCopyingReport] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const descriptionId = useId();
   const descriptionHintId = `${descriptionId}-hint`;
@@ -815,46 +815,41 @@ export function BugReportMenu() {
   // `description` is deliberately NOT reset here. The popover closes on any
   // click outside it, and throwing away a paragraph somebody just typed
   // because they reached for the scrollbar is the same disrespect for their
-  // effort as making them file an empty report. It is cleared once a channel
-  // actually fires.
+  // effort as making them write a new report. Clear only after a copy succeeds.
   useEffect(() => {
     if (!open) setOverrodeNetworkWarning(false);
   }, [open]);
 
-  // Open this menu when any component dispatches ``oe:open-bug-report``.
-  // The v6 PostgreSQL-migration notice strip points its "Report a problem"
-  // action here: the community build ships without SMTP, so routing people
-  // to this menu (whose first channel opens a pre-filled GitHub issue) is
-  // the path that can actually deliver a report, unlike the e-mail form.
+  // Open this menu when another surface offers local diagnostic capture.
   useEffect(() => {
     const openMenu = () => setOpen(true);
     window.addEventListener('oe:open-bug-report', openMenu);
     return () => window.removeEventListener('oe:open-bug-report', openMenu);
   }, []);
 
-  const handleGithub = () => {
-    if (descriptionTooShort) return;
-    setOpen(false);
-    setDescription('');
-    const { body } = buildBugReportUrl(trimmedDescription);
-    void copyToClipboard(body).then((ok) => {
-      if (ok) {
-        addToast({
-          type: 'info',
-          title: t('app.report_bug_copied', { defaultValue: 'Report copied to clipboard' }),
-        });
-      } else {
-        addToast({
-          type: 'warning',
-          title: t('common.copy_failed', { defaultValue: 'Copy failed' }),
-        });
-      }
-    });
+  const handleCopyDiagnostic = async () => {
+    if (descriptionTooShort || copyingReport) return;
+    setCopyingReport(true);
+    const copied = await copyToClipboard(buildLocalBugReport(description));
+    setCopyingReport(false);
+    if (copied) {
+      setDescription('');
+      setOpen(false);
+      addToast({
+        type: 'info',
+        title: t('app.report_bug_copied', { defaultValue: 'Report copied to clipboard' }),
+      });
+    } else {
+      addToast({
+        type: 'warning',
+        title: t('common.copy_failed', { defaultValue: 'Copy failed' }),
+      });
+    }
   };
 
   const handleSupport = () => {
     setOpen(false);
-    openLink('https://github.com/ArchiCAD1/GFD-QSM/blob/main/SUPPORT.md');
+    openLink(GFD_SUPPORT_URL);
   };
 
   const handleDownloadLog = () => {
@@ -868,27 +863,22 @@ export function BugReportMenu() {
   };
 
   type Channel = {
-    icon: typeof Github;
+    icon: typeof ClipboardCopy;
     iconColor: string;
     title: string;
     desc?: string;
     onClick: () => void;
-    /**
-     * True for the channels that file a written report and therefore need the
-     * description. The other two are not reports: the web form asks for the
-     * story again in its own fields, and downloading the log is usually the
-     * step BEFORE writing anything. Gating those would block a user from
-     * getting the JSON they were about to attach.
-     */
+    // Only copying the written diagnostic requires a description.
     requiresDescription: boolean;
   };
 
   const channels: Channel[] = [
     {
-      icon: Github,
+      icon: ClipboardCopy,
       iconColor: 'text-content-primary',
       title: t('bim.geometry_copy_diagnostic', { defaultValue: 'Copy diagnostic' }),
-      onClick: handleGithub,
+      desc: t('cost_match.copy_results', { defaultValue: 'Copy to clipboard' }),
+      onClick: handleCopyDiagnostic,
       requiresDescription: true,
     },
     {
@@ -960,18 +950,9 @@ export function BugReportMenu() {
                 </span>
               )}
             </div>
-            <p className="mt-1 text-2xs text-content-tertiary leading-snug">
-              {t('bug.menu_subheading', {
-                defaultValue: 'Pick where to send it - every channel includes the same diagnostic payload.',
-              })}
-            </p>
           </div>
 
-          {/* What happened, in the reporter's own words. Nothing is prefilled:
-              the placeholder is a real placeholder attribute, so an untouched
-              field is empty and the two channels that file a written report
-              stay disabled until it is not. The minimum is stated here, above
-              the field, so nobody learns it on the way out. */}
+          {/* The placeholder is never part of the draft or copied report. */}
           <div className="px-3 pt-2.5">
             <label
               htmlFor={descriptionId}
@@ -981,10 +962,9 @@ export function BugReportMenu() {
               <span className="text-semantic-error ml-0.5" aria-hidden="true">*</span>
             </label>
             <p id={descriptionHintId} className="mt-0.5 text-2xs text-content-tertiary leading-snug">
-              {t('bug.description_hint', {
-                defaultValue:
-                  'What you clicked and what happened instead, in at least {{min}} characters. Sent exactly as written, so leave out anything private.',
-                min: MIN_DESCRIPTION_LENGTH,
+              {t('design.error.min_length', {
+                defaultValue: 'At least {{param}} characters',
+                param: MIN_DESCRIPTION_LENGTH,
               })}
             </p>
             <textarea
@@ -995,7 +975,9 @@ export function BugReportMenu() {
                 defaultValue: 'I clicked Install on a module and the page stayed empty...',
               })}
               rows={3}
+              minLength={MIN_DESCRIPTION_LENGTH}
               maxLength={2000}
+              disabled={copyingReport}
               required
               aria-required="true"
               aria-describedby={descriptionHintId}
@@ -1043,15 +1025,16 @@ export function BugReportMenu() {
               // still lets a keyboard reach the control, and tells nobody why
               // it is grey.
               const blocked = ch.requiresDescription && descriptionTooShort;
+              const disabled = blocked || (ch.requiresDescription && copyingReport);
               return (
                 <button
                   key={idx}
                   type="button"
                   onClick={ch.onClick}
-                  disabled={blocked}
+                  disabled={disabled}
                   className={clsx(
                     'flex w-full items-start gap-3 px-3 py-2 text-left transition-colors',
-                    blocked ? 'cursor-not-allowed opacity-60' : 'hover:bg-surface-secondary',
+                    disabled ? 'cursor-not-allowed opacity-60' : 'hover:bg-surface-secondary',
                   )}
                 >
                   <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-surface-secondary">
@@ -1068,8 +1051,9 @@ export function BugReportMenu() {
                       )}
                     >
                       {blocked
-                        ? t('bug.description_required', {
-                            defaultValue: 'Describe what happened above before sending this.',
+                        ? t('design.error.min_length', {
+                            defaultValue: 'At least {{param}} characters',
+                            param: MIN_DESCRIPTION_LENGTH,
                           })
                         : ch.desc}
                     </span>
@@ -1358,11 +1342,6 @@ function LanguageSwitcher({
 
 /* ── User Menu ─────────────────────────────────────────────────────────── */
 
-/** GitHub repo slug for "Report a bug". Empty string = clipboard fallback. */
-const GITHUB_REPO = ''; // Do not send prefilled diagnostics to any public repository.
-/** Hard ceiling for the GitHub issue body inside a URL. ~8KB is safe across browsers. */
-const MAX_BODY_BYTES = 7800;
-
 /**
  * Route prefix → human component name, longest-prefix-wins.
  *
@@ -1500,53 +1479,11 @@ export function deriveComponentFromRoute(pathname: string): string {
 }
 
 /**
- * Build the GitHub "new issue" URL pre-filled with the reporter's own
- * description, the environment and the last captured error.
- *
- * Returns `{ url, body }` so callers can fall back to clipboard when the
- * repo is not configured.
- *
- * `description` is what the reporter typed in the bug menu, embedded verbatim.
- * It is deliberately NOT passed through `errorLogger.anonymize()`: that
- * scrubber rewrites "invoice 1234567 failed" as "invoice [ID] failed" and
- * would eat the detail the report exists to carry. The diagnostic half is
- * still anonymized at capture time — `getLastError()` returns strings that
- * already went through `anonymize()` — so the only text that can carry PII is
- * text the reporter chose to write, on a field that says the issue is public
- * before they type into it.
- *
- * The description comes first because the size guard below keeps the head and
- * trims the tail, so a long stack is never what the guard reaches for. It is
- * not an absolute guarantee: the field allows 2000 characters, and in a script
- * that encodes to three bytes each that alone can pass `MAX_BODY_BYTES`, at
- * which point the proportional slice cuts inside the description. Ordering
- * buys the common case, not every case. This
- * slot used to hold the literal placeholder `<!-- describe what you were
- * doing -->`, which renders as nothing on GitHub: a reporter who pressed
- * submit without editing filed a visibly empty issue and only learned it was
- * useless a day later, when we wrote back to ask what they had clicked. The
- * caller now requires the text (see `MIN_DESCRIPTION_LENGTH`) rather than
- * inviting it, so there is no longer a version of this body that travels
- * looking filled in while saying nothing.
- *
- * Everything this function writes itself is an English literal, and that is
- * why it takes no `t`. The audience for the payload is not the person in
- * front of the screen: it is a public tracker and an inbox we read in
- * English, so the title, the section headings and the "no error captured"
- * marker are ours to word, not the UI language's. Two of them used to go
- * through `t()` and travelled in whatever language the app was running in,
- * which put a title nobody could scan the issue list by, in one of forty
- * odd spellings, on every automatically filed report. Passing the function
- * a translator is what made that possible, so the parameter is gone rather
- * than merely unused: there is no longer a call shape that can localize the
- * payload by accident. The reporter's own words are the exception and stay
- * exactly as typed, in their own language, because they are the report.
+ * Prepare human-readable text for an explicit local clipboard action. Keep
+ * the scaffolding stable in English, preserve the reporter's words, and
+ * include only the pathname: page queries may contain sensitive values.
  */
-function buildBugReportUrl(description: string): {
-  url: string;
-  body: string;
-  title: string;
-} {
+function buildLocalBugReport(description: string): string {
   const last = getLastError();
   const stackLines = last?.stack ? last.stack.split('\n').slice(0, 30).join('\n') : '';
   const errorBlock = last
@@ -1566,48 +1503,26 @@ function buildBugReportUrl(description: string): {
     (typeof navigator !== 'undefined' ? navigator.language : '') ||
     'unknown';
 
-  const body = [
+  return [
+    `[${component}] Bug report from in-app menu`,
     '### Description',
-    description.trim(),
+    description,
     '',
     '### Environment',
     `- App version: ${APP_VERSION}`,
     `- Component: ${component}`,
-    `- Page: ${window.location.pathname}${window.location.search}`,
+    `- Page: ${window.location.pathname}`,
     `- UI locale: ${uiLocale}`,
     `- User agent: ${navigator.userAgent}`,
     `- Build: ${APP_BUILD_FINGERPRINT}`,
     last ? `- Captured at: ${last.at}` : '',
     // The page the error happened on, which is not always the page the user
-    // is filing from. Component/Page above name the current route and drive
-    // the title, so when the two disagree triage needs to see it rather than
-    // assume the stack belongs to the named surface (#391).
+    // describes; logs strip query parameters when they capture that URL.
     last ? `- Error page: ${last.url}` : '',
     '',
     '### Last error captured',
     errorBlock,
   ].filter(Boolean).join('\n');
-
-  // URL-encode and trim if the body would push us past the safe size.
-  let safeBody = body;
-  let encoded = encodeURIComponent(safeBody);
-  if (encoded.length > MAX_BODY_BYTES) {
-    // Keep the head; truncation marker tells the maintainer to ask for the
-    // full JSON via "Report Issue" if they need more.
-    const trimmed = safeBody.slice(0, Math.floor(safeBody.length * (MAX_BODY_BYTES / encoded.length)) - 64);
-    safeBody = trimmed + '\n\n_[truncated - attach the full JSON via the Report Issue button if needed]_';
-    encoded = encodeURIComponent(safeBody);
-  }
-
-  // Name the screen in the title so triage knows the affected surface at a
-  // glance (#168), and keep the rest of the line fixed so the same report
-  // filed from two installs reads as the same report.
-  const title = `[${component}] Bug report from in-app menu`;
-  const encodedTitle = encodeURIComponent(title);
-  const url = GITHUB_REPO
-    ? `https://github.com/${GITHUB_REPO}/issues/new?title=${encodedTitle}&body=${encoded}`
-    : '';
-  return { url, body: safeBody, title };
 }
 
 function UserMenu() {

@@ -86,6 +86,23 @@ beforeEach(() => {
 });
 
 describe('McpSettingsPanel', () => {
+  it('keeps the Mac source pilot optional and links the unpublished mobile roadmap', async () => {
+    serve();
+    renderPanel();
+    const pilot = await screen.findByTestId('mcp-apple-local-pilot');
+    expect(pilot).not.toHaveAttribute('open');
+    expect(pilot).toHaveTextContent('Apple Intelligence on Mac (source pilot)');
+    fireEvent.click(screen.getByText('Apple Intelligence on Mac (source pilot)'));
+    expect(pilot).toHaveAttribute('open');
+    expect(screen.getByRole('link', { name: 'Mac pilot setup' })).toHaveAttribute(
+      'href', 'https://github.com/ArchiCAD1/GFD-QSM/blob/main/packages/apple-intelligence/README.md',
+    );
+    expect(screen.getByRole('link', { name: 'iPad and iPhone roadmap' })).toHaveAttribute(
+      'href', 'https://github.com/ArchiCAD1/GFD-QSM/blob/main/docs/roadmap/APPLE_CLIENTS.md',
+    );
+    expect(apiPost).not.toHaveBeenCalled();
+  });
+
   it('lists the tools with their kind and marks a tool whose module is off', async () => {
     serve();
     renderPanel();

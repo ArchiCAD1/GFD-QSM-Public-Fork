@@ -5,6 +5,7 @@ GFD QSM is an evaluation build by Gerardo Faustin Designs Limited for drawing me
 - [Developer setup and architecture](../DEVELOPING.md)
 - [Local evaluation setup](getting-started.md)
 - [Desktop development](../desktop/README.md)
+- [Roadmap: Mac, M2 iPad and iPhone](roadmap/APPLE_CLIENTS.md)
 - [Backend development](../backend/README.md)
 - [Evaluation support](../SUPPORT.md)
 

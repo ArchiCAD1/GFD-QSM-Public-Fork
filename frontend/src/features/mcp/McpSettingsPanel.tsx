@@ -287,6 +287,35 @@ export function McpSettingsPanel({ origin }: McpSettingsPanelProps) {
         >
           {t('mcp.gfd_setup_guide', { defaultValue: 'Read the local setup guide' })}
         </a>
+        <details className="rounded border border-border-light px-3 py-2" data-testid="mcp-apple-local-pilot">
+          <summary className="cursor-pointer text-sm font-medium text-content-primary">
+            {t('mcp.gfd_apple_title', { defaultValue: 'Apple Intelligence on Mac (source pilot)' })}
+          </summary>
+          <p className="mt-2 text-sm text-content-secondary">
+            {t('mcp.gfd_apple_intro', {
+              defaultValue:
+                'On a supported Mac, the local pilot uses your on-device Apple model with a selected drawing feature. GFD QSM calculates the measurement and keeps it pending until you review it. No model API key is needed. This is not built into the installer.',
+            })}
+          </p>
+          <div className="mt-2 flex flex-wrap gap-4 text-sm font-medium text-oe-blue">
+            <a
+              href={`${GFD_REPOSITORY_URL}/blob/main/packages/apple-intelligence/README.md`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:underline"
+            >
+              {t('mcp.gfd_apple_setup', { defaultValue: 'Mac pilot setup' })}
+            </a>
+            <a
+              href={`${GFD_REPOSITORY_URL}/blob/main/docs/roadmap/APPLE_CLIENTS.md`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:underline"
+            >
+              {t('mcp.gfd_apple_roadmap', { defaultValue: 'iPad and iPhone roadmap' })}
+            </a>
+          </div>
+        </details>
         {localOrigin ? (
           <>
             <p className="text-sm text-content-secondary">

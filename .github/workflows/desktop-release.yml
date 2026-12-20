@@ -1,4 +1,4 @@
-# OpenConstructionERP Desktop, build and release.
+# GFD QSM desktop build and release hold.
 #
 # Triggered on version tag push (e.g., v6.7.0).
 # Builds desktop installers for Windows, macOS, and Linux.
@@ -73,6 +73,7 @@ env:
 
 jobs:
   build-sidecar:
+    if: ${{ inputs.build_only_windows || vars.GFD_QSM_ENABLE_RELEASES == 'true' }}
     name: Build Sidecar (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     # Without a cap the job inherits the six hour default, which is what a hung
@@ -379,7 +380,7 @@ jobs:
             exit 1
           fi
           case "$out" in
-            *"OpenConstructionERP v"*)
+            *"GFD QSM v"*)
               echo "OK: the sidecar starts and reports its version." ;;
             *)
               echo "::error title=The desktop sidecar started but said nothing recognisable::Exit was 0 but the output does not carry a version line, so the interpreter may have started without the app package."
@@ -395,7 +396,7 @@ jobs:
           # sidecar would be green everywhere.
           #
           # Safe to gate on, measured rather than assumed: the frozen sidecar
-          # printed "OpenConstructionERP v15.0.0" on all three platforms in the
+          # printed "GFD QSM v15.0.0" on all three platforms in the
           # v15.0.0 run (32222276138), so the version resolves inside a bundle
           # where importlib.metadata does not answer.
           #
@@ -404,7 +405,7 @@ jobs:
           ref="${RELEASE_REF:-}"
           case "$ref" in
             v[0-9]*)
-              want="OpenConstructionERP v${ref#v}"
+              want="GFD QSM v${ref#v}"
               case "$out" in
                 *"$want"*)
                   echo "OK: the sidecar reports ${ref#v}, which is the version being released." ;;
@@ -1146,7 +1147,7 @@ jobs:
     # here at all: the release is looked up by id in "Find the release" below,
     # and a branch name finds none. The guard stays because it stops the job
     # before the frontend build rather than after it.
-    if: ${{ always() && !cancelled() && needs.sidecar-legs.result == 'success' && needs.sidecar-legs.outputs.matrix != '[]' && (inputs.build_only_windows || github.event_name != 'workflow_dispatch' || startsWith(inputs.tag, 'v')) }}
+    if: ${{ (inputs.build_only_windows || vars.GFD_QSM_ENABLE_RELEASES == 'true') && (always() && !cancelled() && needs.sidecar-legs.result == 'success' && needs.sidecar-legs.outputs.matrix != '[]' && (inputs.build_only_windows || github.event_name != 'workflow_dispatch' || startsWith(inputs.tag, 'v'))) }}
     runs-on: ${{ matrix.os }}
     # Windows 27.8 to 33.2 min, macOS 26.4 to 52.9, Linux 26.5 once the rpm is
     # out of this job. The earlier reading of 119 to 123 min for Linux was read
@@ -1916,7 +1917,7 @@ jobs:
     # Same condition as build-tauri, and for the same reason: this job also
     # attaches a package to the tag's release, and a run started from a branch
     # has no release to find.
-    if: ${{ always() && !cancelled() && needs.sidecar-legs.result == 'success' && contains(needs.sidecar-legs.outputs.matrix, 'x86_64-unknown-linux-gnu') && !inputs.build_only_windows && (github.event_name != 'workflow_dispatch' || startsWith(inputs.tag, 'v')) }}
+    if: ${{ (vars.GFD_QSM_ENABLE_RELEASES == 'true') && (always() && !cancelled() && needs.sidecar-legs.result == 'success' && contains(needs.sidecar-legs.outputs.matrix, 'x86_64-unknown-linux-gnu') && !inputs.build_only_windows && (github.event_name != 'workflow_dispatch' || startsWith(inputs.tag, 'v'))) }}
     runs-on: ubuntu-22.04
     # Twice the v15.0.0 payload at the measured rate, plus the half hour the
     # rest of the job takes. A cap above six hours is not available.
@@ -2027,7 +2028,7 @@ jobs:
     # Windows leg may still have attached its installer. Run whenever
     # build-tauri reached a conclusion, so WINDOWS_SIGNING_REQUIRED always has
     # something that reads it.
-    if: ${{ !inputs.build_only_windows && !cancelled() && needs.build-tauri.result != 'skipped' }}
+    if: ${{ (vars.GFD_QSM_ENABLE_RELEASES == 'true') && (!inputs.build_only_windows && !cancelled() && needs.build-tauri.result != 'skipped') }}
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -2229,7 +2230,7 @@ jobs:
   request-signing:
     name: Start Release Signing
     needs: [build-tauri, sign-windows]
-    if: ${{ !inputs.build_only_windows && !cancelled() && needs.build-tauri.result != 'skipped' && (github.ref_type == 'tag' || startsWith(inputs.tag, 'v')) }}
+    if: ${{ (vars.GFD_QSM_ENABLE_RELEASES == 'true') && (!inputs.build_only_windows && !cancelled() && needs.build-tauri.result != 'skipped' && (github.ref_type == 'tag' || startsWith(inputs.tag, 'v'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Narrower than the `contents: write` this workflow grants by default.
@@ -2344,7 +2345,7 @@ jobs:
   report:
     name: Say what reached the release
     needs: [build-sidecar, build-tauri, build-linux-rpm, sign-windows, request-signing]
-    if: ${{ !inputs.build_only_windows && always() && (github.ref_type == 'tag' || startsWith(inputs.tag, 'v')) }}
+    if: ${{ (vars.GFD_QSM_ENABLE_RELEASES == 'true') && (!inputs.build_only_windows && always() && (github.ref_type == 'tag' || startsWith(inputs.tag, 'v'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Red on the job tile, with the annotation and the summary block, but the

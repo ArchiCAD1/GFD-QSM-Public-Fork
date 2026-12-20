@@ -1,6 +1,6 @@
 # Email and SMTP setup
 
-OpenConstructionERP sends mail for password resets, tender invitations, document
+GFD QSM can send mail when the operator configures SMTP for password resets, tender invitations, document
 delivery and notifications. This page is the whole of the setup: what to set, how to
 pick the port, and how to tell whether it is working.
 
@@ -45,7 +45,7 @@ Put these in `backend/.env`, or set them as environment variables on the service
 | `SMTP_TLS` | `true` | Upgrade the connection with STARTTLS after connecting. |
 | `SMTP_USER` | empty | Login name. Usually the full mailbox address. |
 | `SMTP_PASSWORD` | empty | Password for that login. Note the full word `PASSWORD`. |
-| `SMTP_FROM` | `info@datadrivenconstruction.io` | Address messages are sent from. Change this to your own. |
+| `SMTP_FROM` | Unset | Required to send mail. Set an address you own and are authorized to send from. |
 | `NOTIFICATION_EMAIL_DAILY_CAP_PER_RECIPIENT` | `20` | Most automatic notification mails (reminders, escalations, digests) one address gets per UTC day. Over it the mail is logged and dropped; the in-app notification stays. `0` turns the cap off. |
 | `NOTIFICATION_EMAIL_DAILY_CAP_PER_INSTANCE` | `300` | The same ceiling for the whole server. Verification, password-reset and other mail a person asks for is never counted against either cap. |
 
@@ -86,7 +86,7 @@ Port 465 expects the connection to be encrypted from the very first byte, which 
 different scheme from STARTTLS and one this platform does not currently speak. If your
 provider offers both, choose 587. If it offers only 465, the platform cannot send
 through it directly today; put a local relay in front that accepts submission on 587 and
-forwards onward, or ask us at info@datadrivenconstruction.io.
+forwards onward, or consult [GFD QSM evaluation support](../SUPPORT.md).
 
 The platform now refuses port 465 immediately with a message saying so. Before that
 change, port 465 produced a fifteen-second pause followed by a message about the
@@ -105,7 +105,7 @@ SMTP_PORT=587
 SMTP_TLS=true
 SMTP_USER=noreply@yourcompany.example
 SMTP_PASSWORD=the-password-for-that-mailbox
-SMTP_FROM=OpenConstructionERP <noreply@yourcompany.example>
+SMTP_FROM=GFD QSM <noreply@yourcompany.example>
 ```
 
 Restart the backend after changing these. The settings are read once at startup.
@@ -176,4 +176,4 @@ mode. An administrator can set a password directly instead.
 ## Still stuck
 
 Collect the backend log around the moment of a send attempt and the settings you used
-with the password removed, and write to info@datadrivenconstruction.io.
+with the password removed, and contact the GFD QSM repository owner privately through [evaluation support](../SUPPORT.md).

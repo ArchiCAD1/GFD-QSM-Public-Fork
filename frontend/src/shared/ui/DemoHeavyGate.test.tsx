@@ -34,7 +34,7 @@ describe('heavyLazy', () => {
   it('shows the install notice and never fetches the chunk on the demo', async () => {
     const chunk = mount(Promise.resolve({ demo_mode: true, demo_heavy_disabled: true }));
     const link = await screen.findByTestId('demo-heavy-download');
-    expect(link.getAttribute('href')).toBe('https://openconstructionerp.com/download');
+    expect(link.getAttribute('href')).toBe('https://github.com/ArchiCAD1/GFD-QSM/blob/main/docs/getting-started.md');
     expect(screen.queryByTestId('heavy-child')).toBeNull();
     expect(chunk).not.toHaveBeenCalled();
     expect(heavyAllowedNow()).toBe(false);

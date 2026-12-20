@@ -1,10 +1,6 @@
-# macOS notarization for the desktop app
+# macOS signing and notarization reference for GFD QSM maintainers
 
-This guide explains how to turn on Apple notarization for the OpenConstructionERP desktop app. Today the macOS build ships ad-hoc signed but not notarized, so users have to clear quarantine once by hand. Everything described here is ready to activate. The moment a real Apple Developer ID certificate and credentials exist, notarization can be switched on with a small, well-defined diff. Nothing in this document is active yet. It is the plan and the artifacts, not the live configuration.
-
-This is a developer and maintainer document. If you are a user trying to open the app, read `docs/desktop/INSTALL.md` instead.
-
-For where every published release actually stands across all four signature mechanisms, and how to check a download yourself, see `docs/desktop/RELEASE_SIGNATURE_INVENTORY.md`.
+This is inherited implementation guidance for a potential later release. **There is no GFD QSM release, Developer ID signing verification, notarization verification, or certified upgrade path.** Keep release publishing disabled and do not apply upstream credentials or bypass platform checks. Start with the [GFD QSM desktop guide](../../desktop/README.md).
 
 ## Why notarization matters
 
@@ -181,4 +177,4 @@ Apple, Customizing the notarization workflow (stapling, spctl assessment, troubl
 
 Apple, Hardened Runtime (entitlements and capabilities): https://developer.apple.com/documentation/security/hardened-runtime
 
-Questions: info@datadrivenconstruction.io. Licensed under AGPL-3.0.
+See the [license](../../LICENSE) and [GFD QSM evaluation support](../../SUPPORT.md).

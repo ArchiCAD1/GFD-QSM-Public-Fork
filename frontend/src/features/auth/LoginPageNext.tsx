@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Button, Input, Logo, CountryFlag } from '@/shared/ui';
+import { GFD_REPOSITORY_URL, GFD_SUPPORT_URL } from '@/shared/lib/gfdBrand';
 import { safeNextPath } from './nextPath';
 import { readRememberChoice, saveRememberChoice, useAuthStore } from '@/stores/useAuthStore';
 import { extractErrorMessageFromBody } from '@/shared/lib/api';
@@ -75,7 +76,7 @@ export function LoginPageNext() {
   // Checked unless the user unchecked it last time they signed in here.
   const [rememberMe, setRememberMe] = useState(readRememberChoice);
   const [langOpen, setLangOpen] = useState(false);
-  const [demoOpen, setDemoOpen] = useState(true);
+  const [demoOpen, setDemoOpen] = useState(false);
   const [demoLoading, setDemoLoading] = useState<string | null>(null);
   // null = not probed yet; the demo block renders only once the server
   // confirms demo accounts are available (see the first-run effect below).
@@ -95,8 +96,7 @@ export function LoginPageNext() {
   // Probe whether this server offers demo accounts (public, no auth). The
   // demo block is shown only when the server confirms demo is enabled, so
   // production installs (SEED_DEMO=false) never present a demo sign-in - and a
-  // click can never silently create a demo account. Older servers omit the
-  // field, which we treat as enabled. A probe failure leaves the block hidden.
+  // click can never silently create a demo account. Older servers without the field and failed probes both leave the block hidden.
   useEffect(() => {
     let cancelled = false;
     void (async () => {
@@ -106,7 +106,7 @@ export function LoginPageNext() {
         });
         if (!res.ok) return;
         const data = (await res.json()) as { demo_enabled?: boolean };
-        if (!cancelled) setDemoEnabled(data.demo_enabled !== false);
+        if (!cancelled) setDemoEnabled(data.demo_enabled === true);
       } catch {
         /* leave demoEnabled null -> demo block stays hidden */
       }
@@ -174,16 +174,11 @@ export function LoginPageNext() {
     }
   };
 
-  // Mirrors the seeded demo accounts in backend/app/main.py::_seed_demo_account:
-  // every email here has to be one that seeder creates, and each name has to
-  // match that account's full_name. The admin tile shows the role word instead
-  // of the seeded person on purpose - that is what a first-time visitor scans
-  // for. No password is listed on purpose either: the seeder generates a fresh
-  // random one per install, so any literal printed here would be wrong on every
-  // install. The tiles sign in through /auth/demo-login/ instead.
+  // Legacy addresses are request identifiers for the existing seeded accounts,
+  // not GFD QSM contact details. Never present them as addresses in the cards.
   const demoAccounts = [
-    { email: 'demo@openconstructionerp.com', name: 'Admin', role: t('auth.demo_role_admin', 'Administrator'), color: 'bg-blue-500', letter: 'A' },
-    { email: 'manager@openconstructionerp.com', name: 'Michael Carter', role: t('auth.demo_role_manager', 'Manager'), color: 'bg-semantic-warning', letter: 'M' },
+    { email: 'demo@openconstructionerp.com', role: t('auth.demo_role_admin', 'Administrator'), color: 'bg-blue-500', letter: 'A' },
+    { email: 'manager@openconstructionerp.com', role: t('auth.demo_role_manager', 'Manager'), color: 'bg-semantic-warning', letter: 'M' },
   ];
 
   const handleDemoLogin = async (demoEmail: string) => {
@@ -567,19 +562,12 @@ export function LoginPageNext() {
             <span>{t('login.workspace_status_first', 'Empty workspace - sign in to set up your first project')}</span>
           </div>
 
-          {/* Copyright — left-bottom, sits below the hero content. */}
           <div className="relative mt-auto pt-10 text-2xs text-content-tertiary/80 dark:text-white/40">
-            © 2026{' '}
-            <a
-              href="https://www.linkedin.com/in/boikoartem/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-content-secondary hover:text-oe-blue transition-colors dark:text-white/70 dark:hover:text-oe-blue"
-            >
-              Artem Boiko
-            </a>{' '}
-            · GFD QSM
-            · <a href="mailto:info@datadrivenconstruction.io" className="hover:text-content-secondary transition-colors">info@datadrivenconstruction.io</a>
+            Gerardo Faustin Designs Limited
+            {' · '}
+            <a href={GFD_SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="hover:text-content-secondary transition-colors">GFD QSM support</a>
+            {' · '}
+            <a href={`${GFD_REPOSITORY_URL}/blob/main/NOTICE`} target="_blank" rel="noopener noreferrer" className="hover:text-content-secondary transition-colors">Upstream attribution</a>
           </div>
         </div>
 
@@ -747,8 +735,8 @@ export function LoginPageNext() {
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="text-sm font-semibold text-content-primary dark:text-white">{acct.name}</div>
-                          <div className="text-2xs text-content-tertiary truncate">{acct.email} · {acct.role}</div>
+                          <div className="text-sm font-semibold text-content-primary dark:text-white">{acct.role}</div>
+                          <div className="text-2xs text-content-tertiary truncate">{t('auth.gfd_demo_account', { defaultValue: 'Sample account' })}</div>
                         </div>
                         <ArrowUpRight size={16} className="text-content-quaternary group-hover:text-oe-blue transition-colors shrink-0" />
                       </button>

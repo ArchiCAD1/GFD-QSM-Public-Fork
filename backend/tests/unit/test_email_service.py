@@ -260,7 +260,7 @@ class TestEmailService:
         service = EmailService(mem)
         result = await service.send_document(
             "buyer@example.com",
-            subject="Handover Certificate - OpenConstructionERP",
+            subject="Handover Certificate - GFD QSM",
             document_name="Handover Certificate",
             attachment=EmailAttachment(
                 filename="handover-certificate.pdf",
@@ -276,8 +276,9 @@ class TestEmailService:
         assert "Handover Certificate" in sent.html_body
         assert "Bob" in sent.html_body
         assert "Welcome to your new home." in sent.html_body
-        assert len(sent.attachments) == 1
-        att = sent.attachments[0]
+        documents = [item for item in sent.attachments if not item.content_id]
+        assert len(documents) == 1
+        att = documents[0]
         assert att.filename == "handover-certificate.pdf"
         assert att.content == b"%PDF-1.4 fake"
         assert att.content_type == "application/pdf"
@@ -419,7 +420,7 @@ class TestTemplates:
     def test_wrap_contains_boilerplate(self):
         html = wrap("Title", "<p>Body</p>")
         assert "<!DOCTYPE html>" in html
-        assert "OpenConstructionERP" in html
+        assert "GFD QSM" in html
         assert "Title" in html
         assert "<p>Body</p>" in html
 
@@ -434,7 +435,7 @@ class TestTemplates:
             reset_url="https://x.y/r?token=T",
             token_lifetime_minutes=45,
         )
-        assert "Reset your OpenConstructionERP password" in subject
+        assert "Reset your GFD QSM password" in subject
         assert "Alice" in html
         assert "https://x.y/r?token=T" in html
         assert "45 minutes" in html

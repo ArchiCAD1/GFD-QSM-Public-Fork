@@ -18,33 +18,12 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import { Download, Info } from 'lucide-react';
+import { BookOpen, Info } from 'lucide-react';
 import clsx from 'clsx';
 
+import { GFD_SOURCE_SETUP_URL } from '@/shared/lib/gfdBrand';
 import { useFocusTrap } from '@/shared/hooks/useFocusTrap';
 import { useDemoReadOnlyStore } from '@/stores/useDemoReadOnlyStore';
-
-/** Where the real builds live. Already the download link used elsewhere in the app. */
-const DOWNLOAD_URL = 'https://openconstructionerp.com/download';
-
-/**
- * The install options, in the order a visitor is likely to want them.
- *
- * Read off what the release pipelines actually publish, not off what the
- * product is assumed to ship: `.github/workflows/desktop-release.yml` for the
- * Windows NSIS `.exe`, the Apple Silicon `.dmg` and the Linux `.deb`,
- * `.AppImage` and `.rpm`; `.github/workflows/release.yml` for the container
- * image; `.github/workflows/pypi-publish.yml` for the wheel. Anything added to
- * or dropped from those workflows belongs here the same day.
- */
-const INSTALL_OPTIONS: { key: string; fallback: string }[] = [
-  { key: 'demo_read_only.install_windows', fallback: 'Windows: an installer that carries everything it needs, nothing else to set up' },
-  { key: 'demo_read_only.install_macos', fallback: 'macOS: a disk image for Apple Silicon' },
-  { key: 'demo_read_only.install_linux', fallback: 'Linux: a .deb for Debian and Ubuntu, an .rpm for Fedora and openSUSE, or an AppImage that runs anywhere' },
-  { key: 'demo_read_only.install_docker', fallback: 'Docker: one container image from the public registry' },
-  { key: 'demo_read_only.install_python', fallback: 'Python: install the package with pip install openconstructionerp' },
-  { key: 'demo_read_only.install_source', fallback: 'From source: clone the repository and run make quickstart' },
-];
 
 export function DemoReadOnlyDialog() {
   const { t } = useTranslation();
@@ -152,21 +131,10 @@ export function DemoReadOnlyDialog() {
           </p>
 
           <p className="mt-3 text-sm text-content-secondary leading-relaxed">
-            {t('demo_read_only.runs_on_your_machine', {
-              defaultValue:
-                'The product itself runs on your own machine. Installing it takes a few minutes. Your projects, your prices and your drawings stay where you put them and remain yours - they are not sent to us, because there is nowhere for them to be sent.',
+            {t('gfd_qsm.has_source_setup', {
+              defaultValue: 'See the repository guide to build your own evaluation environment from source.',
             })}
           </p>
-
-          <h3 className="mt-5 text-sm font-semibold text-content-primary">
-            {t('demo_read_only.install_heading', { defaultValue: 'Ways to install it' })}
-          </h3>
-
-          <ul className="mt-2 space-y-1.5 text-sm text-content-secondary leading-relaxed list-disc pl-5">
-            {INSTALL_OPTIONS.map((option) => (
-              <li key={option.key}>{t(option.key, { defaultValue: option.fallback })}</li>
-            ))}
-          </ul>
         </div>
 
         <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 px-5 pb-5">
@@ -187,7 +155,7 @@ export function DemoReadOnlyDialog() {
             {t('demo_read_only.keep_looking', { defaultValue: 'Keep looking around' })}
           </button>
           <a
-            href={DOWNLOAD_URL}
+            href={GFD_SOURCE_SETUP_URL}
             target="_blank"
             rel="noopener noreferrer"
             data-testid="demo-read-only-download"
@@ -198,8 +166,8 @@ export function DemoReadOnlyDialog() {
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oe-blue focus-visible:ring-offset-2',
             )}
           >
-            <Download size={14} />
-            {t('demo_read_only.get_it', { defaultValue: 'Get it for your machine' })}
+            <BookOpen size={14} />
+            {t('gfd_qsm.source_setup', { defaultValue: 'GFD QSM source setup' })}
           </a>
         </div>
       </div>

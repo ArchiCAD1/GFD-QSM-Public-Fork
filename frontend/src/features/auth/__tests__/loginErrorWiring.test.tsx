@@ -46,15 +46,15 @@ import { LoginPageNext } from '../LoginPageNext';
  * probes `/auth/first-run` on mount, and a stub installed later would leave
  * that probe reaching for the real network and settling mid-test.
  */
-async function renderWith(login: () => Promise<unknown>) {
+async function renderWith(login: (url: string, init?: RequestInit) => Promise<unknown>, firstRun: { demo_enabled?: boolean } = { demo_enabled: false }) {
   vi.stubGlobal(
     'fetch',
-    vi.fn((input: RequestInfo | URL) => {
+    vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
       if (url.includes('/auth/first-run')) {
-        return Promise.resolve({ ok: true, json: async () => ({ demo_enabled: false }) });
+        return Promise.resolve({ ok: true, json: async () => firstRun });
       }
-      return login();
+      return login(url, init);
     }),
   );
   render(
@@ -92,6 +92,26 @@ function unreadable(status: number) {
 describe('LoginPageNext error wiring', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it('keeps demo cards off unless enabled and never displays legacy account addresses', async () => {
+    const login = vi.fn(() => unreadable(502));
+    await renderWith(login, { demo_enabled: true });
+    fireEvent.click(await screen.findByRole('button', { name: 'auth.demo_access' }));
+
+    expect(screen.queryByText(/openconstructionerp\.com/i)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /auth\.demo_role_admin/ }));
+    await waitFor(() => {
+      expect(login).toHaveBeenCalledWith(
+        '/api/v1/users/auth/demo-login/',
+        expect.objectContaining({ body: JSON.stringify({ email: 'demo@openconstructionerp.com' }) }),
+      );
+    });
+  });
+
+  it('does not offer demo sign-in on an installation that omits the demo flag', async () => {
+    await renderWith(() => unreadable(502), {});
+    expect(screen.queryByRole('button', { name: 'auth.demo_access' })).toBeNull();
   });
 
   it('tells a person the server did not answer when a proxy returns 502', async () => {

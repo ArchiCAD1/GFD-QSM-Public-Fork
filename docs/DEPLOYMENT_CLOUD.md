@@ -1,8 +1,6 @@
-# Cloud deployment and partner setup
+# GFD QSM cloud deployment engineering notes
 
-For implementation partners and IT teams who run OpenConstructionERP for one or many companies on a cloud. It is vendor neutral. Microsoft Azure has its own page with commands: [install/azure.md](install/azure.md). For a German cloud with one isolated instance per company, see `deploy/terraform/stackit`.
-
-**What has been checked.** The facts about the application (one replica, PostgreSQL, health route, settings) come from the source and from the Azure page. The AWS service names below are a mapping, not a tested walkthrough: we have not run the platform on AWS ourselves. Report anything that differs.
+**Evaluation only.** No GFD QSM hosted environment or container image is published or certified. Treat the infrastructure patterns below as engineering reference rather than production deployment instructions. Test the pinned source locally first with synthetic projects and never substitute an upstream release artifact.
 
 ## The shape of a deployment
 
@@ -35,7 +33,7 @@ The supported model is **one isolated instance per client**: own database, own d
 - Do not run two clients in one database. The platform is not a shared multi-tenant SaaS.
 - Residency: put a client's resources in the region they need, and switch off cross-region copies unless they agree.
 - Use infrastructure as code, so the tenth client is the same as the first. `deploy/terraform/stackit` is an example of the pattern.
-- Licence: the platform is AGPL-3.0, whose network clause (section 13) applies when you run a modified version for other people. For an arrangement that does not fit it, read the [commercial licence](legal/COMMERCIAL-LICENSE.md) or write to info@datadrivenconstruction.io.
+- Licence: the platform is AGPL-3.0, whose network clause (section 13) applies when you run a modified version for other people. For an arrangement that does not fit it, read the [commercial licence](legal/COMMERCIAL-LICENSE.md) (upstream terms; not a GFD QSM licensing offer).
 
 ## Security checklist
 
@@ -58,7 +56,7 @@ The supported model is **one isolated instance per client**: own database, own d
 
 1. Backup (database restore point and disk snapshot). Read the release notes.
 2. Upgrade a staging copy of the client first when you have one.
-3. Pin the image version in the compose file, change it, `docker compose pull app && docker compose up -d app`. The app migrates its own schema on start; expect a short downtime and plan it with the client.
+3. Pin the image version in the compose file, change it, `docker compose up -d app` after rebuilding and referencing your own pinned GFD QSM evaluation image. The app migrates its own schema on start; expect a short downtime and plan it with the client.
 4. Check `/api/health` and open one project.
 5. To go back, restore the backup together with the old image. Never start an older image on a migrated database.
 
@@ -87,7 +85,7 @@ For each client:
 
 ## Escalation
 
-1. Your own runbook first: health route, server log, `openconstructionerp doctor`, [Installation help](INSTALL_TROUBLESHOOTING.md).
+1. Your own runbook first: health route, server log, `gfd-qsm doctor`, [Installation help](INSTALL_TROUBLESHOOTING.md).
 2. A reproducible bug: a GitHub issue with the version, the steps and the log. Never put client data or secrets in it.
 3. A vulnerability: privately, see [SECURITY](../SECURITY.md).
-4. Commercial support, onboarding help or a service agreement for partners: info@datadrivenconstruction.io.
+4. GFD QSM evaluation questions: see [support](../SUPPORT.md).

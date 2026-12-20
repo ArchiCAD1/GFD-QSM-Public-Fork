@@ -25,7 +25,7 @@ import { DEMO_PROFILES } from '@/shared/lib/demoProfiles';
 import { fmtList, fmtNumber } from '@/shared/lib/formatters';
 import { MODULE_EXPLANATIONS } from './moduleExplanations';
 
-const PRICING_URL = 'https://openconstructionerp.com/pricing';
+const SETUP_URL = 'https://github.com/ArchiCAD1/GFD-QSM/blob/main/docs/getting-started.md';
 
 interface Card {
   id: string;
@@ -68,10 +68,7 @@ export function DemoQuickStart() {
       id: 'what',
       icon: Info,
       title: t('howto.demo.what_title', { defaultValue: 'What this demo is' }),
-      body: t('howto.demo.what_body', {
-        defaultValue:
-          'A live copy of OpenConstructionERP with sample companies and projects. Click anything: nothing you do here can break it.',
-      }),
+      body: 'Explore GFD QSM with sample companies and projects. Use only synthetic or sanitized test data.',
       action: choose,
       to: '/onboarding/demo',
     },
@@ -119,12 +116,10 @@ export function DemoQuickStart() {
     {
       id: 'install',
       icon: Server,
-      title: t('howto.demo.install_title', { defaultValue: 'Get your own install' }),
-      body: t('howto.demo.install_body', {
-        defaultValue: 'Self-host it free under AGPL-3.0, or take a commercial licence with support.',
-      }),
-      action: t('howto.demo.action_pricing', { defaultValue: 'See pricing' }),
-      to: PRICING_URL,
+      title: 'Run GFD QSM locally',
+      body: 'Build from the GFD QSM source checkout. No production installer has been published.',
+      action: 'Read evaluation setup',
+      to: SETUP_URL,
       external: true,
     },
   ];

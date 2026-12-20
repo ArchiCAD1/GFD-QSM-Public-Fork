@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Artem Boiko / DataDrivenConstruction
 /**
  * DemoBanner — persistent warning banner shown only on the public hosted
- * demo (https://openconstructionerp.com), driven by the backend's
+ * evaluation demo, driven by the backend's
  * `OE_DEMO_MODE=true` env var. Tells visitors:
  *
  *   1. This is a demo. Do not upload real data or confidential documents.
- *   2. Not all modules are stable here — install locally for production work.
+ *   2. Not all modules are stable here — use an isolated local source evaluation.
  *
  * Two visual layers:
  *   - A thin amber strip at the very top of every page (always visible).
@@ -19,7 +19,8 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, Gauge, X, Download, ExternalLink, UploadCloud } from 'lucide-react';
+import { AlertTriangle, Gauge, X, BookOpen, ExternalLink, UploadCloud } from 'lucide-react';
+import { GFD_REPOSITORY_URL, GFD_SOURCE_SETUP_URL } from '@/shared/lib/gfdBrand';
 import { apiGet } from '@/shared/lib/api';
 import { useDemoHeavy } from '@/shared/lib/demoHeavy';
 import { markDemoReadOnly } from '@/stores/useDemoReadOnlyStore';
@@ -95,37 +96,15 @@ export function DemoBanner() {
             </span>
           </span>
         )}
-        <code className="hidden md:inline px-1.5 py-0.5 rounded bg-amber-900/15 text-amber-950 font-mono text-2xs dark:bg-amber-100/10 dark:text-amber-100">
-          pip install openconstructionerp
-        </code>
-        <span className="hidden items-center gap-2.5 md:flex">
-          <span className="opacity-80">{t('demo_banner.strip_or_download')}</span>
-          <a
-            href="https://openconstructionerp.com/download"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-semantic-warning"
-          >
-            <Download size={12} className="shrink-0" />
-            Windows
-          </a>
-          <a
-            href="https://openconstructionerp.com/download"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-2 hover:text-semantic-warning"
-          >
-            macOS
-          </a>
-          <a
-            href="https://openconstructionerp.com/download"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-2 hover:text-semantic-warning"
-          >
-            Linux
-          </a>
-        </span>
+        <a
+          href={GFD_SOURCE_SETUP_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hidden items-center gap-1 underline underline-offset-2 hover:text-semantic-warning md:inline-flex"
+        >
+          <BookOpen size={12} className="shrink-0" />
+          {t('gfd_qsm.source_setup', { defaultValue: 'GFD QSM source setup' })}
+        </a>
         <button
           type="button"
           onClick={() => setModalOpen(true)}
@@ -181,19 +160,9 @@ export function DemoBanner() {
               </div>
 
               <p>
-                {t('demo_banner.modal_intro_before_vps')}{' '}
-                <strong className="text-content-primary">
-                  OpenConstructionERP
-                </strong>
-                {'. '}{t('demo_banner.modal_intro_runs_on')}{' '}
-                <strong className="text-content-primary">
-                  {t('demo_banner.modal_intro_vps_spec')}
-                </strong>{' '}
-                {t('demo_banner.modal_intro_shared')}{' '}
-                <strong className="text-content-primary">
-                  {t('demo_banner.modal_intro_walkthrough')}
-                </strong>{' '}
-                {t('demo_banner.modal_intro_nothing_more')}
+                {t('gfd_qsm.demo_intro', {
+                  defaultValue: 'This GFD QSM evaluation environment uses shared sample data.',
+                })}
               </p>
               <ul className="space-y-2 pl-1">
                 <li className="flex gap-2.5">
@@ -218,31 +187,19 @@ export function DemoBanner() {
                   <span className="shrink-0 w-1.5 h-1.5 rounded-full bg-semantic-success mt-1.5" />
                   <span>
                     <strong className="text-content-primary">
-                      {t('demo_banner.modal_bullet_install_heading')}
+                      {t('gfd_qsm.source_setup', { defaultValue: 'GFD QSM source setup' })}
                     </strong>{' '}
-                    {t('demo_banner.modal_bullet_install_body')}
+                    {t('gfd_qsm.has_source_setup', { defaultValue: 'See the repository guide to build your own evaluation environment from source.' })}
                   </span>
                 </li>
               </ul>
 
-              <div className="mt-4 rounded-lg bg-surface-secondary border border-border-light p-3">
-                <div className="text-2xs font-semibold uppercase tracking-wider text-content-quaternary mb-1.5">
-                  {t('demo_banner.modal_install_box_label')}
-                </div>
-                <code className="block font-mono text-xs text-content-primary leading-relaxed">
-                  pip install openconstructionerp
-                  <br />
-                  openestimate init-db
-                  <br />
-                  openestimate serve
-                </code>
-              </div>
             </div>
 
             {/* Footer */}
             <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-border-light">
               <a
-                href="https://github.com/datadrivenconstruction/OpenConstructionERP"
+                href={GFD_REPOSITORY_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-content-secondary hover:text-content-primary border border-border-light rounded-lg hover:bg-surface-secondary transition-colors"
@@ -251,13 +208,13 @@ export function DemoBanner() {
                 GitHub
               </a>
               <a
-                href="https://pypi.org/project/openconstructionerp/"
+                href={GFD_SOURCE_SETUP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-content-secondary hover:text-content-primary border border-border-light rounded-lg hover:bg-surface-secondary transition-colors"
               >
-                <Download size={13} />
-                PyPI
+                <BookOpen size={13} />
+                {t('gfd_qsm.source_setup', { defaultValue: 'GFD QSM source setup' })}
               </a>
               <button
                 type="button"

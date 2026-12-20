@@ -1,10 +1,6 @@
 # GFD QSM desktop development
 
-**Scope:** Build GFD QSM from this checkout. This page retains inherited technical instructions for local development. Any upstream download, published package, support link, or installer mentioned below is an upstream reference, not a GFD QSM release. See [the GFD QSM developer guide](../DEVELOPING.md).
-
-This folder holds the desktop build of OpenConstructionERP by DataDrivenConstruction. The desktop app is a native shell built with Tauri that bundles the full backend and an embedded PostgreSQL database into a single installer. People who install it do not need Python, pip, Docker, or any database setup. They download one file, run it, and the app takes care of the rest.
-
-This README is for developers who build the installers. If you are a user looking to install and run the app, read `docs/desktop/INSTALL.md` instead, and for a warning or an error during install or start see [Installation help](https://openconstructionerp.com/install-help).
+Build GFD QSM from this checkout. **No GFD QSM installer is published.** This page describes developer builds, not an authorized package download or a tested upgrade path. Start with the [developer guide](../DEVELOPING.md) and use [installation help](../docs/INSTALL_TROUBLESHOOTING.md) for build and startup issues.
 
 ## How it fits together
 
@@ -57,23 +53,13 @@ cargo tauri build
 
 Tauri reads `src-tauri/tauri.conf.json`, packages the shell together with the sidecar, and produces the native installer for the platform you are on. Outputs land under `src-tauri/target/release/bundle/`. The exact subfolder depends on the platform: NSIS `.exe` on Windows, `.dmg` on macOS, and both `.deb` and `.AppImage` on Linux.
 
-The Windows installer is configured as a per-machine NSIS install and fetches WebView2 automatically if it is missing. The macOS bundle targets macOS 10.15 and up. The Linux `.deb` declares a dependency on `libwebkit2gtk-4.1-0`.
+The configured installer platforms and artifact types are packaging targets, not verified GFD QSM releases. Run a target-platform smoke test before handing a local artifact to anyone.
 
-## Releases via CI
+## Release and signing status
 
-You do not normally build all three platforms by hand. The workflow at `.github/workflows/desktop-release.yml` runs on any pushed version tag (`v*`). It builds the sidecar on Windows, macOS arm64, and Ubuntu in parallel, then builds the matching Tauri bundle on each runner and attaches the installers to the GitHub Release for that tag. Tag a version, let CI run, and the `.exe`, `.dmg`, `.AppImage`, and `.deb` files appear on the release.
+Keep release publishing disabled for evaluation. Do not tag or distribute a build until the GFD QSM workflow, artifact names, appropriate platform signing, clean startup and a save/reopen smoke test are verified. The inherited signing and packaging recipes are engineering reference only and do not imply that GFD QSM has certificates, a notarized bundle, or an active update feed.
 
-## Signing the Windows installers
-
-The Windows `.exe` is not signed. No code signing certificate exists for this project yet, so every Windows installer published so far is unsigned, and Windows SmartScreen warns each person who runs one. The release workflow states that on the run page rather than passing over it in silence.
-
-The pipeline that will sign them is already in place and waiting on credentials. It uses managed cloud signing (Azure Artifact Signing): every PE file the sidecar collects is signed before PyInstaller packs it, then the sidecar itself, and Tauri signs the launcher, the uninstaller and the installer during the build. Turning it on takes six repository secrets, `ARTIFACT_SIGNING_ENDPOINT`, `ARTIFACT_SIGNING_ACCOUNT`, `ARTIFACT_SIGNING_PROFILE`, `ARTIFACT_SIGNING_TENANT_ID`, `ARTIFACT_SIGNING_CLIENT_ID` and `ARTIFACT_SIGNING_CLIENT_SECRET`, and no code change. The variable WINDOWS_SIGNING_REQUIRED, set to true, makes a later disappearance of those secrets fail the build instead of quietly going back to shipping unsigned installers.
-
-`docs/desktop/WINDOWS_SIGNING.md` is the full walkthrough: the account, the Entra app registration, and how to confirm the first signed release.
-
-With none of the secrets set, which is the state today, the signature verification job annotates the run, records an unsigned block in the job summary, and finishes green with unsigned installers. With some but not all of them set it fails and names the missing ones, because a half configured account cannot sign anything.
-
-The Linux installers are not signed. The macOS build is ad-hoc signed by the release workflow rather than fully unsigned, so it carries a valid bundle signature, but it is not notarized by Apple, which is why users clear the quarantine flag once with the xattr workaround documented in `docs/desktop/INSTALL.md`. The full Apple notarization path is ready to activate and is written up in `docs/desktop/MACOS_NOTARIZATION.md`, including the exact secrets, config, and workflow diff to turn it on once a Developer ID certificate is available.
+The internal sidecar filename remains a packaging compatibility identifier. It is not the name shown to users.
 
 ## Layout
 
@@ -89,20 +75,8 @@ desktop/
     icons/                App and installer icons
 ```
 
-Questions: info@datadrivenconstruction.io. Licensed under AGPL-3.0.
+See [GFD QSM support](../SUPPORT.md) and the [license](../LICENSE).
 
 ## Desktop regression checks
 
-The Desktop Compile Check workflow runs cargo check and cargo test on Windows, macOS, and Linux for every push to main that touches desktop files. Manual dispatch runs tests by default; turn off run_tests only for a compile-only diagnostic. This validates the launcher, not installation or uninstallation.
-
-Before the macOS bundler can upload installers, the release workflow emits an explicit warning that notarization is not activated. Setting the repository variable MACOS_NOTARIZATION_REQUIRED to true refuses that build before publication. Credentials alone cannot satisfy this guard: activating Developer ID signing must also replace it with checks against the signed and stapled artifact. No Apple account or credentials are configured by this guard.
-
-## Windows diagnostic installer without a release
-
-Manually dispatch Desktop Release from the intended branch with `build_only_windows=true` and leave `tag` empty. The workflow checks out the immutable run SHA, builds only Windows, keeps the existing frozen sidecar cold-start/restart and NSIS checks, and uploads `windows-diagnostic-<SHA>-<attempt>` to Actions for 14 days. It never invokes the release-upload action, release signing, or the update feed. Version numbers stay unchanged; this is a diagnostic build, not a new release.
-
-The artifact includes the NSIS installer and `diagnostic-manifest.json` with the source SHA, run identity, unchanged product version, and SHA-256 fingerprints of the installer and input sidecar. Check that manifest when handing the installer to a tester. Selecting this mode ignores the release-tag input. A normal tag release or tag-repair dispatch retains its existing publication behavior.
-
-Diagnostic mode builds the frontend once in the sidecar job. After the startup gates pass, it uploads the exact frontend tree, including hidden files, with its source SHA, run/attempt identity, file hashes, archive hash, and tested sidecar hash. The desktop job verifies that package against its checkout and downloaded sidecar before restoring it and checking the splash screen. It refuses changed files, mismatched identities, unsafe archive paths, and stale destination files. The normal release frontend build is unchanged; Tauri has no additional frontend build hook.
-
-When retrying this mode, rerun all jobs so the frontend and sidecar belong to the same attempt; rerunning only the desktop job intentionally cannot reuse an earlier attempt's frontend.
+Run the build and launcher checks on the target platform. A compile check or browser-rendered splash does not prove the packaged application opens. For a local desktop evaluation, verify the company logo, title, sidecar startup, data-path isolation, then save, close and reopen a synthetic project. Keep package publication disabled.

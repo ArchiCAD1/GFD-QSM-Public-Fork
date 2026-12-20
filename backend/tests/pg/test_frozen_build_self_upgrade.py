@@ -81,7 +81,7 @@ def test_the_refusal_names_the_route_that_works() -> None:
     """
     assert RELEASES_URL in FROZEN_REFUSAL
     assert "installer" in FROZEN_REFUSAL.lower()
-    assert "projects and settings stay" in FROZEN_REFUSAL
+    assert "No projects or settings are changed" in FROZEN_REFUSAL
 
 
 def test_cli_upgrade_refuses_and_never_shells_out(

@@ -1,4 +1,6 @@
-# Vorbereitung auf den Cyber Resilience Act
+# Historische Dokumentation des Ursprungsprojekts zum Cyber Resilience Act
+
+Diese Seite ist eine historische Referenz des Ursprungsprojekts. Sie ist weder eine Konformitätserklärung für GFD QSM noch eine GFD-QSM-Installationsanleitung. Verwenden Sie die folgenden Paketbefehle nicht zur Installation von GFD QSM.
 
 Sprachen: [English](CRA.md) | Deutsch | [Русский](CRA.ru.md)
 

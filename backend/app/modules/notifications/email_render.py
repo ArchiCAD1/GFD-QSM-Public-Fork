@@ -26,6 +26,7 @@ from urllib.parse import SplitResult, urlsplit
 
 from app.core.document_catalogue import is_rtl, merge_missing
 from app.core.document_locale import normalize_document_locale, translate
+from app.core.product_brand import PRODUCT_NAME
 
 DEFAULT_LOCALE = "en"
 
@@ -33,103 +34,109 @@ _TABLES: dict[str, dict[str, str]] = {
     "en": {
         "greeting": "Hello {name},",
         "greeting_generic": "Hello,",
-        "cta": "Open in OpenConstructionERP",
+        "cta": "Open in GFD QSM",
         "footer": "You receive this email because of your notification settings. You can change them in your profile.",
-        "digest_subject": "OpenConstructionERP: Notification digest ({count})",
+        "digest_subject": "GFD QSM: Notification digest ({count})",
         "digest_heading": "Recent notifications:",
     },
     "de": {
         "greeting": "Guten Tag {name},",
         "greeting_generic": "Guten Tag,",
-        "cta": "In OpenConstructionERP öffnen",
+        "cta": "In GFD QSM öffnen",
         "footer": (
             "Sie erhalten diese E-Mail aufgrund Ihrer Benachrichtigungseinstellungen. "
             "Sie können sie in Ihrem Profil ändern."
         ),
-        "digest_subject": "OpenConstructionERP: Benachrichtigungsübersicht ({count})",
+        "digest_subject": "GFD QSM: Benachrichtigungsübersicht ({count})",
         "digest_heading": "Neueste Benachrichtigungen:",
     },
     "fr": {
         "greeting": "Bonjour {name},",
         "greeting_generic": "Bonjour,",
-        "cta": "Ouvrir dans OpenConstructionERP",
+        "cta": "Ouvrir dans GFD QSM",
         "footer": (
             "Vous recevez cet e-mail en raison de vos paramètres de notification. "
             "Vous pouvez les modifier dans votre profil."
         ),
-        "digest_subject": "OpenConstructionERP: Récapitulatif des notifications ({count})",
+        "digest_subject": "GFD QSM: Récapitulatif des notifications ({count})",
         "digest_heading": "Notifications récentes :",
     },
     "es": {
         "greeting": "Hola, {name}:",
         "greeting_generic": "Hola:",
-        "cta": "Abrir en OpenConstructionERP",
+        "cta": "Abrir en GFD QSM",
         "footer": "Recibe este correo por su configuración de notificaciones. Puede cambiarla en su perfil.",
-        "digest_subject": "OpenConstructionERP: Resumen de notificaciones ({count})",
+        "digest_subject": "GFD QSM: Resumen de notificaciones ({count})",
         "digest_heading": "Notificaciones recientes:",
     },
     "it": {
         "greeting": "Buongiorno {name},",
         "greeting_generic": "Buongiorno,",
-        "cta": "Apri in OpenConstructionERP",
+        "cta": "Apri in GFD QSM",
         "footer": "Ricevi questa email in base alle tue impostazioni di notifica. Puoi modificarle nel tuo profilo.",
-        "digest_subject": "OpenConstructionERP: Riepilogo notifiche ({count})",
+        "digest_subject": "GFD QSM: Riepilogo notifiche ({count})",
         "digest_heading": "Notifiche recenti:",
     },
     "nl": {
         "greeting": "Beste {name},",
         "greeting_generic": "Geachte heer, mevrouw,",
-        "cta": "Openen in OpenConstructionERP",
+        "cta": "Openen in GFD QSM",
         "footer": "U ontvangt deze e-mail vanwege uw meldingsinstellingen. U kunt ze wijzigen in uw profiel.",
-        "digest_subject": "OpenConstructionERP: Overzicht van meldingen ({count})",
+        "digest_subject": "GFD QSM: Overzicht van meldingen ({count})",
         "digest_heading": "Recente meldingen:",
     },
     "pl": {
         "greeting": "Dzień dobry {name},",
         "greeting_generic": "Dzień dobry,",
-        "cta": "Otwórz w OpenConstructionERP",
+        "cta": "Otwórz w GFD QSM",
         "footer": "Otrzymujesz tę wiadomość zgodnie z ustawieniami powiadomień. Możesz je zmienić w swoim profilu.",
-        "digest_subject": "OpenConstructionERP: Podsumowanie powiadomień ({count})",
+        "digest_subject": "GFD QSM: Podsumowanie powiadomień ({count})",
         "digest_heading": "Ostatnie powiadomienia:",
     },
     "pt": {
         "greeting": "Olá, {name},",
         "greeting_generic": "Olá,",
-        "cta": "Abrir no OpenConstructionERP",
+        "cta": "Abrir no GFD QSM",
         "footer": "Recebe este e-mail devido às suas definições de notificação. Pode alterá-las no seu perfil.",
-        "digest_subject": "OpenConstructionERP: Resumo de notificações ({count})",
+        "digest_subject": "GFD QSM: Resumo de notificações ({count})",
         "digest_heading": "Notificações recentes:",
     },
     "cs": {
         "greeting": "Dobrý den, {name},",
         "greeting_generic": "Dobrý den,",
-        "cta": "Otevřít v OpenConstructionERP",
+        "cta": "Otevřít v GFD QSM",
         "footer": "Tento e-mail dostáváte kvůli svému nastavení oznámení. Můžete ho změnit ve svém profilu.",
-        "digest_subject": "OpenConstructionERP: Přehled oznámení ({count})",
+        "digest_subject": "GFD QSM: Přehled oznámení ({count})",
         "digest_heading": "Nedávná oznámení:",
     },
     "ru": {
         "greeting": "Здравствуйте, {name}!",
         "greeting_generic": "Здравствуйте!",
-        "cta": "Открыть в OpenConstructionERP",
+        "cta": "Открыть в GFD QSM",
         "footer": "Вы получили это письмо согласно настройкам уведомлений. Изменить их можно в профиле.",
-        "digest_subject": "OpenConstructionERP: Сводка уведомлений ({count})",
+        "digest_subject": "GFD QSM: Сводка уведомлений ({count})",
         "digest_heading": "Последние уведомления:",
     },
     "tr": {
         "greeting": "Merhaba {name},",
         "greeting_generic": "Merhaba,",
-        "cta": "OpenConstructionERP üzerinde aç",
+        "cta": "GFD QSM üzerinde aç",
         "footer": (
             "Bu e-postayı bildirim ayarlarınız nedeniyle alıyorsunuz. Ayarlarınızı profilinizden değiştirebilirsiniz."
         ),
-        "digest_subject": "OpenConstructionERP: Bildirim özeti ({count})",
+        "digest_subject": "GFD QSM: Bildirim özeti ({count})",
         "digest_heading": "Son bildirimler:",
     },
 }
 
 # The platform's other languages come from the locale files (``document_catalogue.notification_email``).
 merge_missing(_TABLES, "notification_email")
+# Older locale packs supply their own translated sentences. Rebrand only
+# these fixed strings, not notification titles, descriptions, or user data.
+for table in _TABLES.values():
+    for key in ("cta", "digest_subject"):
+        if key in table:
+            table[key] = table[key].replace("OpenConstructionERP", PRODUCT_NAME)
 
 #: Languages the notification email can be written in.
 SUPPORTED_LOCALES: tuple[str, ...] = tuple(_TABLES)

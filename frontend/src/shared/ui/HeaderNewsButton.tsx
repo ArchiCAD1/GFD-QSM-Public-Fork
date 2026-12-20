@@ -3,16 +3,8 @@
 /**
  * HeaderNewsButton - a "What's new" entry point in the top app header.
  *
- * Clicking opens a small popup that links to the latest release news on the
- * marketing site (openconstructionerp.com/news.html). We open the site in a
- * new tab rather than embedding it: the site sends X-Frame-Options SAMEORIGIN,
- * so a self-hosted or desktop build (a different origin) could not iframe it,
- * and a real navigation is what makes the visit count in the site's own
- * analytics. The popup is a clear, one-step heads-up before leaving the app:
- * it names the destination, explains the site uses anonymised analytics
- * cookies, and links the cookie policy. The actual cookie choice is collected
- * by the site's own GDPR consent banner (the single source of truth), so we do
- * not duplicate a consent dialog here.
+ * The popup points to the GFD QSM source history, not an upstream newsfeed
+ * or a download. No separate marketing or analytics service is linked.
  *
  * A small dot marks an unacknowledged feature release, using the same
  * `oe.last_seen_version` flag as the WhatsNewCard so the two stay in sync -
@@ -24,27 +16,19 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Newspaper, X, ExternalLink } from 'lucide-react';
 import clsx from 'clsx';
 
 import { APP_VERSION, isNewerFeatureRelease } from '@/shared/lib/version';
+import { GFD_REPOSITORY_URL } from '@/shared/lib/gfdBrand';
 import { openLink } from '@/shared/lib/desktop';
 import { useFocusTrap } from '@/shared/hooks/useFocusTrap';
 
 /** Shared with WhatsNewCard: which release the user has acknowledged. */
 const LAST_SEEN_KEY = 'oe.last_seen_version';
 
-/**
- * Latest news on the marketing site. The UTM tags let the site's analytics
- * attribute the pageview to the in-app News button, which is exactly the
- * "counts as a site visit" signal we want. news.html is the news index
- * (newest first), so it never needs a per-release URL bump.
- */
-const NEWS_URL =
-  'https://openconstructionerp.com/news.html?utm_source=erp_app&utm_medium=news_button';
-const COOKIE_POLICY_URL = 'https://openconstructionerp.com/cookie-policy.html';
+const NEWS_URL = `${GFD_REPOSITORY_URL}/commits/main/`;
 
 /**
  * True when the current release is a newer feature version (major.minor)
@@ -63,7 +47,6 @@ function hasUnseenRelease(current: string): boolean {
 
 export function HeaderNewsButton({ className }: { className?: string }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [unseen, setUnseen] = useState(false);
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -107,13 +90,6 @@ export function HeaderNewsButton({ className }: { className?: string }) {
   const handleOpenNews = () => {
     openLink(NEWS_URL);
     setOpen(false);
-  };
-
-  // Fallback for users who would rather read the in-app changelog than leave
-  // the app. Kept quiet (a text link) so the primary path stays obvious.
-  const handleViewInApp = () => {
-    setOpen(false);
-    navigate('/about#changelog');
   };
 
   return (
@@ -168,7 +144,7 @@ export function HeaderNewsButton({ className }: { className?: string }) {
                 <div className="min-w-0 flex-1">
                   <h2 className="text-sm font-semibold text-content-primary">{label}</h2>
                   <p className="mt-0.5 text-xs text-content-tertiary">
-                    {t('header.news.source', { defaultValue: 'From openconstructionerp.com' })}
+                    {t('header.gfd_news.source', { defaultValue: 'GFD QSM on GitHub' })}
                   </p>
                 </div>
                 <button
@@ -184,36 +160,14 @@ export function HeaderNewsButton({ className }: { className?: string }) {
               {/* Body */}
               <div className="space-y-2 p-4">
                 <p className="text-sm text-content-secondary">
-                  {t('header.news.body', {
-                    defaultValue:
-                      'Read the latest OpenConstructionERP release news on our site.',
+                  {t('header.gfd_news.body', {
+                    defaultValue: 'View the latest source changes in the GFD QSM repository.',
                   })}
-                </p>
-                <p className="text-xs leading-relaxed text-content-tertiary">
-                  {t('header.news.cookie_note', {
-                    defaultValue:
-                      'This opens openconstructionerp.com in a new tab. The site uses anonymised analytics cookies; you can accept or decline there.',
-                  })}{' '}
-                  <a
-                    href={COOKIE_POLICY_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-oe-blue-text underline underline-offset-2 hover:text-oe-blue-hover"
-                  >
-                    {t('header.news.cookie_policy', { defaultValue: 'Cookie policy' })}
-                  </a>
                 </p>
               </div>
 
               {/* Footer */}
-              <div className="flex items-center justify-between gap-2 border-t border-border-light p-4">
-                <button
-                  type="button"
-                  onClick={handleViewInApp}
-                  className="text-xs font-medium text-content-tertiary hover:text-content-primary transition-colors"
-                >
-                  {t('header.news.view_in_app', { defaultValue: 'View in-app changelog' })}
-                </button>
+              <div className="flex items-center justify-end gap-2 border-t border-border-light p-4">
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
@@ -228,7 +182,7 @@ export function HeaderNewsButton({ className }: { className?: string }) {
                     className="inline-flex items-center gap-1.5 rounded-lg bg-oe-blue px-3 py-1.5 text-xs font-semibold text-white hover:bg-oe-blue-hover transition-colors focus:outline-none focus:ring-2 focus:ring-oe-blue/40"
                   >
                     <ExternalLink size={13} strokeWidth={2} />
-                    {t('header.news.open', { defaultValue: 'Open the latest news' })}
+                    {t('header.gfd_news.open', { defaultValue: 'Open source updates' })}
                   </button>
                 </div>
               </div>

@@ -177,10 +177,10 @@ describe('a refused write on the public demonstration', () => {
     expect(dialog).toBeInTheDocument();
     expect(screen.getByText('This is a demonstration')).toBeInTheDocument();
     expect(screen.getByText(/nothing you change here is kept/i)).toBeInTheDocument();
-    expect(screen.getByText(/runs on your own machine/i)).toBeInTheDocument();
+    expect(screen.getByText(/build your own evaluation environment from source/i)).toBeInTheDocument();
   });
 
-  it('names every way to install it, and links to where they live', async () => {
+  it('links to source setup without advertising unsupported release channels', async () => {
     const user = userEvent.setup();
     stubFetch({ status: 403, body: DEMO_REFUSAL_BODY });
     renderScreen();
@@ -188,16 +188,13 @@ describe('a refused write on the public demonstration', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await screen.findByTestId('demo-read-only-dialog');
 
-    expect(screen.getByText(/^Windows:/)).toBeInTheDocument();
-    expect(screen.getByText(/^macOS:/)).toBeInTheDocument();
-    expect(screen.getByText(/^Linux:/)).toBeInTheDocument();
-    expect(screen.getByText(/^Docker:/)).toBeInTheDocument();
-    expect(screen.getByText(/^Python:/)).toBeInTheDocument();
-    expect(screen.getByText(/^From source:/)).toBeInTheDocument();
+    expect(screen.queryByText(/^Windows:/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Python:/)).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'GFD QSM source setup' })).toBeInTheDocument();
 
     expect(screen.getByTestId('demo-read-only-download')).toHaveAttribute(
       'href',
-      'https://openconstructionerp.com/download',
+      'https://github.com/ArchiCAD1/GFD-QSM/blob/main/docs/getting-started.md',
     );
   });
 

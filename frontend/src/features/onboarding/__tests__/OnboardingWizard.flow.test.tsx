@@ -146,7 +146,7 @@ function moduleSwitch(key: string): HTMLElement {
 
 /** Welcome -> start choice -> the profile step, catalogue loaded. */
 async function toProfileStep() {
-  await heading('Welcome to OpenConstructionERP');
+  await heading('Welcome to GFD QSM');
   click(/Get started/);
   await heading('How would you like to start?');
   click(/Choose your profile/);
@@ -227,7 +227,7 @@ describe('the onboarding wizard, first screen to the app', () => {
   it('walks every step as a general contractor and saves exactly what was picked', async () => {
     const client = renderWizard();
 
-    await heading('Welcome to OpenConstructionERP');
+    await heading('Welcome to GFD QSM');
     expect(stepLabel()).toBe('Step 1 of 7');
     click(/Get started/);
     await heading('How would you like to start?');
@@ -294,13 +294,13 @@ describe('the onboarding wizard, first screen to the app', () => {
 
   it('moves keyboard focus to the new step heading on every step change, not on first paint', async () => {
     renderWizard();
-    const welcome = await heading('Welcome to OpenConstructionERP');
+    const welcome = await heading('Welcome to GFD QSM');
     expect(document.activeElement).not.toBe(welcome);
     click(/Get started/);
     const start = await heading('How would you like to start?');
     await waitFor(() => expect(document.activeElement).toBe(start));
     click('Back');
-    const again = await heading('Welcome to OpenConstructionERP');
+    const again = await heading('Welcome to GFD QSM');
     await waitFor(() => expect(document.activeElement).toBe(again));
   });
 
@@ -325,7 +325,7 @@ describe('the onboarding wizard, first screen to the app', () => {
     click('Back');
     await heading('How would you like to start?');
     click('Back');
-    await heading('Welcome to OpenConstructionERP');
+    await heading('Welcome to GFD QSM');
 
     // And forward again to the end, where the pick made at the start is saved.
     click(/Get started/);
@@ -361,7 +361,7 @@ describe('the onboarding wizard, first screen to the app', () => {
 describe('the ways out of the wizard', () => {
   it('Skip setup in the header goes to the summary and saves the whole platform', async () => {
     renderWizard();
-    await heading('Welcome to OpenConstructionERP');
+    await heading('Welcome to GFD QSM');
     // Not offered on the first screen, where there is nothing to skip past.
     expect(screen.queryByRole('button', { name: 'Skip setup' })).toBeNull();
     click(/Get started/);
@@ -380,7 +380,7 @@ describe('the ways out of the wizard', () => {
 
   it('the English escape hatch leaves at once, marks the wizard done and saves no profile', async () => {
     renderWizard();
-    await heading('Welcome to OpenConstructionERP');
+    await heading('Welcome to GFD QSM');
     click('Skip setup - open in English');
 
     await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/dashboard'));
@@ -393,7 +393,7 @@ describe('the ways out of the wizard', () => {
 
   it('the escape hatch marks the cached server flag done, so the dashboard does not send the reader back', async () => {
     const client = renderWizard();
-    await heading('Welcome to OpenConstructionERP');
+    await heading('Welcome to GFD QSM');
     // What the dashboard fetched before it sent the reader here.
     client.setQueryData(['me-onboarding', USER_ID], { completed: false, company_type: null });
     click('Skip setup - open in English');
@@ -403,7 +403,7 @@ describe('the ways out of the wizard', () => {
 
   it('Quick Start skips the profile and module steps, Back returns to the start', async () => {
     renderWizard();
-    await heading('Welcome to OpenConstructionERP');
+    await heading('Welcome to GFD QSM');
     click(/Get started/);
     await heading('How would you like to start?');
     click(/Quick start/);
@@ -431,14 +431,14 @@ describe('the ways out of the wizard', () => {
     );
     renderWizard();
     await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/'));
-    expect(screen.queryByRole('heading', { name: 'Welcome to OpenConstructionERP' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Welcome to GFD QSM' })).toBeNull();
     expect(localStorage.getItem('oe_onboarding_completed')).toBe('true');
   });
 
   it('a restart cleared on the server shows the wizard despite a stale local flag', async () => {
     localStorage.setItem('oe_onboarding_completed', 'true');
     renderWizard();
-    await heading('Welcome to OpenConstructionERP');
+    await heading('Welcome to GFD QSM');
     expect(localStorage.getItem('oe_onboarding_completed')).toBeNull();
   });
 
@@ -450,7 +450,7 @@ describe('the ways out of the wizard', () => {
     localStorage.setItem('oe_onboarding_completed', 'true');
     renderWizard();
     await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/'));
-    expect(screen.queryByRole('heading', { name: 'Welcome to OpenConstructionERP' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Welcome to GFD QSM' })).toBeNull();
   });
 });
 
@@ -527,7 +527,7 @@ describe('the ready-made pack is offered to those who can install it', () => {
 
   it('an editor sees no Ready-made Pack card and no pack installer', async () => {
     renderWizard();
-    await heading('Welcome to OpenConstructionERP');
+    await heading('Welcome to GFD QSM');
     click(/Get started/);
     await heading('How would you like to start?');
     expect(screen.getByRole('button', { name: /Quick start/ })).toBeTruthy();
@@ -544,7 +544,7 @@ describe('the ready-made pack is offered to those who can install it', () => {
   it('an admin sees the Ready-made Pack card and the pack installer', async () => {
     useAuthStore.setState({ userRole: 'admin' });
     renderWizard();
-    await heading('Welcome to OpenConstructionERP');
+    await heading('Welcome to GFD QSM');
     click(/Get started/);
     await heading('How would you like to start?');
     expect(screen.getByRole('button', { name: /Ready-made pack/ })).toBeTruthy();
@@ -561,10 +561,10 @@ describe('the ready-made pack is offered to those who can install it', () => {
 // everywhere else, so the tab used to keep the previous page's title.
 describe('the browser tab on the wizard', () => {
   it('names the wizard, not the page before it', async () => {
-    document.title = 'Dashboard | OpenConstructionERP';
+    document.title = 'Dashboard | GFD QSM';
     renderWizard();
-    await heading('Welcome to OpenConstructionERP');
-    expect(document.title).toBe('Getting started | OpenConstructionERP');
+    await heading('Welcome to GFD QSM');
+    expect(document.title).toBe('Getting started | GFD QSM');
   });
 });
 
@@ -603,7 +603,7 @@ describe('loading a cost base by hand on the data step', () => {
 
     try {
       renderWizard();
-      await heading('Welcome to OpenConstructionERP');
+      await heading('Welcome to GFD QSM');
       click(/Get started/);
       await heading('How would you like to start?');
       click(/Quick start/);
@@ -664,7 +664,7 @@ describe('installing a country pack on the data step', () => {
     useToastStore.setState({ toasts: [] });
 
     renderWizard();
-    await heading('Welcome to OpenConstructionERP');
+    await heading('Welcome to GFD QSM');
     click(/Get started/);
     await heading('How would you like to start?');
     click(/Quick start/);
@@ -724,7 +724,7 @@ describe('on an installation whose pack names a company profile', () => {
     useAuthStore.setState({ userRole: 'admin' });
     renderWizard();
 
-    await heading('Welcome to OpenConstructionERP');
+    await heading('Welcome to GFD QSM');
     await waitFor(() =>
       expect(api.apiGet.mock.calls.some(([path]) => path === '/v1/partner-pack/current')).toBe(true),
     );
@@ -737,7 +737,7 @@ describe('on an installation whose pack names a company profile', () => {
     packNames(null);
     renderWizard();
 
-    await heading('Welcome to OpenConstructionERP');
+    await heading('Welcome to GFD QSM');
     await waitFor(() =>
       expect(api.apiGet.mock.calls.some(([path]) => path === '/v1/partner-pack/current')).toBe(true),
     );

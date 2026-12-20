@@ -32,8 +32,8 @@ describe('DemoQuickStart', () => {
     }
     expect(screen.getAllByTestId('hex-mark')).toHaveLength(6);
     expect(screen.getByTestId('demo-quick-card-data').textContent).toContain('4');
-    const pricing = screen.getByTestId('demo-quick-card-install').querySelector('a');
-    expect(pricing?.getAttribute('href')).toBe('https://openconstructionerp.com/pricing');
+    const setup = screen.getByTestId('demo-quick-card-install').querySelector('a');
+    expect(setup?.getAttribute('href')).toBe('https://github.com/ArchiCAD1/GFD-QSM/blob/main/docs/getting-started.md');
   });
 
   it('shows nothing outside demo mode', () => {

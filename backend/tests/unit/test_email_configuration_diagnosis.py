@@ -80,6 +80,7 @@ class TestDiagnoseEmailConfig:
                     smtp_host="mail.example.invalid",
                     smtp_port=587,
                     smtp_tls=True,
+                    smtp_from="noreply@example.invalid",
                     smtp_user="user@example.invalid",
                     smtp_password="example-not-a-real-password",
                 ),
@@ -90,6 +91,11 @@ class TestDiagnoseEmailConfig:
     def test_no_email_configuration_at_all_is_silent(self) -> None:
         """An install that never sends mail is supported and must not nag."""
         assert diagnose_email_config(_settings(email_backend="console", smtp_host="")) is None
+
+    def test_smtp_backend_without_a_sender_is_reported(self) -> None:
+        problem = diagnose_email_config(_settings(email_backend="smtp", smtp_host="mail.example.invalid", smtp_from=""))
+        assert problem is not None
+        assert "SMTP_FROM" in problem
 
     def test_smtp_backend_without_host_is_reported(self) -> None:
         problem = diagnose_email_config(_settings(email_backend="smtp", smtp_host=""))
@@ -152,6 +158,7 @@ class TestResolveBackendWarns:
             smtp_host="mail.example.invalid",
             smtp_port=587,
             smtp_tls=True,
+            smtp_from="noreply@example.invalid",
         )
         with caplog.at_level(logging.WARNING, logger="app.core.email.service"):
             backend = _resolve_backend(settings)

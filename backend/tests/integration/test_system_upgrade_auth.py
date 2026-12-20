@@ -153,7 +153,7 @@ async def test_upgrade_is_off_when_the_switch_is_not_set(client, monkeypatch, pi
     headers = await _register_with_role(client, "admin")
     resp = await client.post("/api/system/upgrade", headers=headers)
     assert resp.status_code == 403, resp.text
-    assert "ALLOW_RUNTIME_UPGRADE=true" in resp.json()["detail"]
+    assert "Updates are disabled for GFD QSM" in resp.json()["detail"]
 
     check = await client.get("/api/system/version-check", headers=headers)
     assert check.status_code == 200, check.text
@@ -175,10 +175,10 @@ async def test_a_demo_admin_is_refused_even_with_the_switch_on(client, monkeypat
 
 
 @pytest.mark.asyncio
-async def test_a_real_admin_is_offered_the_button_when_the_switch_is_on(client, monkeypatch):
+async def test_a_real_admin_cannot_enable_upgrades_for_the_evaluation_build(client, monkeypatch):
     monkeypatch.setenv("ALLOW_RUNTIME_UPGRADE", "true")
     headers = await _register_with_role(client, "admin")
     check = await client.get("/api/system/version-check", headers=headers)
     assert check.status_code == 200, check.text
-    assert check.json()["runtime_upgrade_allowed"] is True
-    assert check.json()["runtime_upgrade_blocked"] is None
+    assert check.json()["runtime_upgrade_allowed"] is False
+    assert check.json()["runtime_upgrade_blocked"] == "disabled"

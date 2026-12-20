@@ -1,4 +1,4 @@
-# OpenConstructionERP Release Pipeline
+# GFD QSM release pipeline (held pending release approval)
 #
 # Triggered on version tag push (e.g., v0.1.0).
 # Builds Docker image, pushes to GHCR, creates GitHub Release.
@@ -27,6 +27,7 @@ jobs:
   # to building the image — releases shouldn't be blocked by flaky
   # snapshot tests or lint debt that's tracked elsewhere.
   docker:
+    if: ${{ vars.GFD_QSM_ENABLE_RELEASES == 'true' }}
     needs: [converter-pins]
     permissions:
       contents: read
@@ -91,7 +92,7 @@ jobs:
     needs: [docker]
     # Publish the GitHub Release even if the Docker push fails — a flaky
     # registry push should never block shipping the source release.
-    if: ${{ always() }}
+    if: ${{ vars.GFD_QSM_ENABLE_RELEASES == 'true' && needs.docker.result == 'success' }}
     runs-on: ubuntu-latest
 
     steps:

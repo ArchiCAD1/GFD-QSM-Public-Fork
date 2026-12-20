@@ -1,31 +1,22 @@
 cff-version: 1.2.0
-message: "If you use OpenConstructionERP in your work, please cite it as below."
-title: "OpenConstructionERP"
+message: "For the GFD QSM evaluation source, cite this repository and credit the upstream software below."
+title: "GFD QSM"
 type: software
 authors:
-  - name: "DataDrivenConstruction"
-    website: "https://datadrivenconstruction.io"
-  - given-names: "Artem"
-    family-names: "Boiko"
-repository-code: "https://github.com/datadrivenconstruction/OpenConstructionERP"
-url: "https://openconstructionerp.com"
+  - name: "Gerardo Faustin Designs Limited"
+repository-code: "https://github.com/ArchiCAD1/GFD-QSM"
 license: "AGPL-3.0"
-version: "17.7.1"
-date-released: "2026-09-18"
-keywords:
-  - construction
-  - erp
-  - bill-of-quantities
-  - cost-estimation
-  - bim
-  - cad
-  - takeoff
-  - scheduling
-  - tendering
-  - open-source
-abstract: >-
-  Open-source construction ERP platform with AI-powered BOQ editing,
-  multi-CAD import (DWG, RVT, IFC), PDF takeoff with computer vision,
-  4D scheduling, 5D cost modeling, tendering, and a validation pipeline
-  supporting DIN 276, NRM, MasterFormat, GAEB, and DPGF standards.
-  120,000+ priced cost items across 48 regional databases in 44 languages.
+abstract: "Source evaluation for PDF measurement, bills of quantities, and estimating. No production release has been published."
+references:
+  - type: software
+    title: "OpenConstructionERP"
+    authors:
+      - name: "DataDrivenConstruction"
+        website: "https://datadrivenconstruction.io"
+      - given-names: "Artem"
+        family-names: "Boiko"
+    repository-code: "https://github.com/datadrivenconstruction/OpenConstructionERP"
+    url: "https://openconstructionerp.com"
+    version: "17.7.1"
+    date-released: "2026-09-18"
+    notes: "The version and date identify the previously supplied upstream citation, not a GFD QSM release or a statement about the fork point."

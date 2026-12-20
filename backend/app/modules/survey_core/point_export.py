@@ -139,7 +139,7 @@ def to_landxml(
     if epsg:
         out.append(f'  <CoordinateSystem epsgCode="{int(epsg)}"/>')
     out.append(f"  <Project name={quoteattr(project_name or 'Survey')}/>")
-    out.append('  <Application name="OpenConstructionERP" manufacturer="DataDrivenConstruction"/>')
+    out.append('  <Application name="GFD QSM" manufacturer="Gerardo Faustin Designs Limited"/>')
     if points:
         out.append("  <CgPoints>")
         for p in points:

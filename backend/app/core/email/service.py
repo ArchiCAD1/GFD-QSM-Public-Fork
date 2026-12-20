@@ -162,6 +162,15 @@ def diagnose_email_config(settings: Settings) -> str | None:
             f"SMTP_PASSWORD, not SMTP_PASS. See {EMAIL_SETUP_DOC}."
         )
 
+    if backend == "smtp":
+        from email.utils import parseaddr
+
+        if "@" not in parseaddr(settings.smtp_from)[1]:
+            return (
+                "EMAIL_BACKEND=smtp but SMTP_FROM has no sender address. "
+                f"Set SMTP_FROM to an address verified by your provider. See {EMAIL_SETUP_DOC}."
+            )
+
     return None
 
 
@@ -427,20 +436,26 @@ class EmailService:
 
 def _attach_company_logo(message: EmailMessage) -> None:
     """Embed the company logo the shell references, so no client fetches a remote image."""
-    from .base import EmailAttachment
-    from .templates import COMPANY_LOGO_CID, company_logo_png
+    from app.core.product_brand import product_logo_png
 
-    if f"cid:{COMPANY_LOGO_CID}" not in message.html_body:
-        return
-    if any(a.content_id == COMPANY_LOGO_CID for a in message.attachments):
-        return
-    raw = company_logo_png()
-    if raw is None:
-        return
-    kind = "jpeg" if raw[:2] == bytes((0xFF, 0xD8)) else "png"
-    message.attachments.append(
-        EmailAttachment(filename=f"logo.{kind}", content=raw, content_type=f"image/{kind}", content_id=COMPANY_LOGO_CID)
-    )
+    from .base import EmailAttachment
+    from .templates import COMPANY_LOGO_CID, PRODUCT_LOGO_CID, company_logo_png
+
+    for content_id, read_logo in (
+        (COMPANY_LOGO_CID, company_logo_png),
+        (PRODUCT_LOGO_CID, product_logo_png),
+    ):
+        if f"cid:{content_id}" not in message.html_body:
+            continue
+        if any(a.content_id == content_id for a in message.attachments):
+            continue
+        raw = read_logo()
+        if raw is None:
+            continue
+        kind = "jpeg" if raw[:2] == bytes((0xFF, 0xD8)) else "png"
+        message.attachments.append(
+            EmailAttachment(filename=f"logo.{kind}", content=raw, content_type=f"image/{kind}", content_id=content_id)
+        )
 
 
 @lru_cache(maxsize=4)

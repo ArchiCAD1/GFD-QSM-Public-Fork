@@ -30,6 +30,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { GFD_SOURCE_SETUP_URL } from '@/shared/lib/gfdBrand';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import i18n, {
@@ -212,7 +213,7 @@ function baseCountry(flag: string | null | undefined, market: string | null | un
 }
 
 /** Where someone who may only view packs can get a copy they administer. */
-export const PACK_INSTALL_DOWNLOAD_URL = 'https://openconstructionerp.com/download';
+export const PACK_INSTALL_DOWNLOAD_URL = GFD_SOURCE_SETUP_URL;
 
 /**
  * Whether this server is the public demo. Same shared ``['system-status']``
@@ -262,7 +263,7 @@ export function PackOwnCopyHint({ askAdmin = true }: { askAdmin?: boolean }) {
         rel="noopener noreferrer"
         className="font-medium underline"
       >
-        {t('modules.pp_own_copy_link', { defaultValue: 'Download and install guide' })}
+        {t('gfd_qsm.source_setup', { defaultValue: 'GFD QSM source setup' })}
       </a>
     </span>
   );

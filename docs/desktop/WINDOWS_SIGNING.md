@@ -1,12 +1,6 @@
-# Windows code signing for the desktop app
+# Windows signing reference for GFD QSM maintainers
 
-This guide explains how to turn on Authenticode code signing for the OpenConstructionERP Windows installers. Today the `.exe` ships unsigned, and Windows SmartScreen warns every person who runs it. The pipeline for signing is already written and already in the release workflow. Nothing in this document is active yet, because none of the credentials it needs exist. The only remaining step is a human opening an Artifact Signing account and pasting six secrets and one variable into the repository settings. There is no code change to make afterwards.
-
-This is a developer and maintainer document. If you are a user trying to install the app, read `docs/desktop/INSTALL.md` instead.
-
-The equivalent document for the other platform is `docs/desktop/MACOS_NOTARIZATION.md`. The two are separate mechanisms with separate credentials, and turning one on does nothing for the other.
-
-For where every published release actually stands across all four signature mechanisms, and how to check a download yourself, see `docs/desktop/RELEASE_SIGNATURE_INVENTORY.md`.
+This is inherited implementation guidance for evaluating future signing. **No GFD QSM installer has been released, and no GFD QSM signing credentials or signed artifact are verified.** Keep release publishing disabled. Do not reuse upstream credentials or treat the existing configuration as production-ready. Start with the [GFD QSM desktop guide](../../desktop/README.md).
 
 ## Smart App Control, and why the installer signature is not enough
 
@@ -96,4 +90,4 @@ Microsoft, SmartScreen reputation for Windows app developers, the source for EV 
 
 Microsoft, signtool: https://learn.microsoft.com/en-us/windows/win32/seccrypto/signtool
 
-Questions: info@datadrivenconstruction.io. Licensed under AGPL-3.0.
+See the [license](../../LICENSE) and [GFD QSM evaluation support](../../SUPPORT.md).

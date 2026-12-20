@@ -25,6 +25,8 @@ from pydantic_settings import (
     SettingsConfigDict,
 )
 
+from app.core.product_brand import PRODUCT_NAME
+
 _logger = logging.getLogger("openestimate.config")
 
 _CONFIG_BUILD_TAG: str = "a5e797ddb2104903"
@@ -293,7 +295,7 @@ class Settings(BaseSettings):
         )
 
     # ── App ──────────────────────────────────────────────────────────────
-    app_name: str = "OpenConstructionERP"
+    app_name: str = PRODUCT_NAME
     app_version: str = Field(default_factory=_detect_version)
     app_env: Literal["development", "staging", "production"] = "development"
     # Off unless asked for. Debug switches on verbose 422 bodies (the raw
@@ -735,7 +737,7 @@ class Settings(BaseSettings):
     smtp_port: int = 587
     smtp_user: str = ""
     smtp_password: str = ""
-    smtp_from: str = "info@datadrivenconstruction.io"
+    smtp_from: str = ""
     smtp_tls: bool = True
     # Daily ceiling on automatic notification mail (reminders, digests,
     # escalations), per recipient address and per instance, UTC day. Mail over

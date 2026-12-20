@@ -1,4 +1,6 @@
-# Partner Packs — Onboarding & Reference Guide
+# GFD QSM partner pack engineering reference
+
+**Evaluation only.** The catalogues, package identifiers, versions and rule sets below are inherited technical references. They are not GFD QSM releases, certified rule packs, or an instruction to acquire separate upstream artifacts. Test with synthetic projects.
 
 **Status:** stable since v5.6.0 (2026-05-28)
 **Audience:** integration partners, white-label resellers, regional consultancies
@@ -10,7 +12,7 @@
 ## 1. What a partner pack is
 
 A **partner pack** is a small, code-free preset bundle that pre-configures a
-vanilla OpenConstructionERP install for a specific region, industry vertical,
+GFD QSM evaluation checkout for a specific region, industry vertical,
 or partner brand. It is the smallest possible unit of customisation: one
 manifest plus a handful of static assets (logo, locale JSON, onboarding
 script, validation rule-pack JSON files).
@@ -254,10 +256,10 @@ wheels and are independent of the core release cycle.
 ### Quick install — single pack
 
 ```bash
-pip install openconstructionerp openconstructionerp-batimatech-ca
+pip install -e './backend[server]' -e ./packs/batimatech-ca
 # pin which pack is active (or apply it in-app from the Partner Packs tab)
 export OE_PARTNER_PACK=batimatech-ca   # PowerShell: $env:OE_PARTNER_PACK="batimatech-ca"
-openconstructionerp serve
+gfd-qsm serve
 # log line: "Active partner pack (env-selected): batimatech-ca"
 ```
 
@@ -265,14 +267,14 @@ openconstructionerp serve
 
 > The reference packs are not (yet) on PyPI as separate distributions —
 > they live in the monorepo and are installed editable from a clone. To
-> publish a pack to PyPI, follow the same workflow as the core
-> (`pyproject.toml` → `python -m build` → trusted publishing).
+> evaluate a pack, install it locally from this checkout. Do not publish this
+> evaluation's packs under upstream package names.
 
 From a fresh clone of the monorepo:
 
 ```bash
-# Core (PyPI)
-pip install openconstructionerp
+# Core (local GFD QSM source)
+pip install -e './backend[server]'
 
 # Packs (editable, from the clone)
 pip install -e packs/aus-nzs
@@ -591,8 +593,8 @@ Develop your pack alongside the core:
 
 ```bash
 # 1. Clone the monorepo
-git clone https://github.com/DataDrivenConstruction/openconstructionerp
-cd openconstructionerp
+git clone https://github.com/ArchiCAD1/GFD-QSM
+cd GFD-QSM
 
 # 2. Editable install of the core + your pack
 # The distribution lives in backend/, there is no pyproject.toml at the clone root.
@@ -677,4 +679,4 @@ against a core version that predates the entry-point group.
   - `router.py` — five public endpoints
 - **Reference packs**: `packs/<slug>/`
 
-For partnership inquiries: <info@datadrivenconstruction.io>.
+For evaluation inquiries, see [GFD QSM support](../../SUPPORT.md).

@@ -42,9 +42,9 @@ logger = logging.getLogger(__name__)
 SARIF_VERSION = "2.1.0"
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
 
-TOOL_NAME = "OpenConstructionERP"
-TOOL_INFORMATION_URI = "https://datadrivenconstruction.io/openconstructionerp"
-TOOL_ORG = "DataDrivenConstruction"
+TOOL_NAME = "GFD QSM"
+TOOL_INFORMATION_URI = "https://github.com/ArchiCAD1/GFD-QSM"
+TOOL_ORG = "Gerardo Faustin Designs Limited"
 
 
 # ── Severity mapping ────────────────────────────────────────────────────────
@@ -303,7 +303,7 @@ def report_to_sarif(report: Any) -> dict[str, Any]:
             # Authorship pin - SARIF properties survive even when tool.driver
             # values get rebranded by a downstream consumer / fork.
             "engineSignature": "DDC-CWICR-OE-2026",
-            "engineUri": "https://datadrivenconstruction.io",
+            "engineUri": TOOL_INFORMATION_URI,
         },
     }
 
@@ -322,7 +322,7 @@ def report_to_sarif(report: Any) -> dict[str, Any]:
         "originalUriBaseIds": {
             "%SRCROOT%": {
                 "uri": f"openconstructionerp://{norm['target_type']}/{norm['target_id']}/",
-                "description": {"text": f"OpenConstructionERP {norm['target_type']} {norm['target_id']}"},
+                "description": {"text": f"{TOOL_NAME} {norm['target_type']} {norm['target_id']}"},
             }
         },
         "properties": {

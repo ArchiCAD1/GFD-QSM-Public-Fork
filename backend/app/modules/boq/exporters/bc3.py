@@ -55,7 +55,7 @@ from typing import Any
 
 from app.core.classification_keys import classification_code
 
-_PROGRAM = "OpenConstructionERP"
+_PROGRAM = "GFD QSM"
 
 # FIEBDC-3 concept type codes.
 _TYPE_OBRA = "3"  # aggregator / budget root

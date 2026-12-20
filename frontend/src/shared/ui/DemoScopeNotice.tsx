@@ -9,7 +9,8 @@
 
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
-import { Download, Filter } from 'lucide-react';
+import { BookOpen, Filter } from 'lucide-react';
+import { GFD_SOURCE_SETUP_URL } from '@/shared/lib/gfdBrand';
 import type { DemoScope } from '@/shared/lib/useDemoScope';
 
 export function DemoScopeNotice({ scope, className }: { scope: DemoScope; className?: string }) {
@@ -46,7 +47,7 @@ export function DemoScopeNotice({ scope, className }: { scope: DemoScope; classN
   );
 }
 
-export const DOWNLOAD_URL = 'https://openconstructionerp.com/download';
+export const DOWNLOAD_URL = GFD_SOURCE_SETUP_URL;
 
 /** Shown instead of a 3D/CAD feature on the hosted demo: install locally to use it. */
 export function DemoHeavyNotice({ compact = false, className }: { compact?: boolean; className?: string }) {
@@ -66,9 +67,9 @@ export function DemoHeavyNotice({ compact = false, className }: { compact?: bool
       </p>
       {!compact && (
         <p>
-          {t('demo_heavy.body', {
+          {t('gfd_qsm.demo_heavy_body', {
             defaultValue:
-              'The public demo runs on a small shared server, so 3D models, the design editor, point clouds and CAD conversion are switched off here. Install OpenConstructionERP on your own computer (pip, Docker or the desktop installer) and everything, including 3D, works.',
+              'The public demo runs on a small shared server, so 3D models, the design editor, point clouds and CAD conversion are switched off here. See the GFD QSM source setup guide to evaluate locally.',
           })}
         </p>
       )}
@@ -79,8 +80,8 @@ export function DemoHeavyNotice({ compact = false, className }: { compact?: bool
         data-testid="demo-heavy-download"
         className="inline-flex items-center gap-1.5 rounded-md bg-oe-blue px-3 py-1.5 font-semibold text-white hover:bg-oe-blue/90"
       >
-        <Download size={14} aria-hidden="true" />
-        {t('demo_heavy.cta', { defaultValue: 'Install locally' })}
+        <BookOpen size={14} aria-hidden="true" />
+        {t('gfd_qsm.source_setup', { defaultValue: 'GFD QSM source setup' })}
       </a>
     </div>
   );

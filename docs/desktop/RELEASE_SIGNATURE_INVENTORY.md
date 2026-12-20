@@ -1,4 +1,6 @@
-# Which releases are signed, and what "signed" means
+# Historical upstream release signature inventory
+
+The inventory below describes upstream OpenConstructionERP artifacts. It does not apply to GFD QSM: there is no published GFD QSM installer or verified release signature. Do not use these checks or upstream downloads as proof of a GFD QSM artifact.
 
 This page states plainly what cryptographic guarantees an OpenConstructionERP
 download does and does not carry. It exists because "is it signed?" has four

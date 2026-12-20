@@ -1,6 +1,7 @@
 // DDC-CWICR-OE: DataDrivenConstruction · OpenConstructionERP​‌‍⁠​‌‍⁠​‌‍⁠​‌‍⁠
 // Copyright (c) 2026 Artem Boiko / DataDrivenConstruction
 import { useState, useRef, useEffect, type FormEvent } from 'react';
+import { GFD_REPOSITORY_URL, GFD_DOCUMENTATION_URL, GFD_SUPPORT_URL } from '@/shared/lib/gfdBrand';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import {
@@ -83,7 +84,7 @@ export function LoginPage() {
   const setTokens = useAuthStore((s) => s.setTokens);
   // White-label brand (same localStorage store the in-app sidebar editor
   // writes to). When a tenant has set a logo / company name we show it
-  // on the login card instead of the default OpenConstructionERP wordmark.
+  // on the login card instead of the default GFD QSM wordmark.
   const { mode: brandMode, logoDataUrl: lightBrandLogo, companyName: brandName } =
     useBrandingStore();
   const darkBrandLogo = useBrandingStore((s) => s.options.logoDarkDataUrl);
@@ -322,16 +323,11 @@ export function LoginPage() {
     }
   };
 
-  // Mirrors the seeded demo accounts in backend/app/main.py::_seed_demo_account:
-  // every email here has to be one that seeder creates, and each name has to
-  // match that account's full_name. The admin tile shows the role word instead
-  // of the seeded person on purpose - that is what a first-time visitor scans
-  // for. No password is listed on purpose either: the seeder generates a fresh
-  // random one per install, so any literal printed here would be wrong on every
-  // install. The tiles sign in through /auth/demo-login/ instead.
+  // Legacy addresses are request identifiers for the existing seeded accounts,
+  // not GFD QSM contact details. Never present them as addresses in the cards.
   const demoAccounts = [
-    { email: 'demo@openconstructionerp.com', name: 'Admin', role: t('auth.demo_role_admin', 'Administrator'), color: 'bg-blue-500', letter: 'A' },
-    { email: 'manager@openconstructionerp.com', name: 'Michael Carter', role: t('auth.demo_role_manager', 'Manager'), color: 'bg-[#7cd0ff]', letter: 'M' },
+    { email: 'demo@openconstructionerp.com', role: t('auth.demo_role_admin', 'Administrator'), color: 'bg-blue-500', letter: 'A' },
+    { email: 'manager@openconstructionerp.com', role: t('auth.demo_role_manager', 'Manager'), color: 'bg-[#7cd0ff]', letter: 'M' },
   ];
 
   const handleDemoLogin = async (demoEmail: string) => {
@@ -746,7 +742,7 @@ export function LoginPage() {
             <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" className="opacity-40"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
             <a href="/api/source" target="_blank" rel="noopener noreferrer" className="hover:text-content-tertiary transition-colors">AGPL-3.0</a>
             <span className="opacity-30">&middot;</span>
-            <a href="https://OpenConstructionERP.com" target="_blank" rel="noopener noreferrer" className="hover:text-content-tertiary transition-colors">OpenConstructionERP.com</a>
+            <a href={GFD_DOCUMENTATION_URL} target="_blank" rel="noopener noreferrer" className="hover:text-content-tertiary transition-colors">GFD QSM docs</a>
           </div>
         </div>
       </div>
@@ -771,7 +767,7 @@ export function LoginPage() {
         <div className="w-full max-w-[380px] relative z-10">
           {/* Logo - tenant white-label (logo / company name) when set via
               the in-app sidebar editor; otherwise the default brand. The
-              small "by OpenConstructionERP" attribution stays visible in
+              small "by GFD QSM" attribution stays visible in
               customised modes (AGPL-3.0 requirement). */}
           <div className="relative mb-5 flex flex-col items-center animate-stagger-in" style={{ animationDelay: '0ms' }}>
             {/* Brand + edit-pencil row - grouped together and visually
@@ -797,7 +793,7 @@ export function LoginPage() {
                       {brandName}
                     </span>
                   )}
-                  {/* "by OpenConstructionERP" - subordinate attribution that
+                  {/* "by GFD QSM" - subordinate attribution that
                       stays visible (AGPL-3.0). Mirrors CustomBranding.tsx. */}
                   <span
                     className="mt-2 block text-2xs leading-none text-content-tertiary"
@@ -1047,8 +1043,8 @@ export function LoginPage() {
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="text-sm font-semibold text-content-primary">{acct.name}</div>
-                        <div className="text-2xs text-content-tertiary dark:text-content-secondary truncate">{acct.email} · {acct.role}</div>
+                        <div className="text-sm font-semibold text-content-primary">{acct.role}</div>
+                        <div className="text-2xs text-content-tertiary dark:text-content-secondary truncate">{t('auth.gfd_demo_account', { defaultValue: 'Sample account' })}</div>
                       </div>
                       <ChevronDown size={16} className="text-content-quaternary -rotate-90 group-hover:text-oe-blue transition-colors shrink-0" />
                     </button>
@@ -1092,7 +1088,7 @@ export function LoginPage() {
           <ClassicAuthFooter />
           <div className="oe-auth-standard-only mt-4 grid grid-cols-2 gap-3 animate-stagger-in" style={{ animationDelay: '520ms' }}>
             <a
-              href="https://github.com/datadrivenconstruction/OpenConstructionERP"
+              href={GFD_REPOSITORY_URL}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${t('login.github', { defaultValue: 'GitHub' })} - ${t('login.github_sub', { defaultValue: 'Source code' })}`}
@@ -1115,10 +1111,10 @@ export function LoginPage() {
               />
             </a>
             <a
-              href="https://t.me/datadrivenconstruction"
+              href={GFD_SUPPORT_URL}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${t('login.community', { defaultValue: 'Community' })} - ${t('login.community_sub', { defaultValue: 'Get help & discuss' })}`}
+              aria-label={`${t('login.gfd_support', { defaultValue: 'GFD QSM support' })} - ${t('login.gfd_support_sub', { defaultValue: 'Evaluation support' })}`}
               className="group relative flex items-center gap-3 overflow-hidden rounded-xl border border-border-light/70 dark:border-white/15 bg-white/75 dark:bg-white/[0.07] backdrop-blur-sm px-3.5 py-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/90 dark:hover:bg-white/[0.12] dark:hover:border-white/25 hover:border-content-primary/25 hover:shadow-lg"
             >
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-content-primary/[0.06] dark:bg-white/10 text-content-primary transition-colors group-hover:bg-content-primary/10 dark:group-hover:bg-white/15">
@@ -1126,10 +1122,10 @@ export function LoginPage() {
               </span>
               <span className="min-w-0 flex-1 leading-tight">
                 <span className="block text-sm font-semibold text-content-primary">
-                  {t('login.community', { defaultValue: 'Community' })}
+                  {t('login.gfd_support', { defaultValue: 'GFD QSM support' })}
                 </span>
                 <span className="block truncate text-2xs text-content-tertiary dark:text-content-secondary">
-                  {t('login.community_sub', { defaultValue: 'Get help & discuss' })}
+                  {t('login.gfd_support_sub', { defaultValue: 'Evaluation support' })}
                 </span>
               </span>
               <ArrowUpRight
@@ -1140,9 +1136,9 @@ export function LoginPage() {
           </div>
           <div className="lg:hidden mt-2 text-center text-2xs text-content-quaternary">
             <div className="flex items-center justify-center gap-3">
-              <a href="https://OpenConstructionERP.com" target="_blank" rel="noopener noreferrer" className="hover:text-content-secondary transition-colors">OpenConstructionERP.com</a>
+              <a href={GFD_DOCUMENTATION_URL} target="_blank" rel="noopener noreferrer" className="hover:text-content-secondary transition-colors">GFD QSM docs</a>
               <span>·</span>
-              <a href="https://github.com/datadrivenconstruction/OpenConstructionERP" target="_blank" rel="noopener noreferrer" className="hover:text-content-secondary transition-colors">GitHub</a>
+              <a href={GFD_REPOSITORY_URL} target="_blank" rel="noopener noreferrer" className="hover:text-content-secondary transition-colors">GitHub</a>
             </div>
           </div>
           {/* Running build version - always visible so it's obvious which
@@ -1177,10 +1173,10 @@ export function LoginPage() {
                 {t('about.title', 'Professional construction cost estimation - free and open source')}
               </h3>
               <p className="text-sm text-content-secondary leading-relaxed">
-                {t('about.intro', 'OpenConstructionERP is a modern platform for construction cost management. It covers the full estimation workflow - from creating a bill of quantities to tendering and bid comparison. Designed for professionals worldwide, it supports international standards and works in 24 languages.')}
+                {t('about.intro', 'GFD QSM is a modern platform for construction cost management. It covers the full estimation workflow - from creating a bill of quantities to tendering and bid comparison. Designed for professionals worldwide, it supports international standards and works in 24 languages.')}
               </p>
               <p className="mt-2 text-sm text-content-secondary leading-relaxed">
-                {t('about.intro2', 'Unlike traditional commercial solutions, OpenConstructionERP runs entirely on your computer. Your project data never leaves your machine - you have full ownership and control. The source code is open and auditable, so you always know exactly what the software does.')}
+                {t('about.intro2', 'Unlike traditional commercial solutions, GFD QSM runs entirely on your computer. Your project data never leaves your machine - you have full ownership and control. The source code is open and auditable, so you always know exactly what the software does.')}
               </p>
             </div>
 
@@ -1223,7 +1219,7 @@ export function LoginPage() {
               </h3>
               <div className="space-y-2 text-sm text-content-secondary leading-relaxed">
                 <p>{t('about.why_1', 'Construction cost data is one of the most valuable assets a company owns. With proprietary software, your data is often locked inside formats you cannot control. If the vendor raises prices, changes terms, or discontinues the product - you may lose access to years of work.')}</p>
-                <p>{t('about.why_2', 'OpenConstructionERP takes a different approach. Your data is stored in open formats (SQLite, JSON, CSV) on your own hardware. You can export everything at any time. The source code is publicly auditable under AGPL-3.0, so there are no hidden data transfers, no telemetry, and no surprises.')}</p>
+                <p>{t('about.why_2', 'GFD QSM takes a different approach. Your data is stored in open formats (SQLite, JSON, CSV) on your own hardware. You can export everything at any time. The source code is publicly auditable under AGPL-3.0, so there are no hidden data transfers, no telemetry, and no surprises.')}</p>
                 <p>{t('about.why_3', 'The platform is modular - install only what you need. Community modules extend functionality without bloating the core. And because it runs locally, it works offline and performs fast even with large projects.')}</p>
               </div>
             </div>
@@ -1234,7 +1230,7 @@ export function LoginPage() {
                 {t('about.who_title', 'Who is it for')}
               </h3>
               <p className="text-sm text-content-secondary leading-relaxed mb-3">
-                {t('about.who_desc', 'OpenConstructionERP is designed for anyone involved in construction cost management - whether you work on residential projects or large-scale infrastructure, in-house or as a consultant.')}
+                {t('about.who_desc', 'GFD QSM is designed for anyone involved in construction cost management - whether you work on residential projects or large-scale infrastructure, in-house or as a consultant.')}
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {[
@@ -1282,7 +1278,7 @@ export function LoginPage() {
                 {t('about.ai_title', 'About AI features')}
               </h3>
               <p className="text-sm text-content-secondary leading-relaxed">
-                {t('about.ai_desc', 'OpenConstructionERP includes optional AI-powered tools - quick estimation from text descriptions, smart cost suggestions, and BOQ chat assistant. These features require an API key from a provider of your choice (Anthropic, OpenAI, Google). AI is always opt-in: it only activates when you configure it, and you decide what data to send. Without an API key, all other features work fully offline.')}
+                {t('about.ai_desc', 'GFD QSM includes optional AI-powered tools - quick estimation from text descriptions, smart cost suggestions, and BOQ chat assistant. These features require an API key from a provider of your choice (Anthropic, OpenAI, Google). AI is always opt-in: it only activates when you configure it, and you decide what data to send. Without an API key, all other features work fully offline.')}
               </p>
             </div>
 
@@ -1290,8 +1286,8 @@ export function LoginPage() {
             <div className="px-6 py-4 border-t border-border-light flex items-center justify-between">
               <div className="flex items-center gap-3 text-2xs text-content-quaternary">
                 <a href="/api/source" target="_blank" rel="noopener noreferrer" className="hover:text-content-secondary transition-colors">AGPL-3.0</a>
-                <a href="https://OpenConstructionERP.com" target="_blank" rel="noopener noreferrer" className="hover:text-content-secondary transition-colors">OpenConstructionERP.com</a>
-                <a href="https://github.com/datadrivenconstruction/OpenConstructionERP" target="_blank" rel="noopener noreferrer" className="hover:text-content-secondary transition-colors">GitHub</a>
+                <a href={GFD_DOCUMENTATION_URL} target="_blank" rel="noopener noreferrer" className="hover:text-content-secondary transition-colors">GFD QSM docs</a>
+                <a href={GFD_REPOSITORY_URL} target="_blank" rel="noopener noreferrer" className="hover:text-content-secondary transition-colors">GitHub</a>
               </div>
               <Button variant="primary" size="sm" onClick={() => setShowInfo(false)}>
                 {t('about.close', 'Got it')}

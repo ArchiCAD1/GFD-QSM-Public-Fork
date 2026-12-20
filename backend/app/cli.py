@@ -1,13 +1,13 @@
 # DDC-CWICR-OE: DataDrivenConstruction · OpenConstructionERP
 # Copyright (c) 2026 Artem Boiko / DataDrivenConstruction
-"""OpenConstructionERP CLI - run the platform from the command line.
+"""GFD QSM CLI - run the local evaluation build from a reviewed checkout.
 
 The happy path for a new user is two commands:
 
-    pip install openconstructionerp
-    openconstructionerp
+    python -m pip install -e ./backend
+    gfd-qsm
 
-The bare ``openconstructionerp`` command creates the local database,
+The bare ``gfd-qsm`` command creates the local database,
 loads the demo data, starts the server and opens the browser. The
 explicit subcommands are still there for advanced use:
 
@@ -184,13 +184,13 @@ DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8080
 MIN_PYTHON = (3, 12)
 
-DOCS_URL = "https://openconstructionerp.com/docs"
+DOCS_URL = "https://github.com/ArchiCAD1/GFD-QSM/blob/main/DEVELOPING.md"
 # Install and startup messages with what each means and what to do, kept
 # in step with docs/INSTALL_TROUBLESHOOTING.md.
-TROUBLESHOOTING_URL = "https://openconstructionerp.com/install-help"
-ISSUES_URL = "https://github.com/datadrivenconstruction/OpenConstructionERP/issues"
-COMMUNITY_URL = "https://t.me/datadrivenconstruction"
-GITHUB_URL = "https://github.com/datadrivenconstruction/OpenConstructionERP"
+TROUBLESHOOTING_URL = "https://github.com/ArchiCAD1/GFD-QSM/blob/main/docs/INSTALL_TROUBLESHOOTING.md"
+ISSUES_URL = "https://github.com/ArchiCAD1/GFD-QSM/blob/main/SUPPORT.md"
+COMMUNITY_URL = "https://github.com/ArchiCAD1/GFD-QSM/blob/main/SUPPORT.md"
+GITHUB_URL = "https://github.com/ArchiCAD1/GFD-QSM"
 
 logger = logging.getLogger("openestimate.cli")
 
@@ -313,11 +313,7 @@ def _bar() -> str:
 # multiple visual rows on a typical 80-col terminal, which looked crooked;
 # the "small" font fits the full name on one row with the trailing "ERP"
 # inline. Generated once with pyfiglet and pasted in - no runtime dep.
-_BANNER_ART = r"""  ___                 ___             _               _   _          ___ ___ ___
- / _ \ _ __  ___ _ _ / __|___ _ _  __| |_ _ _ _  _ __| |_(_)___ _ _ | __| _ \ _ \
-| (_) | '_ \/ -_) ' \ (__/ _ \ ' \(_-<  _| '_| || / _|  _| / _ \ ' \| _||   /  _/
- \___/| .__/\___|_||_\___\___/_||_/__/\__|_|  \_,_\__|\__|_\___/_||_|___|_|_\_|
-      |_|"""
+_BANNER_ART = "GFD QSM  |  Gerardo Faustin Designs Limited"
 
 
 def print_startup_banner(
@@ -347,7 +343,7 @@ def print_startup_banner(
     print()
     print(_amber(_BANNER_ART))
     print()
-    print(f"  {bar}  {_bold('OpenConstructionERP is starting')}  {_dim('v' + version)}")
+    print(f"  {bar}  {_bold('GFD QSM is starting')}  {_dim('v' + version)}")
     print(f"  {bar}")
     print(f"  {bar}  {_bold('Open in your browser')}")
     print(f"  {bar}     {_amber(url)}")
@@ -357,10 +353,10 @@ def print_startup_banner(
         print(f"  {bar}     {_dim('frontend not bundled, API only at ' + url + '/api/docs')}")
     print(f"  {bar}")
     print(f"  {bar}  {_bold('Log in with the demo account')}")
-    print(f"  {bar}     demo@openconstructionerp.com  {_dim('/')}  DemoPass1234!")
+    print(f"  {bar}     Use your account or the in-app demo, if enabled.")
     print(f"  {bar}")
     print(f"  {bar}  {_dim('Stop'.ljust(11))} Ctrl+C")
-    print(f"  {bar}  {_dim('Start again'.ljust(11))} {_amber('openconstructionerp')}")
+    print(f"  {bar}  {_dim('Start again'.ljust(11))} {_amber('gfd-qsm')}")
     print(
         f"  {bar}  {_dim('or, anywhere'.ljust(11))} {_amber('python -m openconstructionerp')}  {_dim('(works without PATH)')}"
     )
@@ -532,7 +528,7 @@ def check_package_installed() -> Check:
         from importlib.metadata import version as _v
 
         v = _v("openconstructionerp")
-        return Check("Package installed", "ok", f"openconstructionerp v{v}")
+        return Check("Package installed", "ok", f"GFD QSM v{v}")
     except Exception:
         return Check(
             "Package installed",
@@ -540,7 +536,7 @@ def check_package_installed() -> Check:
             "running from source checkout (not pip-installed)",
             # A bundle that cannot read its own version is not a source
             # checkout and has nothing to install itself from.
-            _repair_hint("For production use: pip install openconstructionerp"),
+            _repair_hint("Install GFD QSM from its source checkout; see the developer guide."),
         )
 
 
@@ -795,7 +791,7 @@ def check_env_overrides() -> Check:
             "DATABASE_URL",
             "warn",
             f"unsupported scheme: {db.split(':', 1)[0]}",
-            "OpenConstructionERP runs only on PostgreSQL. Use postgresql+asyncpg://... "
+            "GFD QSM runs only on PostgreSQL. Use postgresql+asyncpg://... "
             "or leave DATABASE_URL unset to use the embedded PostgreSQL.",
         )
     if db.startswith("postgresql"):
@@ -1284,8 +1280,8 @@ def _run_fatal_preflight(data_dir: Path, host: str, port: int) -> None:
         _red(
             _bold(
                 _u(
-                    "Cannot start OpenConstructionERP — pre-flight checks failed:",
-                    "Cannot start OpenConstructionERP - pre-flight checks failed:",
+                    "Cannot start GFD QSM — pre-flight checks failed:",
+                    "Cannot start GFD QSM - pre-flight checks failed:",
                 )
             )
         )
@@ -1300,7 +1296,7 @@ def _run_fatal_preflight(data_dir: Path, host: str, port: int) -> None:
 
 
 def cmd_serve(args: argparse.Namespace) -> None:
-    """Start the OpenConstructionERP server."""
+    """Start the GFD QSM server."""
     data_dir = _data_dir_from_args(args)
 
     # First, before anything native is imported: a crash inside torch, Arrow or
@@ -1720,7 +1716,7 @@ def cmd_init_db(args: argparse.Namespace) -> None:
     print(f"  {_dim('Vectors:')}  {data_dir / 'vectors'}")
     print(f"  {_dim('Uploads:')}  {data_dir / 'uploads'}")
     print()
-    print(f"Next: {_amber('openconstructionerp serve')}")
+    print(f"Next: {_amber('gfd-qsm serve')}")
 
 
 def cmd_doctor(args: argparse.Namespace) -> None:
@@ -1728,7 +1724,7 @@ def cmd_doctor(args: argparse.Namespace) -> None:
     data_dir = _data_dir_from_args(args)
 
     print()
-    print(_bold(_u("OpenConstructionERP \u2014 doctor", "OpenConstructionERP - doctor")))
+    print(_bold(_u("GFD QSM \u2014 doctor", "GFD QSM - doctor")))
     print(_dim(f"Checking install at {data_dir}"))
     print()
 
@@ -1743,7 +1739,7 @@ def cmd_doctor(args: argparse.Namespace) -> None:
     if errors:
         print(_red(_bold(f"  {len(errors)} error(s)")) + _dim(f", {len(warns)} warning(s)"))
         print()
-        print(_dim("Fix the errors above, then run 'openconstructionerp serve'."))
+        print(_dim("Fix the errors above, then run 'gfd-qsm serve'."))
         print(_dim(f"Docs: {TROUBLESHOOTING_URL}"))
         sys.exit(1)
     elif warns:
@@ -1752,18 +1748,18 @@ def cmd_doctor(args: argparse.Namespace) -> None:
             + _dim(_u(" \u2014 non-fatal, server will run", " - non-fatal, server will run"))
         )
         print()
-        print(f"Run: {_amber('openconstructionerp serve')}")
+        print(f"Run: {_amber('gfd-qsm serve')}")
     else:
         print(_green(_bold("  All checks passed.")))
         print()
-        print(f"Run: {_amber('openconstructionerp serve')}")
+        print(f"Run: {_amber('gfd-qsm serve')}")
 
 
 def cmd_version(_args: argparse.Namespace) -> None:
     """Print version information."""
     version = _resolve_version()
 
-    print(f"OpenConstructionERP v{version}")
+    print(f"GFD QSM v{version}")
     print(f"Python {sys.version.split()[0]} ({sys.platform})")
     # This is the line people paste when something is wrong with an install, so
     # each label has to name what it actually shows. "Site-packages" used to be
@@ -1778,95 +1774,12 @@ def cmd_version(_args: argparse.Namespace) -> None:
     print(f"Docs: {DOCS_URL}")
 
 
-def cmd_upgrade(args: argparse.Namespace) -> None:
-    """Pip-upgrade openconstructionerp inside *this* interpreter's environment.
+def cmd_upgrade(_args: argparse.Namespace) -> None:
+    """An evaluation build must never install the upstream distribution."""
+    from app.core.self_upgrade import DISABLED_REFUSAL, FROZEN_REFUSAL, is_frozen_build
 
-    Issue #96: users who installed via the Windows installer get a launcher
-    (``start.bat``) that points at a private venv under
-    ``%LOCALAPPDATA%\\OpenConstructionERP\\venv``. Running ``pip install
-    --upgrade openconstructionerp`` in any other shell upgrades the user's
-    GLOBAL Python - the venv keeps its old wheel, and the launcher keeps
-    reporting the old version even though pip claims success. This command
-    avoids the trap by always invoking ``sys.executable -m pip`` so the
-    upgrade lands in the same env that ``serve`` runs in.
-    """
-    import subprocess
-
-    # Imported here, not at module scope: this file keeps its top-level imports
-    # to the standard library so the CLI starts fast.
-    from app.core.self_upgrade import RELEASES_URL, is_frozen_build
-
-    print()
-    print(_bold(_u("OpenConstructionERP \u2014 upgrade", "OpenConstructionERP - upgrade")))
-
-    # In the PyInstaller desktop build ``sys.executable`` is the frozen binary,
-    # not an interpreter, so the tokens below would come straight back into this
-    # CLI as ``openconstructionerp pip install ...`` and argparse would answer
-    # ``invalid choice: 'pip'`` (issue #403). The bundle carries no pip; the
-    # installer replaces the whole app.
-    if is_frozen_build():
-        print()
-        print(_red(_bold("  This build cannot upgrade itself with pip.")))
-        print(_dim("Download the latest installer and run it over this install:"))
-        print(_dim(f"  {RELEASES_URL}"))
-        print(_dim("Your projects and settings stay where they are."))
-        sys.exit(1)
-
-    # pip is about to replace files in site-packages, and on this install some
-    # of those files are executing right now: the embedded PostgreSQL binaries
-    # live under pixeltable_pgserver, and compiled extensions are loaded into
-    # any running server. On Windows the running image is locked, so pip fails
-    # partway and leaves an install that is neither the old version nor the new
-    # one. Elsewhere it succeeds and the running process quietly becomes a
-    # mixture of both, because this codebase imports inside functions in many
-    # places and every later import reads the new file.
-    #
-    # Asking first costs nothing and turns a torn install into one clear line.
-    data_dir = _data_dir_from_args(args)
-    try:
-        from app.core.embedded_pg import cluster_postmaster_pid
-
-        live_pid = cluster_postmaster_pid(data_dir)
-    except Exception:  # noqa: BLE001
-        live_pid = None
-
-    if live_pid is not None:
-        print()
-        print(_red(_bold("  The application is still running.")))
-        print(_dim(f"The local database is being served by process {live_pid} from:"))
-        from app.core.embedded_pg import resolve_pgdata
-
-        print(_dim(f"  {resolve_pgdata(data_dir)}"))
-        print()
-        print(_dim("Upgrading now would replace files that process is executing from."))
-        print(_dim("Close the app (or stop `openconstructionerp serve`), then run this again."))
-        sys.exit(1)
-
-    target = "openconstructionerp"
-    if args.version:
-        target = f"openconstructionerp=={args.version}"
-
-    print(_dim(f"Interpreter: {sys.executable}"))
-    print(_dim(f"Installing:  {target}"))
-    print()
-
-    cmd = [sys.executable, "-m", "pip", "install", "--upgrade", target]
-    try:
-        result = subprocess.run(cmd, check=False)
-    except FileNotFoundError as exc:
-        print(_red(f"pip not found in this interpreter: {exc}"))
-        sys.exit(1)
-
-    if result.returncode != 0:
-        print()
-        print(_red(_bold(f"  Upgrade failed (exit {result.returncode})")))
-        print(_dim("Try: python -m pip install --upgrade openconstructionerp"))
-        sys.exit(result.returncode)
-
-    new_version = _resolve_version()
-    print()
-    print(_green(_bold(f"  Upgraded to v{new_version}")))
-    print(_dim("Restart your launcher (start.bat / openconstructionerp serve) to pick it up."))
+    print(_red(FROZEN_REFUSAL if is_frozen_build() else DISABLED_REFUSAL))
+    sys.exit(1)
 
 
 def _resolve_version() -> str:
@@ -1933,12 +1846,12 @@ def print_welcome(*, next_command_hint: bool = True) -> None:
     print()
     print(_amber(_BANNER_ART))
     print()
-    print(f"  {_bold('OpenConstructionERP')} {_dim('v' + version)}")
+    print(f"  {_bold('GFD QSM')} {_dim('v' + version)}")
     print(f"  {_dim('Open-source construction cost estimation platform')}")
     print()
     if next_command_hint:
         print(f"  {bar}  {_bold('To start, run one command')}")
-        print(f"  {bar}     {_amber('openconstructionerp')}")
+        print(f"  {bar}     {_amber('gfd-qsm')}")
         print(f"  {bar}  {_dim('It sets up the database, loads the demo and opens your browser.')}")
         print(f"  {bar}")
         print(f"  {bar}  {_dim('Command not found? This always works, no PATH needed:')}")
@@ -1949,18 +1862,18 @@ def print_welcome(*, next_command_hint: bool = True) -> None:
     print(f"  {bar}")
     print(f"  {bar}  {_bold('Then log in')}")
     print(f"  {bar}     {_amber(url)}")
-    print(f"  {bar}     demo@openconstructionerp.com  {_dim('/')}  DemoPass1234!")
+    print(f"  {bar}     Use your account or the in-app demo, if enabled.")
     print()
-    print(f"  {_dim('Advanced:')}  openconstructionerp serve {_dim('|')} init-db {_dim('|')} doctor {_dim('|')} --help")
+    print(f"  {_dim('Advanced:')}  gfd-qsm serve {_dim('|')} init-db {_dim('|')} doctor {_dim('|')} --help")
     print()
     print(f"  {_bold('Help and community')}")
     print(f"    {_dim('Docs'.ljust(10))} {DOCS_URL}")
     print(f"    {_dim('GitHub'.ljust(10))} {GITHUB_URL}")
-    print(f"    {_dim('Community'.ljust(10))} {COMMUNITY_URL} {_dim('(Telegram)')}")
+    print(f"    {_dim('Support'.ljust(10))} {COMMUNITY_URL}")
     print()
     if next_command_hint:
         print(
-            f"  {_dim('Tip: run')} {_amber('openconstructionerp')} {_dim('(or')} {_amber('python -m openconstructionerp')}{_dim(') any time to start the server.')}"
+            f"  {_dim('Tip: run')} {_amber('gfd-qsm')} {_dim('(or')} {_amber('python -m openconstructionerp')}{_dim(') any time to start the server.')}"
         )
         print()
 
@@ -2863,13 +2776,13 @@ def _build_parser() -> argparse.ArgumentParser:
         The top-level parser, with all subparsers attached.
     """
     parser = argparse.ArgumentParser(
-        prog="openconstructionerp",
+        prog="gfd-qsm",
         description=(
-            "OpenConstructionERP, open-source construction cost estimation platform.\n\n"
+            "GFD QSM, a quantity-surveying evaluation build.\n\n"
             "Quick start, one command does everything:\n"
-            "    openconstructionerp\n\n"
+            "    gfd-qsm\n\n"
             "It creates the local database, loads the demo data, starts the server\n"
-            "and opens http://127.0.0.1:8080 (demo@openconstructionerp.com / DemoPass1234!)."
+            "and opens http://127.0.0.1:8080."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -2896,7 +2809,7 @@ def _build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command")
 
     # serve
-    serve_p = subparsers.add_parser("serve", help="Start the OpenConstructionERP server")
+    serve_p = subparsers.add_parser("serve", help="Start the GFD QSM server")
     _add_common_server_args(serve_p)
     serve_p.add_argument("--open", action="store_true", help="Open browser after startup")
     serve_p.add_argument("--quiet", action="store_true", help="Suppress banner and info logs")
@@ -3036,7 +2949,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "module",
         help="Install, list, or uninstall modules",
         description=(
-            "Manage OpenConstructionERP modules.\n\n"
+            "Manage GFD QSM modules.\n\n"
             "    openconstructionerp module install <archive.zip> [--force]\n"
             "    openconstructionerp module list\n"
             "    openconstructionerp module uninstall <name> [--force]\n\n"
@@ -3070,7 +2983,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "pack",
         help="Scaffold and manage partner packs",
         description=(
-            "Manage OpenConstructionERP partner packs (declarative preset bundles).\n\n"
+            "Manage GFD QSM partner packs (declarative preset bundles).\n\n"
             "    openconstructionerp pack new <slug> [--out DIR] [--force]\n\n"
             "Emits a minimal, valid pack folder (manifest.json + logo + onboarding\n"
             "+ README). Drop the folder (or a .zip of it) into <data-dir>/packs/ and\n"

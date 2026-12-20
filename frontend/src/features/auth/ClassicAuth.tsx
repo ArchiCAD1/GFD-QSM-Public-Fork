@@ -7,6 +7,7 @@
  * (index.css, "Classic auth"), where the decorative standard panel is hidden.
  */
 import { useTranslation } from 'react-i18next';
+import { GFD_DOCUMENTATION_URL } from '@/shared/lib/gfdBrand';
 import { APP_VERSION } from '@/shared/lib/version';
 import { useBrandingStore } from '@/stores/useBrandingStore';
 
@@ -38,16 +39,12 @@ export function ClassicAuthFooter() {
     <footer className="oe-auth-classic-only oe-auth-footer">
       <span className="tabular-nums">v{APP_VERSION}</span>
       <span aria-hidden>·</span>
-      <a href="https://openconstructionerp.com/docs" target="_blank" rel="noopener noreferrer">
+      <a href={GFD_DOCUMENTATION_URL} target="_blank" rel="noopener noreferrer">
         {t('auth_classic.docs', { defaultValue: 'Docs' })}
       </a>
       <span aria-hidden>·</span>
       <a href="/api/health" target="_blank" rel="noopener noreferrer">
         {t('auth_classic.status', { defaultValue: 'Status' })}
-      </a>
-      <span aria-hidden>·</span>
-      <a href="https://openconstructionerp.com/privacy" target="_blank" rel="noopener noreferrer">
-        {t('auth_classic.privacy', { defaultValue: 'Privacy' })}
       </a>
       {operator && (
         <>

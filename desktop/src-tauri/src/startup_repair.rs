@@ -25,10 +25,10 @@ pub fn describe_exit_code(code: Option<i32>) -> String {
     }
     let hex = format!("0x{status:08X}");
     let meaning = match status {
-        0xC000_0005 => "it crashed (access violation). Security software that injects itself into other programs is a common cause: add the OpenConstructionERP install folder to its exclusions",
+        0xC000_0005 => "it crashed (access violation). Security software that injects itself into other programs is a common cause: add the GFD QSM install folder to its exclusions",
         0xC000_0135 => "a system library it needs is missing. Install the Microsoft Visual C++ Redistributable (x64) from https://aka.ms/vs/17/release/vc_redist.x64.exe",
         0xC000_0142 => "one of its libraries failed to initialise. Restart the computer; if it persists, install the Microsoft Visual C++ Redistributable (x64)",
-        0xC000_007B => "Windows refused one of its files as damaged. Reinstall OpenConstructionERP; your projects are kept",
+        0xC000_007B => "Windows refused one of its files as damaged. Reinstall GFD QSM; your projects are kept",
         0xC000_0409 | 0xC000_00FD => "it stopped itself after an internal error",
         0xC000_0017 | 0xC000_012D => "it ran out of memory. Close other programs and start it again",
         0xC000_001D | 0xC000_0096 => "Windows blocked a processor instruction it uses. This happens in some virtual machines and with some security software; try it on the computer directly or add the install folder to the antivirus exclusions",

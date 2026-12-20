@@ -1273,7 +1273,7 @@ function StepWelcome({
 
       <StepHeader
         as="h1"
-        title={t('onboarding.welcome_title', { defaultValue: 'Welcome to OpenConstructionERP' })}
+        title={t('onboarding.welcome_title', { defaultValue: 'Welcome to GFD QSM' })}
         subtitle={t('onboarding.welcome_subtitle', {
           defaultValue:
             'The professional construction cost estimation platform. Set up your workspace in a few simple steps.',
@@ -4924,7 +4924,7 @@ export function OnboardingWizard() {
   // and re-translated on a language switch in step 1.
   const brandName = useBrandingStore((s) => (s.companyName.trim() ? s.companyName.trim() : null));
   useEffect(() => {
-    document.title = `${t('onboarding.page_title', { defaultValue: 'Getting started' })} | ${brandName ?? 'OpenConstructionERP'}`;
+    document.title = `${t('onboarding.page_title', { defaultValue: 'Getting started' })} | ${brandName ?? 'GFD QSM'}`;
   }, [t, i18nInstance.language, brandName]);
   const [restored] = useState(() => loadWizardProgress(TOTAL_STEPS));
   const [step, setStep] = useState(() => restored?.step ?? 0);
@@ -4936,7 +4936,7 @@ export function OnboardingWizard() {
   );
 
   /* ONBOARD-MODAL: the wizard itself had NO completed-flag guard — it
-     always rendered step 0 ("Welcome to OpenConstructionERP"). It is only
+     always rendered step 0 ("Welcome to GFD QSM"). It is only
      mounted at the /onboarding route, but anything that routes there
      (the dashboard first-run redirect, a stale bookmark, a back-button,
      QA navigation) re-showed the welcome modal even for users who already
@@ -5236,7 +5236,7 @@ export function OnboardingWizard() {
 
   // Onboarding already finished: render nothing while the effect above
   // redirects to the app. Returning null (instead of the wizard) is what
-  // actually stops the "Welcome to OpenConstructionERP" modal from
+  // actually stops the "Welcome to GFD QSM" modal from
   // flashing on top of /settings & friends. (ONBOARD-MODAL)
   if (alreadyCompleted !== false) {
     return null;

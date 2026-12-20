@@ -1,4 +1,6 @@
-# Cyber Resilience Act readiness
+# Historical upstream Cyber Resilience Act documentation
+
+This is an upstream historical reference, not a statement of GFD QSM compliance, a setup guide, or a GFD QSM release record. Do not use the upstream package commands below to install GFD QSM.
 
 Languages: English | [Deutsch](CRA.de.md) | [Русский](CRA.ru.md)
 

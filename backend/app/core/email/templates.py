@@ -18,12 +18,12 @@ import html
 from collections.abc import Mapping
 from functools import lru_cache
 
-_LOGO_URL = "https://openconstructionerp.com/logo-128.png"
+from app.core.product_brand import PRODUCT_NAME
 
 #: The product name every outgoing email carries: the ``From:`` display name,
 #: the line beside the logo and the closing line of the footer. It is a brand,
 #: so it is never translated or shortened, in any language.
-BRAND_NAME = "OpenConstructionERP"
+BRAND_NAME = PRODUCT_NAME
 _APP_NAME = BRAND_NAME
 
 # The footer line of mail that a person receives because they subscribed to
@@ -82,6 +82,7 @@ def wrap(
 
 #: Content-ID of the company logo; :class:`app.core.email.service.EmailService` attaches the image.
 COMPANY_LOGO_CID = "company-logo"
+PRODUCT_LOGO_CID = "gfd-qsm-logo"
 
 
 def company_logo_png() -> bytes | None:
@@ -125,7 +126,7 @@ def brand_header() -> str:
     if name == _APP_NAME and not has_logo:
         return (
             f"<p style='margin:0 0 12px;'>"
-            f'<img src="{_LOGO_URL}" alt="{_APP_NAME}" width="40" height="40" '
+            f'<img src="cid:{PRODUCT_LOGO_CID}" alt="{_APP_NAME}" width="40" height="40" '
             f'style="vertical-align:middle; margin-right:8px;"/>'
             f"<strong style='vertical-align:middle; font-size:15px;'>{_APP_NAME}</strong></p>"
         )
@@ -226,7 +227,7 @@ def template_password_reset(
     if wording:
         return _password_reset_from_wording(wording, recipient_name, reset_url, token_lifetime_minutes)
     greeting = f"Hi {recipient_name}," if recipient_name else "Hello,"
-    subject = "Reset your OpenConstructionERP password"
+    subject = f"Reset your {_APP_NAME} password"
     body = (
         f"<p>{greeting}</p>"
         f"<p>We received a request to reset the password on your "
@@ -273,7 +274,7 @@ def template_email_verification(
     from html import escape
 
     greeting = f"Hi {escape(recipient_name)}," if recipient_name else "Hello,"
-    subject = "Confirm your OpenConstructionERP account"
+    subject = f"Confirm your {_APP_NAME} account"
     body = (
         f"<p>{greeting}</p>"
         f"<p>Confirm your email address to activate your <strong>{_APP_NAME}</strong> account. "
@@ -288,7 +289,7 @@ def template_test_email(sent_by: str | None) -> tuple[str, str]:
     from html import escape
 
     who = f" by {escape(sent_by)}" if sent_by else ""
-    subject = "OpenConstructionERP test email"
+    subject = f"{_APP_NAME} test email"
     body = (
         f"<p>This test message was sent{who} from the email settings of {_APP_NAME}.</p>"
         f"<p>If you are reading it, outbound email works: password resets, sign-up confirmations "

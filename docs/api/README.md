@@ -50,7 +50,7 @@ In development the FastAPI app serves live, browsable documentation generated fr
 
 For example, open `http://localhost:8000/api/docs`.
 
-These three routes are intentionally disabled in production (`APP_ENV=production`, as in `docker-compose.prod.yml`) so the full endpoint map is not exposed publicly; there they answer 404. The pip install (`openconstructionerp`) and the Docker quickstart run with `APP_ENV=development`, so the docs are on by default there, for example at `http://127.0.0.1:8080/api/docs`. To get the schema for a production server, run the same version locally (`pip install openconstructionerp==<version>`, then `openconstructionerp`) and download `http://127.0.0.1:8080/api/openapi.json`, or read it from a staging instance that is not set to production.
+These three routes are intentionally disabled in production (`APP_ENV=production`, as in `docker-compose.prod.yml`) so the full endpoint map is not exposed publicly; there they answer 404. For the GFD QSM evaluation, read the schema from a local development instance built from the exact GFD QSM source commit, or from a private non-production staging instance. See the [developer guide](../../DEVELOPING.md). Do not install the upstream PyPI package to reproduce a GFD QSM schema.
 
 ## Health check
 
@@ -210,7 +210,7 @@ BASE=http://localhost:8000
 ```bash
 TOKEN=$(curl -s -X POST "$BASE/api/v1/users/auth/login/" \
   -H "Content-Type: application/json" \
-  -d '{"email": "demo@openconstructionerp.com", "password": "your-password"}' \
+  -d '{"email": "local-evaluator@example.test", "password": "your-password"}' \
   | jq -r '.access_token')
 
 echo "$TOKEN"

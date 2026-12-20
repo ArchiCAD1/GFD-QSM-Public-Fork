@@ -40,8 +40,9 @@ def data_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     The company profile too: the header draws its document logo in place of
     the text brand these tests look for.
     """
-    from app.core import company_profile, pdf_appearance
+    from app.core import app_branding, company_profile, pdf_appearance
 
+    monkeypatch.setattr(app_branding, "resolve_data_dir", lambda: tmp_path)
     monkeypatch.setattr(pdf_appearance, "resolve_data_dir", lambda: tmp_path)
     monkeypatch.setattr(company_profile, "resolve_data_dir", lambda: tmp_path)
     return tmp_path
@@ -162,6 +163,9 @@ def test_a_stored_footer_line_replaces_the_generated_date(data_dir: Path) -> Non
 def test_a_stored_accent_colour_is_the_one_the_header_is_painted_with(data_dir: Path) -> None:
     from reportlab.lib import colors
 
+    from app.core.app_branding import write_branding
+
+    write_branding({"mode": "text", "company_name": "Acme Builders"}, data_dir)
     write_appearance({"accent_color": "#aa0044", "footer_color": "#00aa44"}, data_dir)
     canvas = _draw(FakeDoc(pagesize=(595.27, 841.89)))
     used = [c.hexval() for c in canvas.fills]
@@ -176,8 +180,11 @@ def test_the_header_alignment_setting_moves_the_brand(data_dir: Path, align: str
     A control that only moves an image nobody has uploaded looks broken to the
     workspace that has not uploaded one, which is most of them on day one.
     """
+    from app.core.app_branding import write_branding
+
+    write_branding({"mode": "text", "company_name": "Acme Builders"}, data_dir)
     write_appearance({"logo_align": align, "footer_text": "f"}, data_dir)
-    assert _draw(FakeDoc(pagesize=(595.27, 841.89))).aligned("OpenConstructionERP") == expected
+    assert _draw(FakeDoc(pagesize=(595.27, 841.89))).aligned("Acme Builders") == expected
 
 
 def test_page_numbers_can_be_turned_off(data_dir: Path) -> None:

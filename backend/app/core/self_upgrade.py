@@ -53,20 +53,18 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
-RELEASES_URL = "https://github.com/datadrivenconstruction/OpenConstructionERP/releases/latest"
+RELEASES_URL = "https://github.com/ArchiCAD1/GFD-QSM/blob/main/DEVELOPING.md"
 
 #: Shown verbatim to the user when a frozen build is asked to upgrade itself.
 FROZEN_REFUSAL = (
-    "The desktop app cannot upgrade itself with pip. Download the latest "
-    f"installer from {RELEASES_URL} and run it over this install - your "
-    "projects and settings stay where they are."
+    "GFD QSM evaluation builds cannot update from an installer or pip yet. "
+    f"See the source setup guide: {RELEASES_URL}. No projects or settings are changed."
 )
 
 #: Repairing a bundle that shipped something broken.
 DESKTOP_REPAIR = (
-    "This is the desktop build and it carries no pip. Repair it by reinstalling "
-    f"the app from its installer ({RELEASES_URL}), which replaces the whole "
-    "application and leaves your projects and settings where they are."
+    "This GFD QSM desktop evaluation has no pip. Rebuild from reviewed GFD QSM source: "
+    f"{RELEASES_URL}."
 )
 
 #: Adding something the bundle never carried in the first place.
@@ -128,9 +126,8 @@ UPGRADE_DEMO_ACCOUNT = "demo_account"
 
 #: The refusal the route answers when the switch is off.
 DISABLED_REFUSAL = (
-    "Updating from the browser is disabled on this install. To switch it on, set "
-    f"{RUNTIME_UPGRADE_ENV}=true in the server's environment and restart it. Or run "
-    "`pip install --upgrade openconstructionerp` from a shell on the server, then restart."
+    "Updates are disabled for GFD QSM evaluation builds. Use a reviewed GFD QSM source checkout; "
+    "do not upgrade from the upstream package."
 )
 
 #: The refusal the route answers to a shared demo login.
@@ -138,20 +135,8 @@ DEMO_ACCOUNT_REFUSAL = "Demo accounts cannot update the installation. Sign in wi
 
 
 def runtime_upgrade_enabled() -> bool:
-    """Whether ``ALLOW_RUNTIME_UPGRADE`` switches the browser upgrade on. Off unless set.
-
-    It defaulted to on, so any admin session could replace the packages of the
-    environment the server runs from, and the seeded demo login is an admin
-    that needs no password wherever the demo login is offered. One press
-    upgraded every instance sharing that environment. The installs that
-    actually used it are single-user pip installs, and for them switching it on
-    is one line; the desktop bundle never could (it has no pip), and a Docker
-    container should be upgraded by pulling an image, not by pip inside it.
-
-    Read at call time so a test, or an operator restarting with a new
-    environment, is not fighting a value cached at import.
-    """
-    return os.environ.get(RUNTIME_UPGRADE_ENV, "").strip().lower() in ("true", "1", "yes")
+    """The fork has no approved distribution or in-browser upgrade channel."""
+    return False
 
 
 def runtime_upgrade_refusal(caller_email: str | None) -> str | None:
@@ -165,11 +150,9 @@ def runtime_upgrade_refusal(caller_email: str | None) -> str | None:
     """
     from app.core.demo_accounts import is_demo_account
 
-    if not runtime_upgrade_enabled():
-        return UPGRADE_DISABLED
     if is_demo_account(caller_email):
         return UPGRADE_DEMO_ACCOUNT
-    return None
+    return UPGRADE_DISABLED
 
 
 #: How long pip is given before the job is failed rather than left hanging.

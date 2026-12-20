@@ -30,9 +30,9 @@ of the parser the command line actually addresses.
 *Population.* Every tracked Markdown file plus the published docs page, minus
 two exclusions that are named here and printed by the test rather than
 filtered away in silence. A gate whose population quietly shrinks reports
-green for the wrong reason, so the count and the file list are printed beside
-the verdict and a floor assertion names the pages a stuck user actually
-reaches.
+green for the wrong reason, so the count and file list are printed beside
+the verdict. Separate assertions cover the landing pages and the install
+guides that actually print commands.
 
 *Synopses.* ``backend/README.md`` documents ``serve [--host HOST] [--port
 PORT] ...``. Fed to ``parse_args`` verbatim those reject on the brackets, and
@@ -54,6 +54,7 @@ import html
 import re
 import shlex
 import subprocess
+import tomllib
 from functools import lru_cache
 from pathlib import Path
 
@@ -86,19 +87,12 @@ INTERNAL = (
 # also make this gate permanently red for something nobody may fix.
 HISTORICAL = ("CHANGELOG.md", "docs/release/", ".github/release-notes-")
 
-# The pages a first-run reader actually lands on. If a future edit narrows the
-# glob or moves a file, this turns the gate red instead of quietly green.
-MUST_BE_COVERED = (
-    "README.md",
-    "backend/README.md",
-    "docs/INSTALL_LINUX.md",
-    "docs/docs.html",
-    "docs/partner-packs/README.md",
-)
+# Keep the source-only landing pages in the scan even though they now hand
+# readers off to the install guides rather than printing shell commands.
+MUST_BE_SCANNED = ("README.md", "docs/docs.html")
+MUST_CARRY_INVOCATIONS = ("backend/README.md", "docs/INSTALL_LINUX.md", "docs/partner-packs/README.md")
 MINIMUM_FILES = 100
 MINIMUM_INVOCATIONS = 60
-
-PROGRAM_NAMES = ("openconstructionerp", "openestimate")
 
 # `python -m openconstructionerp ...`, the spelling the docs recommend when the
 # console script is not on PATH. It reaches the same `main` through
@@ -127,6 +121,14 @@ def repo_root() -> Path:
     against the working directory finds nothing there and passes.
     """
     return Path(__file__).resolve().parents[3]
+
+
+@lru_cache(maxsize=1)
+def program_names() -> tuple[str, ...]:
+    """Console entry points registered to the actual parser."""
+    with (repo_root() / "backend" / "pyproject.toml").open("rb") as handle:
+        scripts = tomllib.load(handle)["project"]["scripts"]
+    return tuple(name for name, entry in scripts.items() if entry == "app.cli:main")
 
 
 @lru_cache(maxsize=1)
@@ -229,7 +231,7 @@ def as_invocation(snippet: str) -> tuple[list[str], list[str]] | None:
         name = head.rsplit("/", 1)[-1].rsplit("\\", 1)[-1]
         if name.endswith(".exe"):
             name = name[: -len(".exe")]
-        if name not in PROGRAM_NAMES:
+        if name not in program_names():
             return None
         rest = text[len(head) :].strip()
 
@@ -329,7 +331,7 @@ def collect() -> tuple[list[tuple[str, int, str, str]], list[tuple[str, int, str
     with_env: list[tuple[str, int, str, list[str]]] = []
     for rel in files:
         text = (root / rel).read_text(encoding="utf-8", errors="replace")
-        if not any(name in text for name in PROGRAM_NAMES):
+        if not any(name in text for name in program_names()):
             continue
         stream = candidates_from_html(text) if rel.endswith(".html") else candidates_from_markdown(text)
         for number, snippet, channel in stream:
@@ -388,7 +390,9 @@ def test_the_population_covers_the_pages_a_stuck_reader_reaches() -> None:
     invocations, _, files = collect()
     carrying = {rel for rel, _, _, _ in invocations}
 
-    missing = [rel for rel in MUST_BE_COVERED if rel not in carrying]
+    unscanned = [rel for rel in MUST_BE_SCANNED if rel not in files]
+    assert not unscanned, f"Required landing pages were not scanned: {unscanned}"
+    missing = [rel for rel in MUST_CARRY_INVOCATIONS if rel not in carrying]
     assert not missing, (
         "These documents print commands and the gate is no longer reading them, "
         f"so its green means nothing for them: {missing}\n" + _population_report(files, invocations)
@@ -463,7 +467,8 @@ def _prose_rejection(text: str, parser: argparse.ArgumentParser) -> str | None:
     failure. Only the subcommand and the flags are checked, which is what the
     reader has to get right.
     """
-    match = re.search(r"\bopenconstructionerp\b(?![-.:])", text)
+    names = "|".join(map(re.escape, program_names()))
+    match = re.search(rf"(?<![\w-])(?:{names})(?![\w.:-])", text)
     if match is None:
         return "it names no command to type"
     tail = text[match.end() :]
@@ -473,7 +478,7 @@ def _prose_rejection(text: str, parser: argparse.ArgumentParser) -> str | None:
     # a future hint reading "run openconstructionerp start" would pass, because
     # the flag loop below has nothing to complain about when there are no flags.
     if tokens and not tokens[0].startswith("-") and tokens[0] not in subcommands:
-        return f"`openconstructionerp {tokens[0]}` is not a subcommand"
+        return f"`{match[0]} {tokens[0]}` is not a subcommand"
     chain = []
     target = parser
     for token in tokens:
@@ -485,7 +490,7 @@ def _prose_rejection(text: str, parser: argparse.ArgumentParser) -> str | None:
             continue
         break
     allowed = option_strings(target)
-    where = " ".join(["openconstructionerp", *chain])
+    where = " ".join([match[0], *chain])
     flags = [token for token in tokens if token.startswith("--")]
     if not flags:
         return None

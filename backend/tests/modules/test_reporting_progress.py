@@ -267,9 +267,12 @@ async def test_build_default_snapshot_includes_progress(fk_free_session: AsyncSe
 async def test_dispatch_report_email_sends_to_addresses(monkeypatch: pytest.MonkeyPatch) -> None:
     """``dispatch_report_email`` fetches the rendered body and sends one
     message per resolved recipient via the email service."""
+    from app.core import company_profile
     from app.core.email.memory import MemoryEmailBackend
     from app.core.email.service import EmailService
+    from app.core.email.templates import PRODUCT_LOGO_CID
 
+    monkeypatch.setattr(company_profile, "read_company_profile", lambda: {})
     backend = MemoryEmailBackend()
     # The method imports get_email_service lazily from app.core.email.service;
     # patch it there so the memory backend is used.
@@ -291,9 +294,14 @@ async def test_dispatch_report_email_sends_to_addresses(monkeypatch: pytest.Monk
     assert sent == 2
     assert len(backend.sent) == 2
     assert {m.to for m in backend.sent} == {"a@example.com", "b@example.com"}
-    assert backend.sent[0].subject == "Progress Report: Weekly Progress - OpenConstructionERP"
-    assert "<body><p" in backend.sent[0].html_body  # the brand line opens the body
-    assert "rendered" in backend.sent[0].html_body
+    for message in backend.sent:
+        assert message.subject == "Progress Report: Weekly Progress - GFD QSM"
+        body = message.html_body.removeprefix("<html><body>")
+        header, rendered, _ = body.partition("rendered")
+        assert rendered and header.startswith("<p")  # the brand line opens the body
+        assert ">GFD QSM</strong>" in header
+        assert f'src="cid:{PRODUCT_LOGO_CID}"' in header
+        assert any(a.content_id == PRODUCT_LOGO_CID and a.content_type == "image/png" for a in message.attachments)
 
 
 @pytest.mark.asyncio

@@ -2244,9 +2244,9 @@
     "notification_email": {
       "greeting": "Здравствуйте, {name}!",
       "greeting_generic": "Здравствуйте!",
-      "cta": "Открыть в OpenConstructionERP",
+      "cta": "Открыть в GFD QSM",
       "footer": "Вы получили это письмо согласно настройкам уведомлений. Изменить их можно в профиле.",
-      "digest_subject": "OpenConstructionERP: Сводка уведомлений ({count})",
+      "digest_subject": "GFD QSM: Сводка уведомлений ({count})",
       "digest_heading": "Последние уведомления:"
     },
     "tender_xlsx": {

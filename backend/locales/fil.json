@@ -2265,9 +2265,9 @@
     "notification_email": {
       "greeting": "Magandang araw po, {name},",
       "greeting_generic": "Magandang araw po,",
-      "cta": "Buksan sa OpenConstructionERP",
+      "cta": "Buksan sa GFD QSM",
       "footer": "Natanggap ninyo ang email na ito dahil sa inyong mga setting ng notification. Maaari po ninyo itong baguhin sa inyong profile.",
-      "digest_subject": "OpenConstructionERP: Buod ng mga notification ({count})",
+      "digest_subject": "GFD QSM: Buod ng mga notification ({count})",
       "digest_heading": "Mga kamakailang notification:"
     },
     "tender_xlsx": {

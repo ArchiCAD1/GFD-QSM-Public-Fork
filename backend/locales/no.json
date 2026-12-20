@@ -2265,9 +2265,9 @@
     "notification_email": {
       "greeting": "Hei {name},",
       "greeting_generic": "Hei,",
-      "cta": "Åpne i OpenConstructionERP",
+      "cta": "Åpne i GFD QSM",
       "footer": "Du får denne e-posten på grunn av varslingsinnstillingene dine. Du kan endre dem i profilen din.",
-      "digest_subject": "OpenConstructionERP: Oppsummering av varsler ({count})",
+      "digest_subject": "GFD QSM: Oppsummering av varsler ({count})",
       "digest_heading": "Siste varsler:"
     },
     "tender_xlsx": {

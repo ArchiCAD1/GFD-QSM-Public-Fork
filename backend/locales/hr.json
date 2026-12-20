@@ -2265,9 +2265,9 @@
     "notification_email": {
       "greeting": "Poštovani, {name},",
       "greeting_generic": "Poštovani,",
-      "cta": "Otvori u OpenConstructionERP",
+      "cta": "Otvori u GFD QSM",
       "footer": "Ovu poruku primate zbog svojih postavki obavijesti. Možete ih promijeniti u svom profilu.",
-      "digest_subject": "OpenConstructionERP: Sažetak obavijesti ({count})",
+      "digest_subject": "GFD QSM: Sažetak obavijesti ({count})",
       "digest_heading": "Nedavne obavijesti:"
     },
     "tender_xlsx": {

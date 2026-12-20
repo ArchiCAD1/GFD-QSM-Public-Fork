@@ -2265,9 +2265,9 @@
     "notification_email": {
       "greeting": "Hej {name},",
       "greeting_generic": "Hej,",
-      "cta": "Åbn i OpenConstructionERP",
+      "cta": "Åbn i GFD QSM",
       "footer": "Du modtager denne e-mail på grund af dine indstillinger for notifikationer. Du kan ændre dem i din profil.",
-      "digest_subject": "OpenConstructionERP: Samling af notifikationer ({count})",
+      "digest_subject": "GFD QSM: Samling af notifikationer ({count})",
       "digest_heading": "Seneste notifikationer:"
     },
     "tender_xlsx": {

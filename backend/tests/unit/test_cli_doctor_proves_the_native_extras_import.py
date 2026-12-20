@@ -165,12 +165,9 @@ class TestPresentButBrokenIsNotOk:
     def test_the_broken_hint_repairs_rather_than_installs(self, monkeypatch: pytest.MonkeyPatch, frozen: None) -> None:
         """Telling someone to install what they already have is not a fix.
 
-        The ``frozen`` fixture here is about the import probe, not about the
-        audience, but the remedy now depends on the audience: a bundle has no
-        pip, so the repair it is offered is the installer rather than
-        --force-reinstall. Both are the same instruction in the deployment that
-        reads them, which is what this test is really about, so it asserts the
-        instruction and leaves the pip wording to the test below.
+        The frozen evaluation bundle has no pip and no published installer.
+        It needs a new build from reviewed source, not generic installation
+        advice. The independent pip-install test still checks force-reinstall.
         """
         _fake_resolution(
             monkeypatch,
@@ -180,10 +177,13 @@ class TestPresentButBrokenIsNotOk:
 
         check = _named(cli.check_optional_extras(), VECTOR)
 
-        assert "reinstall" in check.hint.lower(), (
-            f"hint for a present-but-broken extra was {check.hint!r}, which asks the "
-            "operator to install a package that is already there"
-        )
+        assert check.status == "error"
+        assert check.hint == self_upgrade.DESKTOP_REPAIR
+        assert check.hint != self_upgrade.DESKTOP_NO_EXTRA
+        assert "rebuild from reviewed gfd qsm source" in check.hint.lower()
+        assert "https://github.com/ArchiCAD1/GFD-QSM/blob/main/DEVELOPING.md" in check.hint
+        assert "pip install" not in check.hint.lower()
+        assert "--force-reinstall" not in check.hint
 
     def test_the_broken_hint_on_a_pip_install_is_a_force_reinstall(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """The wiring for the audience that does have pip.

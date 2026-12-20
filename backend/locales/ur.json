@@ -2265,9 +2265,9 @@
     "notification_email": {
       "greeting": "محترم {name}،",
       "greeting_generic": "محترم جناب/محترمہ،",
-      "cta": "OpenConstructionERP میں کھولیں",
+      "cta": "GFD QSM میں کھولیں",
       "footer": "آپ کو یہ ای میل آپ کی اطلاعات کی ترتیبات کی بنا پر موصول ہوئی ہے۔ آپ انہیں اپنی پروفائل میں تبدیل کر سکتے ہیں۔",
-      "digest_subject": "OpenConstructionERP: اطلاعات کا خلاصہ ({count})",
+      "digest_subject": "GFD QSM: اطلاعات کا خلاصہ ({count})",
       "digest_heading": "حالیہ اطلاعات:"
     },
     "tender_xlsx": {

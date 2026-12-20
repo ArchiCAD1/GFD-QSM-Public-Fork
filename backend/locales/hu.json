@@ -2265,9 +2265,9 @@
     "notification_email": {
       "greeting": "Tisztelt {name}!",
       "greeting_generic": "Tisztelt Felhasználó!",
-      "cta": "Megnyitás az OpenConstructionERP-ben",
+      "cta": "Megnyitás az GFD QSM-ben",
       "footer": "Ezt az e-mailt az értesítési beállításai alapján kapta. A beállításokat a profiljában módosíthatja.",
-      "digest_subject": "OpenConstructionERP: értesítési összesítő ({count})",
+      "digest_subject": "GFD QSM: értesítési összesítő ({count})",
       "digest_heading": "Legutóbbi értesítések:"
     },
     "tender_xlsx": {

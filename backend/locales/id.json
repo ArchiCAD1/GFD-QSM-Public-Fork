@@ -2265,9 +2265,9 @@
     "notification_email": {
       "greeting": "Yth. {name},",
       "greeting_generic": "Yth. Bapak/Ibu,",
-      "cta": "Buka di OpenConstructionERP",
+      "cta": "Buka di GFD QSM",
       "footer": "Anda menerima email ini sesuai pengaturan notifikasi Anda. Pengaturan dapat diubah di profil Anda.",
-      "digest_subject": "OpenConstructionERP: Ringkasan notifikasi ({count})",
+      "digest_subject": "GFD QSM: Ringkasan notifikasi ({count})",
       "digest_heading": "Notifikasi terbaru:"
     },
     "tender_xlsx": {

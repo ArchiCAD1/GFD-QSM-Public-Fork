@@ -326,11 +326,11 @@ def print_startup_banner(
 ) -> None:
     """Print a friendly multi-line startup banner.
 
-    Designed to be scanned in under three seconds: what URL to open, how to log
-    in, where the data lives, how to stop.
+    Designed to be scanned in under three seconds: what URL to open, how to sign
+    in without printing credentials, where the data lives, and how to stop.
 
     Shown BEFORE uvicorn starts, which is the only place it is called from, so
-    that a boot taking minutes still puts the address and the credentials in
+    that a boot taking minutes still puts the address and sign-in guidance in
     front of the user straight away. That is also why the heading says the
     application is starting rather than that it is running, under no tick: on a
     first run the server does not answer for a good while yet, and a green tick
@@ -352,7 +352,7 @@ def print_startup_banner(
     else:
         print(f"  {bar}     {_dim('frontend not bundled, API only at ' + url + '/api/docs')}")
     print(f"  {bar}")
-    print(f"  {bar}  {_bold('Log in with the demo account')}")
+    print(f"  {bar}  {_bold('Sign in')}")
     print(f"  {bar}     Use your account or the in-app demo, if enabled.")
     print(f"  {bar}")
     print(f"  {bar}  {_dim('Stop'.ljust(11))} Ctrl+C")

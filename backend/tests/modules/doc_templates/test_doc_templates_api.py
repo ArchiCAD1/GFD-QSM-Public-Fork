@@ -175,15 +175,20 @@ async def test_reset_returns_to_builtin(db_session) -> None:
 
 
 @pytest.mark.asyncio
-async def test_worked_example_4_no_rows_means_builtin(db_session) -> None:
-    from app.core.email.templates import _LOGO_URL, brand_header
+async def test_worked_example_4_no_rows_means_builtin(db_session, monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.core import company_profile
+    from app.core.email.templates import BRAND_NAME, PRODUCT_LOGO_CID, brand_header
     from app.modules.doc_templates.service import resolve
     from app.modules.letter_templates.service import resolve as resolve_letter
 
     res = await resolve(db_session, AWARD, "de")
     assert res is not None and res.source == "default"
     assert (await resolve_letter(db_session, AWARD, "de", None)).source == "default"
-    assert _LOGO_URL in brand_header()
+    monkeypatch.setattr(company_profile, "read_company_profile", lambda: {})
+    header = brand_header()
+    assert f'src="cid:{PRODUCT_LOGO_CID}"' in header
+    assert BRAND_NAME in header
+    assert "http://" not in header and "https://" not in header
 
 
 @pytest.mark.asyncio

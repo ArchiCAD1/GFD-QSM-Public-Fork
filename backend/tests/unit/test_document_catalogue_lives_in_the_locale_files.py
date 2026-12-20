@@ -26,6 +26,7 @@ import pytest
 
 from app.core import document_catalogue
 from app.core.i18n import LOCALES_DIR, SUPPORTED_LOCALES
+from app.core.product_brand import PRODUCT_NAME
 from app.modules.bim_requirements.exporters import excel_exporter
 from app.modules.cost_plan import export as cost_export
 from app.modules.module_builder import suggest
@@ -103,6 +104,14 @@ def test_every_locale_file_carries_every_section_in_the_english_shape(code: str)
 def test_a_modules_table_holds_what_the_locale_file_says(name: str, code: str) -> None:
     """The in-file languages and the file agree, and a language only the file has is read from it."""
     assert TABLES[name][code] == _group(code)[name]
+
+
+@pytest.mark.parametrize("code", SUPPORTED_LOCALES)
+def test_notification_email_uses_product_identity_in_the_source_catalogue(code: str) -> None:
+    source = _group(code)["notification_email"]
+    assert PRODUCT_NAME in source["cta"]
+    assert PRODUCT_NAME in source["digest_subject"]
+    assert "{count}" in source["digest_subject"]
 
 
 def test_english_notification_templates_are_the_modules_own() -> None:

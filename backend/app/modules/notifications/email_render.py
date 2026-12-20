@@ -26,7 +26,6 @@ from urllib.parse import SplitResult, urlsplit
 
 from app.core.document_catalogue import is_rtl, merge_missing
 from app.core.document_locale import normalize_document_locale, translate
-from app.core.product_brand import PRODUCT_NAME
 
 DEFAULT_LOCALE = "en"
 
@@ -131,12 +130,6 @@ _TABLES: dict[str, dict[str, str]] = {
 
 # The platform's other languages come from the locale files (``document_catalogue.notification_email``).
 merge_missing(_TABLES, "notification_email")
-# Older locale packs supply their own translated sentences. Rebrand only
-# these fixed strings, not notification titles, descriptions, or user data.
-for table in _TABLES.values():
-    for key in ("cta", "digest_subject"):
-        if key in table:
-            table[key] = table[key].replace("OpenConstructionERP", PRODUCT_NAME)
 
 #: Languages the notification email can be written in.
 SUPPORTED_LOCALES: tuple[str, ...] = tuple(_TABLES)

@@ -2281,9 +2281,9 @@
     "notification_email": {
       "greeting": "Сәлеметсіз бе, {name}!",
       "greeting_generic": "Сәлеметсіз бе!",
-      "cta": "OpenConstructionERP жүйесінде ашу",
+      "cta": "GFD QSM жүйесінде ашу",
       "footer": "Бұл хатты хабарландыру параметрлеріңізге сәйкес аласыз. Оларды профильде өзгерте аласыз.",
-      "digest_subject": "OpenConstructionERP: Хабарландырулар жиынтығы ({count})",
+      "digest_subject": "GFD QSM: Хабарландырулар жиынтығы ({count})",
       "digest_heading": "Соңғы хабарландырулар:"
     },
     "tender_xlsx": {

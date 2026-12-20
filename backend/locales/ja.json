@@ -2265,9 +2265,9 @@
     "notification_email": {
       "greeting": "{name} 様",
       "greeting_generic": "ご担当者様",
-      "cta": "OpenConstructionERP で開く",
+      "cta": "GFD QSM で開く",
       "footer": "このメールは、通知設定に基づいて送信されています。設定はプロフィールから変更できます。",
-      "digest_subject": "OpenConstructionERP: 通知のまとめ（{count} 件）",
+      "digest_subject": "GFD QSM: 通知のまとめ（{count} 件）",
       "digest_heading": "最近の通知："
     },
     "tender_xlsx": {

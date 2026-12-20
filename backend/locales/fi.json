@@ -2265,9 +2265,9 @@
     "notification_email": {
       "greeting": "Hei {name},",
       "greeting_generic": "Hei,",
-      "cta": "Avaa OpenConstructionERP",
+      "cta": "Avaa GFD QSM",
       "footer": "Saat tämän sähköpostiviestin ilmoitusasetustesi perusteella. Voit muuttaa asetuksia profiilissasi.",
-      "digest_subject": "OpenConstructionERP: Ilmoitusyhteenveto ({count})",
+      "digest_subject": "GFD QSM: Ilmoitusyhteenveto ({count})",
       "digest_heading": "Viimeisimmät ilmoitukset:"
     },
     "tender_xlsx": {

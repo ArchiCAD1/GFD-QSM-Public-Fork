@@ -1,50 +1,64 @@
 # DDC-CWICR-OE: DataDrivenConstruction - OpenConstructionERP
 # Copyright (c) 2026 Artem Boiko / DataDrivenConstruction
-"""​‌‍⁠​‌‍⁠​‌‍⁠​‌‍⁠The pre-tag PyPI check can still find the gate it runs.
-
-``scripts/check_pypi_runway.py`` does not carry its own copy of the size
-arithmetic. It pulls the Python out of the publish workflow's size step and
-runs that, so the two can never disagree. The price is a dependency on the
-step's shape: its name, the heredoc that opens it and the indentation it sits
-at. Rename the step or reindent the job and the pre-tag check stops working,
-and it stops on the one day somebody runs it, a few minutes before a tag.
-
-So this pins the extraction without touching the network: the step is found,
-the source parses, and it is the gate rather than some neighbouring step.
-"""
+"""Freeze the manual, read-only Python publish hold and its local diagnostic."""
 
 from __future__ import annotations
 
-import ast
-import importlib.util
+import subprocess
+import sys
 from pathlib import Path
+
+import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
 SCRIPT = ROOT / "scripts" / "check_pypi_runway.py"
+WORKFLOW = ROOT / ".github" / "workflows" / "pypi-publish.yml"
 
 
-def _load_runway_script():
-    spec = importlib.util.spec_from_file_location("check_pypi_runway", SCRIPT)
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+@pytest.mark.parametrize("args", [(), ("85", "40")])
+def test_runway_diagnostic_exits_nonzero_without_contacting_pypi(args: tuple[str, ...]) -> None:
+    script = """
+import runpy
+import sys
+
+def deny_network(event, args):
+    if event.startswith("socket.") or event == "subprocess.Popen":
+        raise AssertionError("the release hold must not start network activity")
+
+sys.addaudithook(deny_network)
+runpy.run_path(sys.argv[1], run_name="__main__")
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", script, str(SCRIPT), *args],
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=False,
+    )
+    assert result.returncode == 1
+    assert not result.stdout
+    assert "Python publishing is on hold" in result.stderr
+    assert "No PyPI size check was run." in result.stderr
+    assert "Traceback" not in result.stderr
 
 
-def test_the_runway_script_extracts_the_publish_size_gate() -> None:
-    runway = _load_runway_script()
-
-    source = runway.extract_gate()
-
-    tree = ast.parse(source)
-    constants = {
-        node.targets[0].id
-        for node in ast.walk(tree)
-        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
+def test_pypi_workflow_is_manual_read_only_and_cannot_upload() -> None:
+    # BaseLoader keeps the key "on" as a string; SafeLoader uses YAML 1.1
+    # boolean rules, unlike GitHub Actions. Pin the single inert job and step,
+    # not merely a missing action name that could be replaced by another uploader.
+    workflow = yaml.load(WORKFLOW.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+    assert set(workflow) == {"name", "on", "permissions", "jobs"}
+    assert workflow["on"] == {"workflow_dispatch": ""}
+    assert workflow["permissions"] == {"contents": "read"}
+    assert workflow["jobs"] == {
+        "held": {
+            "runs-on": "ubuntu-latest",
+            "steps": [
+                {
+                    "name": "Confirm publishing is on hold",
+                    "run": 'echo "GFD QSM has no configured public Python package target. Nothing was published."',
+                },
+            ],
+        },
     }
-    # The per-file budget, the per-file hard cap and the project-total limit are
-    # what make this the size gate rather than a neighbouring step. The runway
-    # warning threshold is the part the pre-tag run exists to show.
-    missing = {"LIMIT_MIB", "HARD_CAP_MIB", "LIMIT_BYTES", "WARN_DAYS"} - constants
-    assert not missing, f"the extracted step is not the size gate, it lacks {sorted(missing)}"

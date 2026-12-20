@@ -2265,9 +2265,9 @@
     "notification_email": {
       "greeting": "Bună ziua, {name},",
       "greeting_generic": "Bună ziua,",
-      "cta": "Deschide în OpenConstructionERP",
+      "cta": "Deschide în GFD QSM",
       "footer": "Primiți acest mesaj în urma setărilor dumneavoastră de notificare. Le puteți modifica în profil.",
-      "digest_subject": "OpenConstructionERP: Rezumat notificări ({count})",
+      "digest_subject": "GFD QSM: Rezumat notificări ({count})",
       "digest_heading": "Notificări recente:"
     },
     "tender_xlsx": {

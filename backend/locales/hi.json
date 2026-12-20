@@ -2281,9 +2281,9 @@
     "notification_email": {
       "greeting": "नमस्कार {name},",
       "greeting_generic": "नमस्कार,",
-      "cta": "OpenConstructionERP में खोलें",
+      "cta": "GFD QSM में खोलें",
       "footer": "आपको यह ईमेल आपकी अधिसूचना सेटिंग के कारण मिला है। आप इन्हें अपनी प्रोफ़ाइल में बदल सकते हैं।",
-      "digest_subject": "OpenConstructionERP: अधिसूचना सारांश ({count})",
+      "digest_subject": "GFD QSM: अधिसूचना सारांश ({count})",
       "digest_heading": "हाल की अधिसूचनाएँ:"
     },
     "tender_xlsx": {

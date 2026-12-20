@@ -2244,9 +2244,9 @@
     "notification_email": {
       "greeting": "Merhaba {name},",
       "greeting_generic": "Merhaba,",
-      "cta": "OpenConstructionERP üzerinde aç",
+      "cta": "GFD QSM üzerinde aç",
       "footer": "Bu e-postayı bildirim ayarlarınız nedeniyle alıyorsunuz. Ayarlarınızı profilinizden değiştirebilirsiniz.",
-      "digest_subject": "OpenConstructionERP: Bildirim özeti ({count})",
+      "digest_subject": "GFD QSM: Bildirim özeti ({count})",
       "digest_heading": "Son bildirimler:"
     },
     "tender_xlsx": {

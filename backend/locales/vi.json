@@ -2265,9 +2265,9 @@
     "notification_email": {
       "greeting": "Kính gửi {name},",
       "greeting_generic": "Kính gửi Quý khách,",
-      "cta": "Mở trong OpenConstructionERP",
+      "cta": "Mở trong GFD QSM",
       "footer": "Bạn nhận được email này theo cài đặt thông báo của mình. Bạn có thể thay đổi cài đặt trong hồ sơ cá nhân.",
-      "digest_subject": "OpenConstructionERP: Tổng hợp thông báo ({count})",
+      "digest_subject": "GFD QSM: Tổng hợp thông báo ({count})",
       "digest_heading": "Thông báo gần đây:"
     },
     "tender_xlsx": {

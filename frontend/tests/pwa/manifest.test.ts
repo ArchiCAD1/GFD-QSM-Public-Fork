@@ -39,14 +39,14 @@ function manifestJson(): Record<string, unknown> {
 }
 
 describe('PWA manifest', () => {
-  it('has the required identity fields', () => {
+  it('has the GFD QSM identity used by installed launchers', () => {
     const manifest = manifestJson();
-    expect(manifest.name).toBe('OpenConstructionERP');
-    expect(manifest.short_name).toBe('OCERP');
+    expect(manifest.name).toBe('GFD QSM');
+    expect(manifest.short_name).toBe('GFD QSM');
     expect(typeof manifest.description).toBe('string');
   });
 
-  it('sets the OCE theme palette', () => {
+  it('sets the application theme palette', () => {
     const manifest = manifestJson();
     expect(manifest.theme_color).toBe('#2987F8');
     expect(manifest.background_color).toBe('#F0EEEB');
@@ -65,23 +65,40 @@ describe('PWA manifest', () => {
     }
   });
 
-  it('ships icons in 192/256/384/512 + a maskable variant', () => {
-    const icons = manifestJson().icons as Array<{ src: string; sizes: string; purpose?: string }>;
+  it('links the built application shell to the generated manifest', () => {
+    const html = readFileSync(resolve(DIST, 'index.html'), 'utf-8');
+    const shell = new DOMParser().parseFromString(html, 'text/html');
+    const manifestHref = shell.querySelector('link[rel="manifest"]')?.getAttribute('href');
+    expect(manifestHref).toBeTruthy();
+    expect(new URL(manifestHref!, 'https://example.test/').pathname).toBe('/manifest.webmanifest');
+  });
+
+  it('ships real GFD QSM PNGs in 192/256/384/512 and a separate 512 maskable icon', () => {
+    const icons = manifestJson().icons as Array<{ src: string; sizes: string; type: string; purpose: string }>;
     expect(Array.isArray(icons)).toBe(true);
 
-    const sizes = icons.map((i) => i.sizes);
-    expect(sizes).toContain('192x192');
-    expect(sizes).toContain('256x256');
-    expect(sizes).toContain('384x384');
-    expect(sizes).toContain('512x512');
+    const anywhere = icons.filter((icon) => icon.purpose === 'any');
+    expect(anywhere.map((icon) => icon.sizes).sort()).toEqual(['192x192', '256x256', '384x384', '512x512']);
 
-    const maskable = icons.find((i) => (i.purpose ?? '').includes('maskable'));
-    expect(maskable, 'manifest must include a maskable icon for adaptive launchers').toBeTruthy();
+    const maskable = icons.find((icon) => icon.purpose === 'maskable');
+    expect(maskable, 'manifest must include a maskable icon for adaptive launchers').toMatchObject({
+      sizes: '512x512',
+      src: 'brand/gfd/icon-maskable-512.png',
+    });
+    expect(new Set(icons.map((icon) => icon.src)).size).toBe(icons.length);
 
-    // Relative srcs (resolved against the manifest URL): rasters under pwa/, the scalable mark under brand/erp/.
     for (const icon of icons) {
-      expect(icon.src.startsWith('pwa/') || icon.src.startsWith('brand/erp/')).toBe(true);
-      expect(existsSync(resolve(__dirname, '..', '..', 'public', icon.src)), icon.src).toBe(true);
+      expect(icon.type).toBe('image/png');
+      expect(icon.src).toMatch(/^brand\/gfd\/icon-(maskable-)?\d+\.png$/);
+      expect(new URL(icon.src, 'https://example.test/demo/manifest.webmanifest').pathname).toBe('/demo/' + icon.src);
+      // Read the asset sent by the server, not just the source file referenced
+      // by the manifest. The PNG IHDR dimensions must match the declaration.
+      const png = readFileSync(resolve(DIST, icon.src));
+      expect(png.subarray(0, 8).toString('hex'), icon.src).toBe('89504e470d0a1a0a');
+      expect(png.toString('ascii', 12, 16), icon.src).toBe('IHDR');
+      expect(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, icon.src).toBe(icon.sizes);
+      const publicAsset = readFileSync(resolve(__dirname, '..', '..', 'public', icon.src));
+      expect(png.equals(publicAsset), icon.src).toBe(true);
     }
   });
 });
@@ -91,11 +108,11 @@ describe('PWA manifest', () => {
 // from vite.config.ts, which the build-output half above would report as a
 // missing file rather than as a removed plugin.
 describe('PWA plugin configuration', () => {
-  it('vite.config.ts still wires VitePWA with the OCERP manifest', () => {
+  it('vite.config.ts still wires VitePWA with the GFD QSM manifest', () => {
     const config = readFileSync(resolve(__dirname, '..', '..', 'vite.config.ts'), 'utf-8');
-    expect(config).toContain('VitePWA');
-    expect(config).toContain("'OpenConstructionERP'");
-    expect(config).toContain("'OCERP'");
+    expect(config).toMatch(/VitePWA\(\{/);
+    expect(config).toMatch(/\bname:\s*'GFD QSM'/);
+    expect(config).toMatch(/\bshort_name:\s*'GFD QSM'/);
     expect(config).toContain("'#2987F8'");
   });
 });

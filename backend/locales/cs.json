@@ -2265,9 +2265,9 @@
     "notification_email": {
       "greeting": "Dobrý den, {name},",
       "greeting_generic": "Dobrý den,",
-      "cta": "Otevřít v OpenConstructionERP",
+      "cta": "Otevřít v GFD QSM",
       "footer": "Tento e-mail dostáváte kvůli svému nastavení oznámení. Můžete ho změnit ve svém profilu.",
-      "digest_subject": "OpenConstructionERP: Přehled oznámení ({count})",
+      "digest_subject": "GFD QSM: Přehled oznámení ({count})",
       "digest_heading": "Nedávná oznámení:"
     },
     "tender_xlsx": {

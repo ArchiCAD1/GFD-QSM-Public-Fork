@@ -14,14 +14,13 @@ instruction, and a stranger who followed it got a browser error from an install
 that was working perfectly.
 
 So what is checked here is the claim rather than the wording: the banner may say
-it is starting, and may not say it is running. The last two assertions are what
-stop that being satisfied by deleting things - the address and the credentials
-are the reason the banner is printed early at all, and a banner that dropped
-them to avoid promising readiness would be a worse banner, not a fixed one.
+it is starting, and may not say it is running. The address and sign-in
+guidance must survive that wording without revealing credentials.
 """
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from app.cli import print_startup_banner
@@ -51,8 +50,15 @@ def test_the_banner_says_it_is_starting(capsys) -> None:
     assert "is starting" in _banner(capsys)
 
 
-def test_the_banner_still_hands_over_the_address_and_the_credentials(capsys) -> None:
-    """The reason it is printed early, and so the half that must survive any rewording."""
+def test_the_banner_provides_the_address_and_sign_in_guidance_without_credentials(capsys, monkeypatch) -> None:
+    for role in ("USER", "ESTIMATOR", "MANAGER"):
+        monkeypatch.setenv(f"DEMO_{role}_PASSWORD", f"test-only-{role}-must-not-be-printed")
+
     output = _banner(capsys)
+
     assert "http://127.0.0.1:8080" in output
-    assert "demo@openconstructionerp.com" in output
+    assert "Sign in" in output
+    assert "Use your account or the in-app demo, if enabled." in output
+    assert not re.search(r"\b[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}\b", output)
+    assert "password" not in output.lower()
+    assert "must-not-be-printed" not in output

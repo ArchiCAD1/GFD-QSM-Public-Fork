@@ -2265,9 +2265,9 @@
     "notification_email": {
       "greeting": "Tere, {name}!",
       "greeting_generic": "Tere!",
-      "cta": "Ava OpenConstructionERP",
+      "cta": "Ava GFD QSM",
       "footer": "Saad selle e-kirja oma teavitusseadete põhjal. Seadeid saad muuta oma profiilis.",
-      "digest_subject": "OpenConstructionERP: Teavituste kokkuvõte ({count})",
+      "digest_subject": "GFD QSM: Teavituste kokkuvõte ({count})",
       "digest_heading": "Viimased teavitused:"
     },
     "tender_xlsx": {

@@ -2265,9 +2265,9 @@
     "notification_email": {
       "greeting": "Beste {name},",
       "greeting_generic": "Geachte heer, mevrouw,",
-      "cta": "Openen in OpenConstructionERP",
+      "cta": "Openen in GFD QSM",
       "footer": "U ontvangt deze e-mail vanwege uw meldingsinstellingen. U kunt ze wijzigen in uw profiel.",
-      "digest_subject": "OpenConstructionERP: Overzicht van meldingen ({count})",
+      "digest_subject": "GFD QSM: Overzicht van meldingen ({count})",
       "digest_heading": "Recente meldingen:"
     },
     "tender_xlsx": {

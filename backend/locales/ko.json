@@ -2265,9 +2265,9 @@
     "notification_email": {
       "greeting": "{name} 님, 안녕하세요.",
       "greeting_generic": "안녕하세요.",
-      "cta": "OpenConstructionERP에서 열기",
+      "cta": "GFD QSM에서 열기",
       "footer": "알림 설정에 따라 이 메일이 발송되었습니다. 설정은 프로필에서 변경할 수 있습니다.",
-      "digest_subject": "OpenConstructionERP: 알림 요약 ({count}건)",
+      "digest_subject": "GFD QSM: 알림 요약 ({count}건)",
       "digest_heading": "최근 알림:"
     },
     "tender_xlsx": {

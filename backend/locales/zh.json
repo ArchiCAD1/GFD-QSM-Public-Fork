@@ -2265,9 +2265,9 @@
     "notification_email": {
       "greeting": "{name}，您好：",
       "greeting_generic": "您好：",
-      "cta": "在 OpenConstructionERP 中打开",
+      "cta": "在 GFD QSM 中打开",
       "footer": "您收到这封邮件，是因为您设置了通知提醒。您可以在个人资料中修改通知设置。",
-      "digest_subject": "OpenConstructionERP: 通知汇总（{count}）",
+      "digest_subject": "GFD QSM: 通知汇总（{count}）",
       "digest_heading": "近期通知："
     },
     "tender_xlsx": {

@@ -2265,9 +2265,9 @@
     "notification_email": {
       "greeting": "{name} گرامی، سلام",
       "greeting_generic": "با سلام،",
-      "cta": "باز کردن در OpenConstructionERP",
+      "cta": "باز کردن در GFD QSM",
       "footer": "این ایمیل بر اساس تنظیمات اعلان‌های شما ارسال شده است. می‌توانید آن‌ها را در پروفایل خود تغییر دهید.",
-      "digest_subject": "OpenConstructionERP: خلاصه اعلان‌ها ({count})",
+      "digest_subject": "GFD QSM: خلاصه اعلان‌ها ({count})",
       "digest_heading": "اعلان‌های اخیر:"
     },
     "tender_xlsx": {

@@ -950,9 +950,9 @@
     "notification_email": {
       "greeting": "প্রিয় {name},",
       "greeting_generic": "প্রিয় গ্রাহক,",
-      "cta": "OpenConstructionERP-তে খুলুন",
+      "cta": "GFD QSM-তে খুলুন",
       "footer": "আপনার নোটিফিকেশন সেটিংসের কারণে আপনি এই ইমেইলটি পাচ্ছেন। প্রোফাইলে গিয়ে সেটিংস বদলাতে পারেন।",
-      "digest_subject": "OpenConstructionERP: নোটিফিকেশন সারসংক্ষেপ ({count})",
+      "digest_subject": "GFD QSM: নোটিফিকেশন সারসংক্ষেপ ({count})",
       "digest_heading": "সাম্প্রতিক নোটিফিকেশন:"
     },
     "tender_xlsx": {

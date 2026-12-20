@@ -1,21 +1,22 @@
 """Real loopback MCP/DB/PDF workflow, with only Apple's device runtime replaced."""
+
 from __future__ import annotations
 
 import asyncio
 import importlib.util
-from pathlib import Path
 import socket
 import sys
+from pathlib import Path
 
+import uvicorn
 from fastapi import FastAPI
 from reportlab.pdfgen import canvas
 from sqlalchemy import func, select
-import uvicorn
+from tests.modules.mcp.conftest import build_app, enable_mcp, issue_token, make_project, make_user
+from tests.modules.mcp.test_agent_proposals import _sheet
 
 from app.modules.erp_chat.models import ChatAction
 from app.modules.takeoff.models import TakeoffMeasurement
-from tests.modules.mcp.conftest import build_app, enable_mcp, issue_token, make_project, make_user
-from tests.modules.mcp.test_agent_proposals import _sheet
 
 
 def _load_pilot():
@@ -58,9 +59,7 @@ async def test_source_apple_pilot_reads_real_geometry_and_only_queues_one_propos
     port = endpoint.getsockname()[1]
     app = FastAPI()
     app.mount("/api", build_app(session, caller_id=user.id))
-    server = uvicorn.Server(
-        uvicorn.Config(app, log_level="error", access_log=False, lifespan="off")
-    )
+    server = uvicorn.Server(uvicorn.Config(app, log_level="error", access_log=False, lifespan="off"))
     task = asyncio.create_task(server.serve(sockets=[endpoint]))
 
     def run_pilot():
@@ -69,7 +68,7 @@ async def test_source_apple_pilot_reads_real_geometry_and_only_queues_one_propos
         selected = pilot.SheetSelection(str(project.id), str(sheet.id), 1)
         page = pilot._selected_page(mcp, selected)
         outlines = [x for x in page["features"] if x["kind"] == "outline"]
-        group, = [x for x in page["features"] if x["kind"] == "symbols"]
+        (group,) = [x for x in page["features"] if x["kind"] == "symbols"]
         assert len(outlines) == 2
         outline = outlines[0]
         result = pilot.propose(mcp, selected, outline["id"], "Measure the area of this outline")
@@ -92,13 +91,14 @@ async def test_source_apple_pilot_reads_real_geometry_and_only_queues_one_propos
         await asyncio.wait_for(task, timeout=5)
         endpoint.close()
 
-    assert seen == ["Measure the area of this outline"] * 2 + ["Measure both selected room areas", "Count the selected markers"]
+    assert seen == ["Measure the area of this outline"] * 2 + [
+        "Measure both selected room areas",
+        "Count the selected markers",
+    ]
     assert first["status"] == "proposed"
     assert replay["action_id"] == first["action_id"] and replay["replayed"] is True
     assert (await session.execute(select(func.count(TakeoffMeasurement.id)))).scalar_one() == 0
-    rows = (
-        await session.execute(select(ChatAction).where(ChatAction.source == "mcp"))
-    ).scalars().all()
+    rows = (await session.execute(select(ChatAction).where(ChatAction.source == "mcp"))).scalars().all()
     assert len(rows) == 3 and all(row.status == "proposed" for row in rows)
     by_id = {str(row.id): row for row in rows}
     assert by_id[first["action_id"]].payload["shapes"][0]["value"] == 50

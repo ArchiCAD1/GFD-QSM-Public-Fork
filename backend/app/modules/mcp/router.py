@@ -41,8 +41,8 @@ from app.modules.mcp.protocol import (
     METHOD_NOT_FOUND,
     MODERN_PROTOCOL_VERSION,
     PARSE_ERROR,
-    UNSUPPORTED_VERSION,
     SUPPORTED_PROTOCOL_VERSIONS,
+    UNSUPPORTED_VERSION,
     error_message,
 )
 from app.modules.mcp.registry import parse_stages
@@ -91,7 +91,8 @@ def _modern_error(body: Any, error: int, message: str, data: Any = None) -> JSON
     raw_id = body.get("id") if isinstance(body, dict) else None
     msg_id = raw_id if type(raw_id) in (int, str) else None
     return JSONResponse(
-        status_code=400, content=error_message(msg_id, error, message, data),
+        status_code=400,
+        content=error_message(msg_id, error, message, data),
         headers={"Cache-Control": "no-store"},
     )
 
@@ -102,7 +103,7 @@ def _decode_name(value: str | None) -> str | None:
         if not value.endswith(suffix):
             return None
         try:
-            return base64.b64decode(value[len(prefix):-len(suffix)], validate=True).decode("utf-8")
+            return base64.b64decode(value[len(prefix) : -len(suffix)], validate=True).decode("utf-8")
         except (ValueError, UnicodeError, binascii.Error):
             return None
     return value
@@ -123,8 +124,12 @@ def _validate_modern(request: Request, body: Any) -> JSONResponse | None:
     if version != header or request.headers.get("mcp-method") != method:
         return _modern_error(body, HEADER_MISMATCH, "MCP protocol-version or method header does not match the request.")
     if version != MODERN_PROTOCOL_VERSION:
-        return _modern_error(body, UNSUPPORTED_VERSION, "Unsupported protocol version.",
-                             {"supported": list(SUPPORTED_PROTOCOL_VERSIONS), "requested": version})
+        return _modern_error(
+            body,
+            UNSUPPORTED_VERSION,
+            "Unsupported protocol version.",
+            {"supported": list(SUPPORTED_PROTOCOL_VERSIONS), "requested": version},
+        )
     if not isinstance(meta.get(META_CLIENT_CAPABILITIES), dict):
         return _modern_error(body, INVALID_PARAMS, f"params._meta must contain object {META_CLIENT_CAPABILITIES}.")
     name_key = {"tools/call": "name", "prompts/get": "name", "resources/read": "uri"}.get(method)
@@ -167,7 +172,8 @@ async def mcp_endpoint(request: Request, session: SessionDep) -> Response:
     meta = params.get("_meta") if isinstance(params, dict) else None
     has_modern_meta = isinstance(meta, dict) and META_PROTOCOL_VERSION in meta
     modern = (
-        has_modern_meta or request.headers.get("mcp-method") is not None
+        has_modern_meta
+        or request.headers.get("mcp-method") is not None
         or (version is not None and version not in LEGACY_PROTOCOL_VERSIONS)
     )
     if modern:
@@ -183,7 +189,9 @@ async def mcp_endpoint(request: Request, session: SessionDep) -> Response:
     cost_token = cost_scope.bind_caller(principal.user_id)
     try:
         dispatcher = McpServer(
-            session, principal, parse_stages(request.query_params.get("stages")),
+            session,
+            principal,
+            parse_stages(request.query_params.get("stages")),
         ).dispatcher(modern=modern)
         answer = await dispatcher.handle_body(body)
     finally:

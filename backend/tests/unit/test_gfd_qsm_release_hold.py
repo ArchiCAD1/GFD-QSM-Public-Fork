@@ -1,9 +1,9 @@
 """The evaluation must never update from or publish an upstream package."""
 
-from pathlib import Path
 import subprocess
 import sys
 import tomllib
+from pathlib import Path
 
 from app.core.self_upgrade import UPGRADE_DISABLED, runtime_upgrade_enabled, runtime_upgrade_refusal
 
@@ -28,7 +28,11 @@ def test_browser_upgrade_stays_disabled_even_with_legacy_flag(monkeypatch):
 def test_cli_upgrade_refuses_before_installing_or_fetching():
     result = subprocess.run(
         [sys.executable, "-m", "app.cli", "upgrade", "--version", "21.0.0"],
-        cwd=BACKEND, capture_output=True, text=True, timeout=25, check=False,
+        cwd=BACKEND,
+        capture_output=True,
+        text=True,
+        timeout=25,
+        check=False,
     )
     assert result.returncode == 1
     assert "Updates are disabled for GFD QSM" in result.stdout

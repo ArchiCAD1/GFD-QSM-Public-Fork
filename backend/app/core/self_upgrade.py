@@ -62,10 +62,7 @@ FROZEN_REFUSAL = (
 )
 
 #: Repairing a bundle that shipped something broken.
-DESKTOP_REPAIR = (
-    "This GFD QSM desktop evaluation has no pip. Rebuild from reviewed GFD QSM source: "
-    f"{RELEASES_URL}."
-)
+DESKTOP_REPAIR = f"This GFD QSM desktop evaluation has no pip. Rebuild from reviewed GFD QSM source: {RELEASES_URL}."
 
 #: Adding something the bundle never carried in the first place.
 DESKTOP_NO_EXTRA = (

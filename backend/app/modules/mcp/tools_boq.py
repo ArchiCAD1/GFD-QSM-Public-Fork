@@ -75,7 +75,11 @@ async def _get_position(session: AsyncSession, args: dict[str, Any], principal: 
         from app.modules.takeoff.models import TakeoffMeasurement as M
 
         linked = (
-            (await session.execute(select(M).where(M.project_id == project_id, M.linked_boq_position_id == str(pos.id))))
+            (
+                await session.execute(
+                    select(M).where(M.project_id == project_id, M.linked_boq_position_id == str(pos.id))
+                )
+            )
             .scalars()
             .all()
         )
@@ -274,9 +278,7 @@ async def _compare(session: AsyncSession, args: dict[str, Any], principal: McpPr
                 "bill_unit": pos.unit,
                 "takeoff_quantity": format(measured.normalize(), "f") if measured is not None else None,
                 "takeoff_unit": unit or None,
-                "takeoff_by_unit": {
-                    k: format(v.normalize(), "f") for k, v in sorted(measured_by_unit.items())
-                },
+                "takeoff_by_unit": {k: format(v.normalize(), "f") for k, v in sorted(measured_by_unit.items())},
                 "difference": format(delta.normalize(), "f") if delta is not None else None,
                 "matches": delta is not None and delta == 0,
                 "status": "comparable" if delta is not None else "mixed_units" if not single_unit else "unit_mismatch",

@@ -126,9 +126,13 @@ class McpServer:
         return {
             "supportedVersions": list(SUPPORTED_PROTOCOL_VERSIONS),
             "capabilities": {"tools": {"listChanged": False}},
-            "_meta": {"io.modelcontextprotocol/serverInfo": {
-                "name": SERVER_NAME, "title": SERVER_TITLE, "version": _app_version(),
-            }},
+            "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                    "name": SERVER_NAME,
+                    "title": SERVER_TITLE,
+                    "version": _app_version(),
+                }
+            },
             "instructions": SERVER_INSTRUCTIONS,
         }
 

@@ -43,8 +43,10 @@ async def _ask_documents(session: AsyncSession, args: dict[str, Any], principal:
     if not question:
         raise ToolError("invalid_arguments", "'question' is required.")
     kinds = args.get("kinds", [])
-    if not isinstance(kinds, list) or len(kinds) > len(SOURCE_KINDS) or any(
-        not isinstance(kind, str) or kind not in SOURCE_KINDS for kind in kinds
+    if (
+        not isinstance(kinds, list)
+        or len(kinds) > len(SOURCE_KINDS)
+        or any(not isinstance(kind, str) or kind not in SOURCE_KINDS for kind in kinds)
     ):
         raise ToolError("invalid_arguments", "'kinds' must be an array of supported document source kinds.")
     result = await DocAssistantService(session).ask(
@@ -66,7 +68,16 @@ async def _ask_documents(session: AsyncSession, args: dict[str, Any], principal:
             "project_id": str(project_id),
             **{
                 key: result[key]
-                for key in ("status", "mode", "searched_passages", "answer", "claims", "confidence", "citations", "nearest")
+                for key in (
+                    "status",
+                    "mode",
+                    "searched_passages",
+                    "answer",
+                    "claims",
+                    "confidence",
+                    "citations",
+                    "nearest",
+                )
                 if key in result
             },
         },
@@ -163,7 +174,9 @@ async def _explain_quantity(session: AsyncSession, args: dict[str, Any], princip
         raise ToolError("invalid_arguments", "Give both 'expected_value' and 'expected_unit' for a stated comparison.")
     stated = _finite_decimal(target) if target is not None else None
     if target is not None and (stated is None or abs(stated) > Decimal("1e12")):
-        raise ToolError("invalid_arguments", "'expected_value' must be finite and no greater than 1 trillion in magnitude.")
+        raise ToolError(
+            "invalid_arguments", "'expected_value' must be finite and no greater than 1 trillion in magnitude."
+        )
     raw = _finite_decimal(measurement.measurement_value)
     measured, unit = effective_takeoff_quantity(measurement)
     measured = _finite_decimal(measured)
@@ -171,7 +184,9 @@ async def _explain_quantity(session: AsyncSession, args: dict[str, Any], princip
     comparison_unit = pos.unit if pos is not None else expected_unit
     same_unit = bool(unit and comparison_unit and unit.strip().casefold() == comparison_unit.strip().casefold())
     confirmed = measurement.review_status == "confirmed"
-    difference = measured - comparison if measured is not None and comparison is not None and same_unit and confirmed else None
+    difference = (
+        measured - comparison if measured is not None and comparison is not None and same_unit and confirmed else None
+    )
     return ToolOutcome(
         project_id=str(project_id),
         summary="Stored measurement and effective takeoff quantity. A difference is given only for a confirmed measurement in the same unit.",
@@ -189,7 +204,9 @@ async def _explain_quantity(session: AsyncSession, args: dict[str, Any], princip
             "page_scale": page_scale_of(doc, measurement.page),
             "measurement_scale": _money(measurement.scale_pixels_per_unit),
             "scale_source": measurement.scale_source,
-            "comparison_source": "bill_position" if pos is not None else ("caller_stated" if stated is not None else None),
+            "comparison_source": "bill_position"
+            if pos is not None
+            else ("caller_stated" if stated is not None else None),
             "position_id": str(pos.id) if pos is not None else None,
             "comparison_value": _money(comparison),
             "comparison_unit": comparison_unit,

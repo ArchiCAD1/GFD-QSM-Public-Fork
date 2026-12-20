@@ -40,7 +40,7 @@ import {
   type McpTokenCreated,
   type McpValidationFinding,
 } from './api';
-import { buildDesktopClientConfig, buildDesktopToolCheck, localMcpOrigin, mcpEndpointUrl, type DesktopMcpClient } from './mcpClientConfig';
+import { DESKTOP_MCP_CLIENTS, buildDesktopClientConfig, buildDesktopToolCheck, localMcpOrigin, mcpEndpointUrl, type DesktopMcpClient } from './mcpClientConfig';
 
 const EXPIRY_CHOICES = [30, 90, 365] as const;
 const RATE_MIN = 1;
@@ -332,10 +332,9 @@ export function McpSettingsPanel({ origin }: McpSettingsPanelProps) {
             <label className="flex flex-wrap items-center gap-2 text-sm text-content-primary">
               {t('mcp.gfd_client_label', { defaultValue: 'AI client' })}
               <select className="oe-select" value={desktopClient} onChange={(e) => setDesktopClient(e.target.value as DesktopMcpClient)}>
-                <option value="claude">Claude Desktop</option>
-                <option value="codex">Codex desktop</option>
-                <option value="gemini">Gemini CLI</option>
-                <option value="antigravity">Google Antigravity</option>
+                {DESKTOP_MCP_CLIENTS.map(({ id, name }) => (
+                  <option key={id} value={id}>{name}</option>
+                ))}
               </select>
             </label>
             {desktopClient === 'antigravity' ? (
@@ -384,10 +383,10 @@ export function McpSettingsPanel({ origin }: McpSettingsPanelProps) {
             </pre>
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="secondary" icon={<Copy size={14} />} onClick={() => void copy(config)}>
-                {t('mcp.gfd_copy_template', { defaultValue: 'Copy configuration template' })}
+                {t('mcp.copy_config', { defaultValue: 'Copy configuration' })}
               </Button>
               <Button size="sm" variant="ghost" icon={<Copy size={14} />} onClick={() => void copy(buildDesktopToolCheck(localOrigin))}>
-                {t('mcp.gfd_copy_tool_check', { defaultValue: 'Copy tool-list check' })}
+                {t('mcp.copy_check', { defaultValue: 'Copy connection test' })}
               </Button>
             </div>
             <p className="text-xs text-content-secondary">
@@ -504,7 +503,7 @@ export function McpSettingsPanel({ origin }: McpSettingsPanelProps) {
               </Button>
             </div>
             <Button size="sm" variant="ghost" className="mt-2" onClick={() => setRevealed(null)}>
-              {t('mcp.gfd_hide_token', { defaultValue: 'Hide token' })}
+              {t('common.hide', { defaultValue: 'Hide' })}
             </Button>
           </div>
         )}

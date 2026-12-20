@@ -156,7 +156,7 @@ describe('McpSettingsPanel', () => {
     expect(config).toHaveTextContent('<your-token>');
     expect(config).toHaveTextContent('http://127.0.0.1:49157');
     expect(config).not.toHaveTextContent('oe_the_secret');
-    fireEvent.click(screen.getByRole('button', { name: 'Hide token' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hide' }));
     expect(screen.queryByText('oe_the_secret')).toBeNull();
     expect(screen.getByTestId('mcp-config')).toBeInTheDocument();
   });
@@ -193,7 +193,7 @@ describe('McpSettingsPanel', () => {
     fireEvent.click(starter);
     expect(await screen.findByTestId('mcp-revealed')).toHaveTextContent('oe_example_test_fixture');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Copy configuration template' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Copy configuration' }));
     const copied = vi.mocked(copyToClipboard).mock.calls[0]?.[0];
     expect(copied).toBeDefined();
     const entry = JSON.parse(copied ?? '').mcpServers['gfd-qsm'];

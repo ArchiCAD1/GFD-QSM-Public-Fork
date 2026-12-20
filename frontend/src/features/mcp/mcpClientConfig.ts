@@ -6,7 +6,14 @@
  */
 import { MCP_ENDPOINT_PATH, MCP_WORKFLOW_STAGES } from './api';
 
-export type DesktopMcpClient = 'claude' | 'codex' | 'gemini' | 'antigravity';
+// Official product names are proper nouns, not translated UI copy.
+export const DESKTOP_MCP_CLIENTS = [
+  { id: 'claude', name: 'Claude Desktop' },
+  { id: 'codex', name: 'Codex' },
+  { id: 'gemini', name: 'Gemini CLI' },
+  { id: 'antigravity', name: 'Google Antigravity' },
+] as const;
+export type DesktopMcpClient = (typeof DESKTOP_MCP_CLIENTS)[number]['id'];
 export const MCP_SERVER_KEY = 'gfd-qsm';
 export const TOKEN_PLACEHOLDER = '<your-token>';
 export const MCP_BRIDGE_PATH = '<absolute-path-to-GFD-QSM>/packages/mcp-client/bin/openconstructionerp-mcp.js';

@@ -12,11 +12,11 @@ import uvicorn
 from fastapi import FastAPI
 from reportlab.pdfgen import canvas
 from sqlalchemy import func, select
-from tests.modules.mcp.conftest import build_app, enable_mcp, issue_token, make_project, make_user
-from tests.modules.mcp.test_agent_proposals import _sheet
 
 from app.modules.erp_chat.models import ChatAction
 from app.modules.takeoff.models import TakeoffMeasurement
+from tests.modules.mcp.conftest import build_app, enable_mcp, issue_token, make_project, make_user
+from tests.modules.mcp.test_agent_proposals import _sheet
 
 
 def _load_pilot():

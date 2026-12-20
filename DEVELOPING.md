@@ -1,4 +1,6 @@
-# Developing on OpenConstructionERP, with or without an AI assistant
+# Developing GFD QSM
+
+This is the developer guide for GFD QSM by Gerardo Faustin Designs Limited. The working repository is [ArchiCAD1/GFD-QSM](https://github.com/ArchiCAD1/GFD-QSM). Upstream architecture and compatibility notes below are inherited from [OpenConstructionERP by DataDrivenConstruction](https://github.com/datadrivenconstruction/OpenConstructionERP); see [LICENSE](LICENSE), [NOTICE](NOTICE), and [COPYRIGHT](COPYRIGHT). Historical test statements below describe upstream runs, not GFD QSM release acceptance.
 
 This file exists because the platform is large and its shape is not obvious from the outside.
 There are 193 backend modules and around 180 frontend feature directories, and a newcomer who starts
@@ -31,30 +33,9 @@ where a document and a configuration file disagree, the file is the one that run
 Some of what follows was measured at version 16.2.0. Counts move. Where a number matters to a
 decision you are making, count it yourself, and this file tries to tell you how.
 
-## How contributing actually works here
+## Contributing to GFD QSM
 
-This project does not accept external pull requests. Not for this module, not for a one-line
-typo fix, not from anyone outside the core team. This is a security decision about a supply
-chain, not a judgement about your code, and it applies uniformly. Pull requests are not merged,
-not checked out, and not copied from. The same goes for patches, forks and dependency changes
-proposed from outside.
-
-Saying this early is the point. The alternative is that you write a module, open a pull request,
-and find out afterwards.
-
-What is genuinely wanted, and what the team acts on:
-
-Issues, in as much detail as you can give. A specification of behaviour that is wrong or missing
-for your market, with the standard or regulation it should follow. A reproduction: what you did,
-what happened, what should have happened. A report from adapting the platform to a national
-market, saying which of the things below you had to touch and what was not there. If you can
-describe the correct behaviour precisely, that is the contribution. The team writes the
-implementation from scratch and credits the person who specified it.
-
-If you are running a pilot on a fork for your own use, that is exactly what the AGPL-3.0 licence
-is for, and you owe nobody a pull request. Send the findings instead. They travel further.
-
-Questions and reports: info@datadrivenconstruction.io
+This repository is a public evaluation project, not a production release. Keep client drawings, rates, credentials, and databases out of commits and reports. Use synthetic or sanitized fixtures. For ordinary project feedback, coordinate with the GFD QSM repository owner. Do not treat the upstream project as GFD QSM support or open upstream reports for fork-specific issues.
 
 ## Getting it running
 
@@ -308,7 +289,7 @@ data stays exportable and all formats open. Do not take code from external pull 
 or patches. Do not publish internal working documents. Do not write developer-facing text in any
 language but English. Do not name competitor brands anywhere in the code, commits, builds or
 interface, and describe capabilities by category or function instead. Contact address is
-info@datadrivenconstruction.io and no other.
+the GFD QSM repository owner through a private channel before sharing nonpublic details.
 
 For backend work, hold the assistant to one module at a time, complete, in the order models,
 schemas, repository, service, router, tests. Core infrastructure gets tests first.
@@ -383,4 +364,4 @@ attention currently is.
 
 `SECURITY.md` for reporting a vulnerability, which should not go through a public issue.
 
-Everything else: info@datadrivenconstruction.io
+For other GFD QSM questions, contact the repository owner. Upstream support is not GFD QSM support.

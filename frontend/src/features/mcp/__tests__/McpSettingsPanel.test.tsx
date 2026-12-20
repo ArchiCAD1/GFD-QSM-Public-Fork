@@ -111,7 +111,7 @@ describe('McpSettingsPanel', () => {
       'href', 'https://github.com/ArchiCAD1/GFD-QSM/blob/main/packages/apple-intelligence/README.md',
     );
     expect(screen.getByRole('link', { name: 'iPad and iPhone roadmap' })).toHaveAttribute(
-      'href', 'https://github.com/ArchiCAD1/GFD-QSM/blob/main/docs/roadmap/APPLE_CLIENTS.md',
+      'href', 'https://github.com/ArchiCAD1/GFD-QSM/blob/main/docs/apple-platform-support.md',
     );
     expect(apiPost).not.toHaveBeenCalled();
   });

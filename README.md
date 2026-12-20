@@ -10,6 +10,8 @@ GFD QSM is a separate evaluation fork for PDF measurement, bills of quantities, 
 
 ## Evaluation status
 
+The interface offers 45 locale choices across 38 distinct languages, including regional variants. Translation coverage for new evaluation features is not complete.
+
 - Source and branding are available in this repository. No GFD QSM installer or production release has been published.
 - The public repository is for source and synthetic fixtures only. Do not commit client drawings, rates, credentials, or database exports.
 - Upstream downloads, demos, screenshots, and published packages are not GFD QSM builds. For developer setup and upstream reference material, see [developer documentation](DEVELOPING.md) and the upstream project below.

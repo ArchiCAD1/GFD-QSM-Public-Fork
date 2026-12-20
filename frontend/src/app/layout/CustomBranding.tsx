@@ -33,6 +33,7 @@ import { Pencil, Upload, Trash2, X, Building2, FileText } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { BrandLockup, Logo } from '@/shared/ui';
+import { GFD_PRODUCT_NAME } from '@/shared/lib/gfdBrand';
 import { useToastStore } from '@/stores/useToastStore';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useThemeStore } from '@/stores/useThemeStore';
@@ -130,7 +131,7 @@ export function CustomBranding({ iconified }: CustomBrandingProps) {
         target="_blank"
         rel="noopener noreferrer"
         className="hover:opacity-80 transition-opacity"
-        title="GFD QSM"
+        title={GFD_PRODUCT_NAME}
       >
         <Logo size="md" className="!h-[24px] !w-[24px]" />
       </a>
@@ -211,7 +212,7 @@ export function CustomBranding({ iconified }: CustomBrandingProps) {
               target="_blank"
               rel="noopener noreferrer"
               className="ms-2 flex w-fit items-center py-2 hover:opacity-80 transition-opacity"
-              title="GFD QSM"
+              title={GFD_PRODUCT_NAME}
             >
               {/* 24 px mark + one-word name; ms-2 puts the mark on the nav icon column. */}
               <BrandLockup size="nav" />

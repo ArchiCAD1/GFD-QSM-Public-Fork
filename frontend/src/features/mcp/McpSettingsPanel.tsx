@@ -312,7 +312,7 @@ export function McpSettingsPanel({ origin }: McpSettingsPanelProps) {
               {t('mcp.gfd_apple_setup', { defaultValue: 'Mac pilot setup' })}
             </a>
             <a
-              href={`${GFD_REPOSITORY_URL}/blob/main/docs/roadmap/APPLE_CLIENTS.md`}
+              href={`${GFD_REPOSITORY_URL}/blob/main/docs/apple-platform-support.md`}
               target="_blank"
               rel="noopener noreferrer"
               className="hover:underline"

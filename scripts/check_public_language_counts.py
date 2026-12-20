@@ -87,10 +87,13 @@ class Rule:
 
 
 RULES = [
-    Rule("shields badge", r"/badge/languages-(\d+)-", "offered", 1),
-    Rule("headline stat cell", r"<b>(\d+)</b><br/><sub>languages</sub>", "offered", 1),
-    Rule("comparison table row", r"<b>UI languages</b>.*?<b>(\d+)</b>", "offered", 1),
-    Rule("prose count of languages", r"(?<![\d.,])(\d+) languages\b", "offered", 3),
+    # GFD QSM's README uses one explicit picker count. The upstream marketing
+    # shapes below are no longer required, but any that reappear are checked.
+    Rule("locale choices", r"(?<![\d.,])(\d+) locale choices\b", "offered", 1),
+    Rule("shields badge", r"/badge/languages-(\d+)-", "offered", 0),
+    Rule("headline stat cell", r"<b>(\d+)</b><br/><sub>languages</sub>", "offered", 0),
+    Rule("comparison table row", r"<b>UI languages</b>.*?<b>(\d+)</b>", "offered", 0),
+    Rule("prose count of languages", r"(?<![\d.,])(\d+) languages\b", "offered", 0),
     # The README stack rows stopped counting locale files and the picker in
     # c17f3cf6c (they say "44 languages" now, which the prose rule reads), so
     # one claim of each is left, in DEVELOPING.md.
@@ -239,6 +242,7 @@ SELF_TEST_DOC = """\
 ![Languages](https://img.shields.io/badge/languages-7-orange)
 <td align="center"><b>7</b><br/><sub>languages</sub></td>
 <tr><td><b>UI languages</b></td><td align="center"><b>7</b></td></tr>
+The picker offers 7 locale choices.
 The interface ships in 7 languages, and there are 9 locale files, 7 of them offered.
 There are 7 entries in the `SUPPORTED_LANGUAGES` list and 5 distinct languages.
 Full UI translation: English, German, and 4 more.
@@ -259,6 +263,7 @@ def self_test() -> int:
         by_rule.setdefault(rule.name, []).append(number)
 
     expected = {
+        "locale choices": [7],
         "shields badge": [7],
         "headline stat cell": [7],
         "comparison table row": [7],

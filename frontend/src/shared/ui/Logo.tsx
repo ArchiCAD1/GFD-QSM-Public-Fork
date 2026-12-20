@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Artem Boiko / DataDrivenConstruction
 import clsx from 'clsx';
 import { publicAsset } from '../lib/publicAsset';
+import { GFD_PRODUCT_NAME } from '../lib/gfdBrand';
 
 type LogoSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
@@ -98,7 +99,7 @@ export function LogoWithText({ size = 'md', animate, tone, className }: LogoWith
     <span
       className={clsx('inline-flex items-center', gap, className)}
       role="img"
-      aria-label="GFD QSM"
+      aria-label={GFD_PRODUCT_NAME}
     >
       <Logo size={size} animate={animate} tone={tone} />
       <Wordmark size={size} />
@@ -134,7 +135,7 @@ const LOCKUP = {
 export function BrandLockup({ size = 'nav', animate, className }: { size?: keyof typeof LOCKUP; animate?: boolean; className?: string }) {
   const s = LOCKUP[size];
   return (
-    <span className={clsx('inline-flex items-center', s.gap, className)} role="img" aria-label="GFD QSM" style={{ ['--oe-lockup-mark' as string]: s.mark }}>
+    <span className={clsx('inline-flex items-center', s.gap, className)} role="img" aria-label={GFD_PRODUCT_NAME} style={{ ['--oe-lockup-mark' as string]: s.mark }}>
       <Logo animate={animate} className="!h-[var(--oe-lockup-mark)] !w-[var(--oe-lockup-mark)]" />
       <span
         aria-hidden

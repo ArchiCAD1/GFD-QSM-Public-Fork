@@ -41,8 +41,6 @@ import { APP_VERSION, APP_BUILD_FINGERPRINT } from '@/shared/lib/version';
 import { useToastStore } from '@/stores/useToastStore';
 import { useI18nReady } from '@/shared/lib/useI18nReady';
 import { isTauri, openAppInBrowser, openLink } from '@/shared/lib/desktop';
-import { SupportUsButton } from './SupportUsButton';
-import { SubscribeButton } from './SubscribeButton';
 import { ProjectJourneyButton } from './ProjectJourney';
 import { useTopBarPrefs } from '@/shared/lib/topBarPrefs';
 import { usePageHeaderSlot } from '@/shared/ui/pageHeaderSlot';
@@ -676,8 +674,6 @@ export function Header({ title, onMenuClick }: HeaderProps) {
             had no room for these three next to the project picker, and the
             right cluster ran off screen. */}
         {!bar.moduleBuilder && <div className="hidden 2xl:block group-data-[fit~=extras]/bar:hidden"><ModuleBuilderButton /></div>}
-        {!bar.supportUs && <div className="hidden 2xl:block group-data-[fit~=extras]/bar:hidden"><SupportUsButton /></div>}
-        {!bar.subscribe && <div className="hidden 2xl:block group-data-[fit~=extras]/bar:hidden"><SubscribeButton /></div>}
         {!bar.bugReport && <BugReportMenu />}
         <HelpMenu />
 
@@ -770,7 +766,7 @@ export const MIN_DESCRIPTION_LENGTH = 20;
 
 /** File name for the session error log both menus offer for download. */
 function errorLogFilename(): string {
-  return `openconstructionerp-log-${new Date().toISOString().slice(0, 10)}.json`;
+  return `gfd-qsm-log-${new Date().toISOString().slice(0, 10)}.json`;
 }
 
 export function BugReportMenu() {
@@ -849,46 +845,21 @@ export function BugReportMenu() {
       if (ok) {
         addToast({
           type: 'info',
-          title: t('app.report_bug_not_configured', { defaultValue: 'GitHub repo not configured' }),
+          title: 'Diagnostic report copied',
           message: t('app.report_bug_copied', { defaultValue: 'Report copied to clipboard' }),
         });
       } else {
         addToast({
           type: 'warning',
-          title: t('app.report_bug_not_configured', { defaultValue: 'GitHub repo not configured' }),
+          title: 'Could not copy the diagnostic report',
         });
       }
     });
   };
 
-  const handleEmail = () => {
-    if (descriptionTooShort) return;
+  const handleSupport = () => {
     setOpen(false);
-    setDescription('');
-    const { body, title } = buildBugReportUrl(trimmedDescription);
-    const subject = `OpenConstructionERP Issue - ${title}`;
-    // mailto bodies are also length-limited (~2000 chars in Chrome),
-    // so we trim aggressively. The downloaded log JSON is the long form.
-    const safeBody = body.length > 1500 ? `${body.slice(0, 1500)}\n\n_[truncated - attach the JSON log if needed]_` : body;
-    // Through openLink, not `window.location.href`: the desktop webview does
-    // not hand a navigation to mailto: to the mail client, so assigning it
-    // there did nothing at all. openLink sends it to the OS opener instead.
-    openLink(
-      `mailto:info@datadrivenconstruction.io?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(safeBody)}`,
-    );
-  };
-
-  const handleFeedbackForm = () => {
-    setOpen(false);
-    if (errorCount > 0) {
-      triggerDownload(exportErrorReport(), errorLogFilename());
-    }
-    const params = new URLSearchParams({
-      report: 'true',
-      app_version: APP_VERSION,
-      platform: navigator.userAgent.includes('Win') ? 'Windows' : navigator.userAgent.includes('Mac') ? 'macOS' : 'Linux',
-    });
-    openLink(`https://openconstructionerp.com/contact.html?${params}`);
+    openLink('https://github.com/ArchiCAD1/GFD-QSM/blob/main/SUPPORT.md');
   };
 
   const handleDownloadLog = () => {
@@ -924,25 +895,17 @@ export function BugReportMenu() {
       // Labelled "Report a bug (with logs)" so the primary action people knew
       // from the Help menu lives here, in the dedicated bug menu. It opens a
       // GitHub issue pre-filled with the last error and environment.
-      title: t('app.report_bug', { defaultValue: 'Report a bug (with logs)' }),
-      desc: t('bug.channel_github_desc', { defaultValue: 'Pre-filled with the last error and environment. Public.' }),
+      title: 'Copy diagnostic report',
+      desc: 'Copies a report locally. Review it before sharing.',
       onClick: handleGithub,
       requiresDescription: true,
     },
     {
-      icon: Mail,
+      icon: BookOpen,
       iconColor: 'text-oe-blue',
-      title: t('bug.channel_email', { defaultValue: 'Email the team' }),
-      desc: t('bug.channel_email_desc', { defaultValue: 'Opens your mail client with the report attached.' }),
-      onClick: handleEmail,
-      requiresDescription: true,
-    },
-    {
-      icon: MessageSquarePlus,
-      iconColor: 'text-semantic-success',
-      title: t('bug.channel_form', { defaultValue: 'Web feedback form' }),
-      desc: t('bug.channel_form_desc', { defaultValue: 'Richer fields and screenshots on openconstructionerp.com.' }),
-      onClick: handleFeedbackForm,
+      title: 'GFD QSM support',
+      desc: 'See how to report a problem without publishing client data or logs.',
+      onClick: handleSupport,
       requiresDescription: false,
     },
     {
@@ -1168,14 +1131,7 @@ function HelpMenu() {
   // errors so the user can attach it.
   const handleFeedback = () => {
     setOpen(false);
-    if (getErrorCount() > 0) {
-      triggerDownload(exportErrorReport(), errorLogFilename());
-    }
-    const params = new URLSearchParams({
-      feedback: 'true',
-      app_version: APP_VERSION,
-    });
-    openLink(`https://openconstructionerp.com/contact.html?${params}`);
+    openLink('https://github.com/ArchiCAD1/GFD-QSM/blob/main/SUPPORT.md');
   };
 
   return (
@@ -1233,7 +1189,7 @@ function HelpMenu() {
               site so users land on the maintained guides, not the raw repo. */}
           <a
             role="menuitem"
-            href="https://openconstructionerp.com/docs"
+            href="https://github.com/ArchiCAD1/GFD-QSM/blob/main/docs/README.md"
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => setOpen(false)}
@@ -1253,12 +1209,12 @@ function HelpMenu() {
             className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-content-primary hover:bg-surface-secondary transition-colors"
           >
             <AcademyMark className="h-3.5 w-3.5" />
-            <span className="flex-1">{t('nav.academy', { defaultValue: 'Academy' })}</span>
+            <span className="flex-1">{'Upstream Academy'}</span>
             <ExternalLink size={11} className="text-content-quaternary shrink-0" />
           </a>
           <a
             role="menuitem"
-            href="https://github.com/datadrivenconstruction/OpenConstructionERP"
+            href="https://github.com/ArchiCAD1/GFD-QSM"
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => setOpen(false)}
@@ -1319,12 +1275,12 @@ function HelpMenu() {
               gives bug reporting a single, obvious home. */}
           <a
             role="menuitem"
-            href="mailto:info@datadrivenconstruction.io?subject=OpenConstructionERP%20Issue%20Report"
+            href="https://github.com/ArchiCAD1/GFD-QSM/blob/main/SUPPORT.md" target="_blank" rel="noopener noreferrer"
             onClick={() => setOpen(false)}
             className="flex w-full items-center gap-2 px-3 py-2 text-sm text-content-primary hover:bg-surface-secondary transition-colors"
           >
             <Mail size={14} className="text-content-tertiary shrink-0" />
-            <span>{t('header.email_issues', { defaultValue: 'Email the team' })}</span>
+            <span>{'GFD QSM support'}</span>
           </a>
         </div>
       )}
@@ -1413,7 +1369,7 @@ function LanguageSwitcher({
 /* ── User Menu ─────────────────────────────────────────────────────────── */
 
 /** GitHub repo slug for "Report a bug". Empty string = clipboard fallback. */
-const GITHUB_REPO = 'datadrivenconstruction/OpenConstructionERP';
+const GITHUB_REPO = ''; // Do not send prefilled diagnostics to any public repository.
 /** Hard ceiling for the GitHub issue body inside a URL. ~8KB is safe across browsers. */
 const MAX_BODY_BYTES = 7800;
 

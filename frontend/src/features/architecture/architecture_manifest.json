@@ -367546,10 +367546,10 @@
   "frontend_features": [
     {
       "name": "about",
-      "ts_files": 8,
+      "ts_files": 9,
       "css_files": 0,
-      "test_files": 2,
-      "total_files": 8
+      "test_files": 3,
+      "total_files": 9
     },
     {
       "name": "accommodation",
@@ -368596,10 +368596,10 @@
     },
     {
       "name": "mcp",
-      "ts_files": 6,
+      "ts_files": 8,
       "css_files": 0,
-      "test_files": 2,
-      "total_files": 6
+      "test_files": 3,
+      "total_files": 8
     },
     {
       "name": "measurement-book",
@@ -371772,7 +371772,7 @@
     "total_schemas": 5612,
     "total_python_files": 4484,
     "frontend_features": 267,
-    "frontend_ts_files": 5227,
+    "frontend_ts_files": 5230,
     "frontend_backend_mapped": 236
   },
   "frontend_backend_mapping": {

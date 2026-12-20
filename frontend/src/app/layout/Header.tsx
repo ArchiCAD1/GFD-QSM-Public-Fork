@@ -836,22 +836,17 @@ export function BugReportMenu() {
     if (descriptionTooShort) return;
     setOpen(false);
     setDescription('');
-    const { url, body } = buildBugReportUrl(trimmedDescription);
-    if (url) {
-      openLink(url);
-      return;
-    }
+    const { body } = buildBugReportUrl(trimmedDescription);
     void copyToClipboard(body).then((ok) => {
       if (ok) {
         addToast({
           type: 'info',
-          title: 'Diagnostic report copied',
-          message: t('app.report_bug_copied', { defaultValue: 'Report copied to clipboard' }),
+          title: t('app.report_bug_copied', { defaultValue: 'Report copied to clipboard' }),
         });
       } else {
         addToast({
           type: 'warning',
-          title: 'Could not copy the diagnostic report',
+          title: t('common.copy_failed', { defaultValue: 'Copy failed' }),
         });
       }
     });
@@ -876,7 +871,7 @@ export function BugReportMenu() {
     icon: typeof Github;
     iconColor: string;
     title: string;
-    desc: string;
+    desc?: string;
     onClick: () => void;
     /**
      * True for the channels that file a written report and therefore need the
@@ -892,19 +887,14 @@ export function BugReportMenu() {
     {
       icon: Github,
       iconColor: 'text-content-primary',
-      // Labelled "Report a bug (with logs)" so the primary action people knew
-      // from the Help menu lives here, in the dedicated bug menu. It opens a
-      // GitHub issue pre-filled with the last error and environment.
-      title: 'Copy diagnostic report',
-      desc: 'Copies a report locally. Review it before sharing.',
+      title: t('bim.geometry_copy_diagnostic', { defaultValue: 'Copy diagnostic' }),
       onClick: handleGithub,
       requiresDescription: true,
     },
     {
       icon: BookOpen,
       iconColor: 'text-oe-blue',
-      title: 'GFD QSM support',
-      desc: 'See how to report a problem without publishing client data or logs.',
+      title: t('nav.help', { defaultValue: 'Help & feedback' }),
       onClick: handleSupport,
       requiresDescription: false,
     },
@@ -1280,7 +1270,7 @@ function HelpMenu() {
             className="flex w-full items-center gap-2 px-3 py-2 text-sm text-content-primary hover:bg-surface-secondary transition-colors"
           >
             <Mail size={14} className="text-content-tertiary shrink-0" />
-            <span>{'GFD QSM support'}</span>
+            <span>{t('nav.help', { defaultValue: 'Help & feedback' })}</span>
           </a>
         </div>
       )}

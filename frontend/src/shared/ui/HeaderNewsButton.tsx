@@ -21,7 +21,7 @@ import { Newspaper, X, ExternalLink } from 'lucide-react';
 import clsx from 'clsx';
 
 import { APP_VERSION, isNewerFeatureRelease } from '@/shared/lib/version';
-import { GFD_REPOSITORY_URL } from '@/shared/lib/gfdBrand';
+import { GFD_PRODUCT_NAME, GFD_REPOSITORY_URL } from '@/shared/lib/gfdBrand';
 import { openLink } from '@/shared/lib/desktop';
 import { useFocusTrap } from '@/shared/hooks/useFocusTrap';
 
@@ -144,7 +144,7 @@ export function HeaderNewsButton({ className }: { className?: string }) {
                 <div className="min-w-0 flex-1">
                   <h2 className="text-sm font-semibold text-content-primary">{label}</h2>
                   <p className="mt-0.5 text-xs text-content-tertiary">
-                    {t('header.gfd_news.source', { defaultValue: 'GFD QSM on GitHub' })}
+                    {GFD_PRODUCT_NAME}{' · '}{t('nav.github', { defaultValue: 'GitHub repository' })}
                   </p>
                 </div>
                 <button
@@ -155,15 +155,6 @@ export function HeaderNewsButton({ className }: { className?: string }) {
                 >
                   <X size={16} />
                 </button>
-              </div>
-
-              {/* Body */}
-              <div className="space-y-2 p-4">
-                <p className="text-sm text-content-secondary">
-                  {t('header.gfd_news.body', {
-                    defaultValue: 'View the latest source changes in the GFD QSM repository.',
-                  })}
-                </p>
               </div>
 
               {/* Footer */}
@@ -182,7 +173,7 @@ export function HeaderNewsButton({ className }: { className?: string }) {
                     className="inline-flex items-center gap-1.5 rounded-lg bg-oe-blue px-3 py-1.5 text-xs font-semibold text-white hover:bg-oe-blue-hover transition-colors focus:outline-none focus:ring-2 focus:ring-oe-blue/40"
                   >
                     <ExternalLink size={13} strokeWidth={2} />
-                    {t('header.gfd_news.open', { defaultValue: 'Open source updates' })}
+                    {t('common.open', { defaultValue: 'Open' })}
                   </button>
                 </div>
               </div>

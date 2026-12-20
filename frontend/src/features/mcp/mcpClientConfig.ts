@@ -8,10 +8,10 @@ import { MCP_ENDPOINT_PATH, MCP_WORKFLOW_STAGES } from './api';
 
 // Official product names are proper nouns, not translated UI copy.
 export const DESKTOP_MCP_CLIENTS = [
-  { id: 'claude', name: 'Claude Desktop' },
-  { id: 'codex', name: 'Codex' },
-  { id: 'gemini', name: 'Gemini CLI' },
-  { id: 'antigravity', name: 'Google Antigravity' },
+  { id: 'claude', name: 'Claude Desktop', settings: 'claude_desktop_config.json' },
+  { id: 'codex', name: 'Codex', settings: '~/.codex/config.toml' },
+  { id: 'gemini', name: 'Gemini CLI', settings: '~/.gemini/settings.json' },
+  { id: 'antigravity', name: 'Google Antigravity', settings: '~/.gemini/config/mcp_config.json' },
 ] as const;
 export type DesktopMcpClient = (typeof DESKTOP_MCP_CLIENTS)[number]['id'];
 export const MCP_SERVER_KEY = 'gfd-qsm';

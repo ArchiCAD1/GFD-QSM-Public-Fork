@@ -116,9 +116,9 @@ export function DemoQuickStart() {
     {
       id: 'install',
       icon: Server,
-      title: 'Run GFD QSM locally',
-      body: 'Build from the GFD QSM source checkout. No production installer has been published.',
-      action: 'Read evaluation setup',
+      title: t('login.github_sub', { defaultValue: 'Source code' }),
+      body: t('about.docs_desc', { defaultValue: 'Installation guides, feature overview, API reference, and tutorials' }),
+      action: t('nav.docs', { defaultValue: 'Documentation' }),
       to: SETUP_URL,
       external: true,
     },

@@ -1044,7 +1044,6 @@ export function LoginPage() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="text-sm font-semibold text-content-primary">{acct.role}</div>
-                        <div className="text-2xs text-content-tertiary dark:text-content-secondary truncate">{t('auth.gfd_demo_account', { defaultValue: 'Sample account' })}</div>
                       </div>
                       <ChevronDown size={16} className="text-content-quaternary -rotate-90 group-hover:text-oe-blue transition-colors shrink-0" />
                     </button>
@@ -1114,7 +1113,6 @@ export function LoginPage() {
               href={GFD_SUPPORT_URL}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${t('login.gfd_support', { defaultValue: 'GFD QSM support' })} - ${t('login.gfd_support_sub', { defaultValue: 'Evaluation support' })}`}
               className="group relative flex items-center gap-3 overflow-hidden rounded-xl border border-border-light/70 dark:border-white/15 bg-white/75 dark:bg-white/[0.07] backdrop-blur-sm px-3.5 py-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/90 dark:hover:bg-white/[0.12] dark:hover:border-white/25 hover:border-content-primary/25 hover:shadow-lg"
             >
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-content-primary/[0.06] dark:bg-white/10 text-content-primary transition-colors group-hover:bg-content-primary/10 dark:group-hover:bg-white/15">
@@ -1122,10 +1120,7 @@ export function LoginPage() {
               </span>
               <span className="min-w-0 flex-1 leading-tight">
                 <span className="block text-sm font-semibold text-content-primary">
-                  {t('login.gfd_support', { defaultValue: 'GFD QSM support' })}
-                </span>
-                <span className="block truncate text-2xs text-content-tertiary dark:text-content-secondary">
-                  {t('login.gfd_support_sub', { defaultValue: 'Evaluation support' })}
+                  {t('nav.help')}
                 </span>
               </span>
               <ArrowUpRight

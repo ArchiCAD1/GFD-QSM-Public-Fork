@@ -263,7 +263,7 @@ export function PackOwnCopyHint({ askAdmin = true }: { askAdmin?: boolean }) {
         rel="noopener noreferrer"
         className="font-medium underline"
       >
-        {t('gfd_qsm.source_setup', { defaultValue: 'GFD QSM source setup' })}
+        {t('onboarding.page_title', { defaultValue: 'Getting started' })}
       </a>
     </span>
   );

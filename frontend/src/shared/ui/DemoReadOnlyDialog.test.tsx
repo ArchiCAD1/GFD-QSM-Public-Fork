@@ -177,7 +177,6 @@ describe('a refused write on the public demonstration', () => {
     expect(dialog).toBeInTheDocument();
     expect(screen.getByText('This is a demonstration')).toBeInTheDocument();
     expect(screen.getByText(/nothing you change here is kept/i)).toBeInTheDocument();
-    expect(screen.getByText(/build your own evaluation environment from source/i)).toBeInTheDocument();
   });
 
   it('links to source setup without advertising unsupported release channels', async () => {
@@ -190,7 +189,7 @@ describe('a refused write on the public demonstration', () => {
 
     expect(screen.queryByText(/^Windows:/)).not.toBeInTheDocument();
     expect(screen.queryByText(/^Python:/)).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'GFD QSM source setup' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Getting started' })).toBeInTheDocument();
 
     expect(screen.getByTestId('demo-read-only-download')).toHaveAttribute(
       'href',

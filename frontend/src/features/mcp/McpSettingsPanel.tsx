@@ -40,9 +40,14 @@ import {
   type McpTokenCreated,
   type McpValidationFinding,
 } from './api';
+import { desktopMcpPrivacyNotice } from './desktopMcpPrivacy';
 import { DESKTOP_MCP_CLIENTS, buildDesktopClientConfig, buildDesktopToolCheck, localMcpOrigin, mcpEndpointUrl, type DesktopMcpClient } from './mcpClientConfig';
 
 const EXPIRY_CHOICES = [30, 90, 365] as const;
+const DESKTOP_PLATFORMS = ['macOS', 'Windows', 'Linux'] as const;
+const APPLE_MODEL_NAME = 'Apple Intelligence';
+const APPLE_ACCEPTANCE_TARGET = 'macOS 27.3';
+const APPLE_MOBILE_PLATFORMS = ['iPad', 'iPhone'] as const;
 const RATE_MIN = 1;
 const RATE_MAX = 600;
 
@@ -70,7 +75,7 @@ export interface McpSettingsPanelProps {
 }
 
 export function McpSettingsPanel({ origin }: McpSettingsPanelProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const addToast = useToastStore((s) => s.addToast);
   const openChanges = useFloatingChatStore((s) => s.openChanges);
@@ -262,54 +267,38 @@ export function McpSettingsPanel({ origin }: McpSettingsPanelProps) {
 
       <section className="mt-6 space-y-2" aria-labelledby="mcp-desktop-heading">
         <h4 id="mcp-desktop-heading" className="oe-card-title">
-          {t('mcp.gfd_desktop_heading', { defaultValue: 'Connect a local AI client' })}
+          {t('onboarding.quick_start', { defaultValue: 'Quick start' })}
         </h4>
-        <p className="text-sm text-content-secondary">
-          {t('mcp.gfd_desktop_intro', {
-            defaultValue:
-              'Run GFD QSM and the client on the same computer with Node.js 18 or newer and the GFD QSM source checkout. The client uses its own model account; GFD QSM supplies no provider API key or public endpoint. The local connection does not mean your client processes model requests locally.',
-          })}
+        <p className="text-sm text-content-secondary" data-testid="mcp-workflow-intro">
+          {t('mcp.intro', { defaultValue: 'Let a desktop assistant or IDE read your projects with your permissions. Changes it suggests wait for you to apply them.' })}
         </p>
-        <p className="text-sm text-content-secondary">
-          {t('mcp.gfd_stages', { defaultValue: 'Tool stages requested:' })}{' '}
-          <code dir="ltr" data-testid="mcp-workflow-stages">{MCP_WORKFLOW_STAGES.join(', ')}</code>.
-          {' '}
-          {t('mcp.gfd_scope_hint', {
-            defaultValue:
-              'Tools remain subject to the token, your project access and enabled modules. Proposals never apply automatically.',
-          })}
+        <p className="text-sm text-content-secondary" data-testid="mcp-provider-notice">
+          {desktopMcpPrivacyNotice(i18n?.resolvedLanguage ?? i18n?.language)}
         </p>
         <a
           href={`${GFD_REPOSITORY_URL}/blob/main/docs/api/mcp.md`}
           target="_blank"
           rel="noopener noreferrer"
+          data-testid="mcp-setup-guide"
           className="inline-block text-sm font-medium text-oe-blue hover:underline"
         >
-          {t('mcp.gfd_setup_guide', { defaultValue: 'Read the local setup guide' })}
+          {t('nav.docs', { defaultValue: 'Documentation' })} · MCP
         </a>
         <p className="text-xs text-content-secondary" data-testid="mcp-external-platform-note">
-          {t('mcp.gfd_external_platforms', {
-            defaultValue: 'External MCP setup does not require Apple Intelligence or a specific macOS version. On Mac, Windows, or Linux, choose a client that supports local MCP on your operating system.',
-          })}
+          {DESKTOP_PLATFORMS.join(' · ')}
         </p>
         <details className="rounded border border-border-light px-3 py-2" data-testid="mcp-apple-local-pilot">
           <summary className="cursor-pointer text-sm font-medium text-content-primary">
-            {t('mcp.gfd_apple_title', { defaultValue: 'Apple Intelligence on Mac (source pilot)' })}
+            {APPLE_MODEL_NAME} · {APPLE_ACCEPTANCE_TARGET}
           </summary>
-          <p className="mt-2 text-sm text-content-secondary">
-            {t('mcp.gfd_apple_intro', {
-              defaultValue:
-                'This optional source pilot uses the on-device model on supported Apple silicon. If you are on macOS 27.3, Apple Intelligence must still be available and enabled. GFD QSM calculates the measurement and leaves it pending for review. No model API key is needed. The pilot is not built into the installer, and iPad and iPhone are roadmap only.',
-            })}
-          </p>
-          <div className="mt-2 flex flex-wrap gap-4 text-sm font-medium text-oe-blue">
+          <div className="my-2 flex flex-wrap gap-4 text-sm font-medium text-oe-blue">
             <a
               href={`${GFD_REPOSITORY_URL}/blob/main/packages/apple-intelligence/README.md`}
               target="_blank"
               rel="noopener noreferrer"
               className="hover:underline"
             >
-              {t('mcp.gfd_apple_setup', { defaultValue: 'Mac pilot setup' })}
+              {t('login.github_sub', { defaultValue: 'Source code' })} · {DESKTOP_PLATFORMS[0]}
             </a>
             <a
               href={`${GFD_REPOSITORY_URL}/blob/main/docs/apple-platform-support.md`}
@@ -317,67 +306,35 @@ export function McpSettingsPanel({ origin }: McpSettingsPanelProps) {
               rel="noopener noreferrer"
               className="hover:underline"
             >
-              {t('mcp.gfd_apple_roadmap', { defaultValue: 'iPad and iPhone roadmap' })}
+              {t('nav.docs', { defaultValue: 'Documentation' })} · {APPLE_MOBILE_PLATFORMS.join(' / ')}
             </a>
           </div>
         </details>
         {localOrigin ? (
           <>
             <p className="text-sm text-content-secondary">
-              {t('mcp.gfd_local_endpoint', { defaultValue: 'This running instance:' })}{' '}
-              <code dir="ltr" data-testid="mcp-local-endpoint">{mcpEndpointUrl(localOrigin)}</code>.
-              {' '}
-              {t('mcp.gfd_port_hint', { defaultValue: 'If the desktop app changes ports after restart, copy a fresh template.' })}
+              {t('settings.desktop_server_url_label', { defaultValue: 'Server address' })}:{' '}
+              <code dir="ltr" data-testid="mcp-local-endpoint">{mcpEndpointUrl(localOrigin)}</code>
+              {' · '}
+              <code dir="ltr" data-testid="mcp-workflow-stages">{MCP_WORKFLOW_STAGES.join(', ')}</code>
             </p>
             <label className="flex flex-wrap items-center gap-2 text-sm text-content-primary">
-              {t('mcp.gfd_client_label', { defaultValue: 'AI client' })}
+              {t('mcp.title', { defaultValue: 'AI clients (MCP)' })}
               <select className="oe-select" value={desktopClient} onChange={(e) => setDesktopClient(e.target.value as DesktopMcpClient)}>
                 {DESKTOP_MCP_CLIENTS.map(({ id, name }) => (
                   <option key={id} value={id}>{name}</option>
                 ))}
               </select>
             </label>
-            {desktopClient === 'antigravity' ? (
-              <>
-                <p className="text-xs text-content-secondary">
-                  {t('mcp.gfd_antigravity_location', {
-                    defaultValue:
-                      'In the locally running Google Antigravity App, IDE, or CLI, merge the entry into mcpServers in your personal ~/.gemini/config/mcp_config.json. Replace the checkout path, reload your local client and confirm gfd-qsm is listed. This does not connect ordinary Gemini web chat, Antigravity Remote Agents, or a remote MCP server.',
-                  })}
-                  {' '}
-                  <a
-                    href="https://antigravity.google/docs/mcp/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-medium text-oe-blue hover:underline"
-                  >
-                    {t('mcp.gfd_antigravity_guide', { defaultValue: 'Google Antigravity MCP guide' })}
-                  </a>
-                </p>
-                <p className="text-xs text-content-secondary">
-                  {t('mcp.gfd_antigravity_token_setup', {
-                    defaultValue:
-                      'The template contains no token. Supply GFD_QSM_MCP_TOKEN privately to the bridge process through its environment or use a private launcher from the local setup guide. If the desktop client does not inherit the secret, use the launcher; do not put the token into mcp_config.json. Use the absolute path to node if needed.',
-                  })}
-                </p>
-              </>
-            ) : (
-              <>
-                <p className="text-xs text-content-secondary">
-                  {desktopClient === 'claude'
-                    ? t('mcp.gfd_claude_location', { defaultValue: 'Merge the entry into the mcpServers section of your personal claude_desktop_config.json, then restart Claude Desktop.' })
-                    : desktopClient === 'codex'
-                      ? t('mcp.gfd_codex_location', { defaultValue: 'Add this section to your personal ~/.codex/config.toml (not a project config), then reload Codex.' })
-                      : t('mcp.gfd_gemini_location', { defaultValue: 'Merge the entry into the mcpServers section of your personal ~/.gemini/settings.json, then restart Gemini CLI.' })}
-                </p>
-                <p className="text-xs text-content-secondary">
-                  {t('mcp.gfd_template_hint', {
-                    defaultValue:
-                      'Replace the checkout path with its absolute location and the token placeholder with your MCP token, only in your private client settings. Do not paste the token into chat, logs, or a repository. Use the absolute path to node if the client cannot find it.',
-                  })}
-                </p>
-              </>
-            )}
+            <p className="text-xs text-content-secondary">
+              {t('mcp.config_hint', { defaultValue: 'Paste this into the MCP server list of your AI client:' })}{' '}
+              <code dir="ltr" data-testid="mcp-config-location">{DESKTOP_MCP_CLIENTS.find(({ id }) => id === desktopClient)?.settings}</code>
+              {desktopClient === 'antigravity' && (
+                <>{' · '}<a href="https://antigravity.google/docs/mcp/" target="_blank" rel="noopener noreferrer" className="font-medium text-oe-blue hover:underline">
+                  {t('nav.docs', { defaultValue: 'Documentation' })} · {DESKTOP_MCP_CLIENTS[3].name}
+                </a></>
+              )}
+            </p>
             <pre className="max-h-56 overflow-auto rounded bg-surface-secondary p-2 text-xs" dir="ltr" data-testid="mcp-config">
               {config}
             </pre>
@@ -389,15 +346,10 @@ export function McpSettingsPanel({ origin }: McpSettingsPanelProps) {
                 {t('mcp.copy_check', { defaultValue: 'Copy connection test' })}
               </Button>
             </div>
-            <p className="text-xs text-content-secondary">
-              {t('mcp.gfd_check_hint', { defaultValue: 'Before running the tool-list check, set OCERP_MCP_TOKEN privately in the terminal environment. The copied command contains no token.' })}
-            </p>
           </>
         ) : (
-          <p className="text-sm text-content-secondary" role="status">
-            {t('mcp.gfd_local_only', {
-              defaultValue: 'Open the GFD QSM instance running on this computer to get its local address. Remote addresses are not supported by this setup.',
-            })}
+          <p className="text-sm text-content-secondary" role="status" data-testid="mcp-loopback-required">
+            {t('settings.desktop_server_url_label', { defaultValue: 'Server address' })}: <code dir="ltr">localhost</code>
           </p>
         )}
       </section>
@@ -415,10 +367,10 @@ export function McpSettingsPanel({ origin }: McpSettingsPanelProps) {
             disabled={!enabled || !localOrigin || createToken.isPending}
             onClick={() => issueToken('Desktop MCP (read only)', 30, false)}
           >
-            {t('mcp.gfd_starter_token', { defaultValue: 'Create read-only starter token' })}
+            {t('mcp.create_token', { defaultValue: 'Create token' })} · {t('mcp.scope_read', { defaultValue: 'Read only' })}
           </Button>
           <span className="text-xs text-content-secondary">
-            {t('mcp.gfd_starter_hint', { defaultValue: '30 days, all four tool stages, no proposals.' })}
+            {t('mcp.days', { defaultValue: '{{days}} days', days: 30 })}
           </span>
         </div>
         <div className="mt-2 flex flex-wrap items-end gap-3">
@@ -457,17 +409,17 @@ export function McpSettingsPanel({ origin }: McpSettingsPanelProps) {
           </label>
           {canPropose && (
             <label className="flex flex-col text-xs text-content-secondary">
-              {t('mcp.gfd_proposal_role', { defaultValue: 'Proposal scope' })}
+              {t('settings.role_label', { defaultValue: 'Role' })}
               <select
                 className="mt-1 oe-select"
                 value={proposalRole}
                 onChange={(e) => setProposalRole(e.target.value === 'coordinator' ? 'coordinator' : 'estimator')}
               >
                 <option value="estimator">
-                  {t('mcp.gfd_estimator_role', { defaultValue: 'Estimator (BOQ, takeoff, BIM and costs)' })}
+                  {t('teams.role.estimator', { defaultValue: 'Estimator' })}
                 </option>
                 <option value="coordinator">
-                  {t('mcp.gfd_coordinator_role', { defaultValue: 'Coordinator (all proposals your permissions allow)' })}
+                  {t('temporary_works.insights.f_twc', { defaultValue: 'Coordinator' })}
                 </option>
               </select>
             </label>

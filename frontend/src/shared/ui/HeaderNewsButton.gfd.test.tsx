@@ -12,9 +12,9 @@ describe('GFD QSM source updates', () => {
   it('opens the fork history rather than an upstream newsfeed or a download', () => {
     render(<HeaderNewsButton />);
     fireEvent.click(screen.getByRole('button', { name: "What's new" }));
-    expect(screen.getByText('GFD QSM on GitHub')).toBeInTheDocument();
+    expect(screen.getByText('GFD QSM · GitHub repository')).toBeInTheDocument();
     expect(screen.queryByText(/openconstructionerp|cookie policy/i)).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Open source updates' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }));
     expect(openLink).toHaveBeenCalledWith('https://github.com/ArchiCAD1/GFD-QSM/commits/main/');
   });
 });

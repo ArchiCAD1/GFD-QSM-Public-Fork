@@ -51,7 +51,7 @@ describe('bug menu channels', () => {
 
   it('opens only the GFD QSM support guide, without packing the report into its URL', () => {
     openMenu();
-    fireEvent.click(channel('GFD QSM support'));
+    fireEvent.click(channel('Help & feedback'));
     expect(openLink).toHaveBeenCalledExactlyOnceWith(
       'https://github.com/ArchiCAD1/GFD-QSM/blob/main/SUPPORT.md',
     );
@@ -59,7 +59,7 @@ describe('bug menu channels', () => {
 
   it('copies diagnostic text locally without opening a website or email client', () => {
     openMenu();
-    fireEvent.click(channel('Copy diagnostic report'));
+    fireEvent.click(channel('Copy diagnostic'));
     expect(copyReport).toHaveBeenCalledWith(expect.stringContaining(REAL_DESCRIPTION));
     expect(openLink).not.toHaveBeenCalled();
   });
@@ -68,7 +68,7 @@ describe('bug menu channels', () => {
     networkOnly.value = true;
     openMenu();
     expect(screen.getByRole('alert')).toBeTruthy();
-    fireEvent.click(channel('GFD QSM support'));
+    fireEvent.click(channel('Help & feedback'));
     expect(openLink).toHaveBeenCalledTimes(1);
   });
 });

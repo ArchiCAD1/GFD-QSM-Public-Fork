@@ -67,10 +67,7 @@ export function DemoHeavyNotice({ compact = false, className }: { compact?: bool
       </p>
       {!compact && (
         <p>
-          {t('gfd_qsm.demo_heavy_body', {
-            defaultValue:
-              'The public demo runs on a small shared server, so 3D models, the design editor, point clouds and CAD conversion are switched off here. See the GFD QSM source setup guide to evaluate locally.',
-          })}
+          {t('demo_banner.strip_perf_caveat')}
         </p>
       )}
       <a
@@ -81,7 +78,7 @@ export function DemoHeavyNotice({ compact = false, className }: { compact?: bool
         className="inline-flex items-center gap-1.5 rounded-md bg-oe-blue px-3 py-1.5 font-semibold text-white hover:bg-oe-blue/90"
       >
         <BookOpen size={14} aria-hidden="true" />
-        {t('gfd_qsm.source_setup', { defaultValue: 'GFD QSM source setup' })}
+        {t('onboarding.page_title', { defaultValue: 'Getting started' })}
       </a>
     </div>
   );

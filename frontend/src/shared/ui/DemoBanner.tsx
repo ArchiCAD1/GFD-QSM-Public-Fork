@@ -103,7 +103,7 @@ export function DemoBanner() {
           className="hidden items-center gap-1 underline underline-offset-2 hover:text-semantic-warning md:inline-flex"
         >
           <BookOpen size={12} className="shrink-0" />
-          {t('gfd_qsm.source_setup', { defaultValue: 'GFD QSM source setup' })}
+          {t('onboarding.page_title', { defaultValue: 'Getting started' })}
         </a>
         <button
           type="button"
@@ -159,11 +159,6 @@ export function DemoBanner() {
                 </span>
               </div>
 
-              <p>
-                {t('gfd_qsm.demo_intro', {
-                  defaultValue: 'This GFD QSM evaluation environment uses shared sample data.',
-                })}
-              </p>
               <ul className="space-y-2 pl-1">
                 <li className="flex gap-2.5">
                   <span className="shrink-0 w-1.5 h-1.5 rounded-full bg-semantic-error mt-1.5" />
@@ -183,15 +178,6 @@ export function DemoBanner() {
                     {t('demo_banner.modal_bullet_perf_body')}
                   </span>
                 </li>
-                <li className="flex gap-2.5">
-                  <span className="shrink-0 w-1.5 h-1.5 rounded-full bg-semantic-success mt-1.5" />
-                  <span>
-                    <strong className="text-content-primary">
-                      {t('gfd_qsm.source_setup', { defaultValue: 'GFD QSM source setup' })}
-                    </strong>{' '}
-                    {t('gfd_qsm.has_source_setup', { defaultValue: 'See the repository guide to build your own evaluation environment from source.' })}
-                  </span>
-                </li>
               </ul>
 
             </div>
@@ -205,7 +191,7 @@ export function DemoBanner() {
                 className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-content-secondary hover:text-content-primary border border-border-light rounded-lg hover:bg-surface-secondary transition-colors"
               >
                 <ExternalLink size={13} />
-                GitHub
+                {t('login.github')}
               </a>
               <a
                 href={GFD_SOURCE_SETUP_URL}
@@ -214,7 +200,7 @@ export function DemoBanner() {
                 className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-content-secondary hover:text-content-primary border border-border-light rounded-lg hover:bg-surface-secondary transition-colors"
               >
                 <BookOpen size={13} />
-                {t('gfd_qsm.source_setup', { defaultValue: 'GFD QSM source setup' })}
+                {t('onboarding.page_title', { defaultValue: 'Getting started' })}
               </a>
               <button
                 type="button"

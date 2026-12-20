@@ -499,7 +499,7 @@ export function RegisterPage() {
             <div className="flex items-center justify-center gap-3">
               <a href={GFD_DOCUMENTATION_URL} target="_blank" rel="noopener noreferrer" className="hover:text-content-secondary transition-colors">{t('nav.docs', { defaultValue: 'Documentation' })}</a>
               <span>·</span>
-              <a href={GFD_REPOSITORY_URL} target="_blank" rel="noopener noreferrer" className="hover:text-content-secondary transition-colors">GitHub</a>
+              <a href={GFD_REPOSITORY_URL} target="_blank" rel="noopener noreferrer" className="hover:text-content-secondary transition-colors">{t('login.github')}</a>
             </div>
           </div>
         </div>

@@ -30,7 +30,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Button, Input, Logo, CountryFlag } from '@/shared/ui';
-import { GFD_REPOSITORY_URL, GFD_SUPPORT_URL } from '@/shared/lib/gfdBrand';
+import { GFD_COMPANY_NAME, GFD_REPOSITORY_URL, GFD_SUPPORT_URL } from '@/shared/lib/gfdBrand';
 import { safeNextPath } from './nextPath';
 import { readRememberChoice, saveRememberChoice, useAuthStore } from '@/stores/useAuthStore';
 import { extractErrorMessageFromBody } from '@/shared/lib/api';
@@ -563,11 +563,11 @@ export function LoginPageNext() {
           </div>
 
           <div className="relative mt-auto pt-10 text-2xs text-content-tertiary/80 dark:text-white/40">
-            Gerardo Faustin Designs Limited
+            {GFD_COMPANY_NAME}
             {' · '}
-            <a href={GFD_SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="hover:text-content-secondary transition-colors">GFD QSM support</a>
+            <a href={GFD_SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="hover:text-content-secondary transition-colors">{t('nav.help')}</a>
             {' · '}
-            <a href={`${GFD_REPOSITORY_URL}/blob/main/NOTICE`} target="_blank" rel="noopener noreferrer" className="hover:text-content-secondary transition-colors">Upstream attribution</a>
+            <a href={`${GFD_REPOSITORY_URL}/blob/main/NOTICE`} target="_blank" rel="noopener noreferrer" className="hover:text-content-secondary transition-colors">{t('about.third_party_notice')}</a>
           </div>
         </div>
 
@@ -736,7 +736,6 @@ export function LoginPageNext() {
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="text-sm font-semibold text-content-primary dark:text-white">{acct.role}</div>
-                          <div className="text-2xs text-content-tertiary truncate">{t('auth.gfd_demo_account', { defaultValue: 'Sample account' })}</div>
                         </div>
                         <ArrowUpRight size={16} className="text-content-quaternary group-hover:text-oe-blue transition-colors shrink-0" />
                       </button>

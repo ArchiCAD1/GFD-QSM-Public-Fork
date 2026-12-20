@@ -6,9 +6,9 @@ The local path is **client → optional stdio bridge → local GFD QSM backend**
 
 ## 1. Start GFD QSM and create a read-only token
 
-1. Open your local GFD QSM build, or start it from [this checkout](../getting-started.md). Keep it bound to loopback. Use the actual local **backend** origin: `http://127.0.0.1:8080` is an example for a local CLI launch, the development backend commonly listens on port 8000, and a desktop launcher may select a different port. Do not use the Vite preview address in place of the backend. Confirm the process belongs to this GFD QSM instance and do not use a router, tunnel, port-forward, or public reverse proxy.
+1. Open your local GFD QSM build, or start it from [this checkout](../getting-started.md). Keep it bound to loopback. Use the actual local **backend** origin: `http://127.0.0.1:8080` is an example for a local CLI launch, the development backend commonly listens on port 8000, and a desktop launcher may select a different port. Use the loopback MCP URL shown by GFD QSM. For stdio, use its origin (scheme, host and port); for direct HTTP, use its full endpoint. If the port changes after a restart, refresh the template or update the launcher and client settings before reconnecting. Do not use the Vite preview address in place of the backend. Confirm the process belongs to this GFD QSM instance and do not use a router, tunnel, port-forward, or public reverse proxy.
 2. In GFD QSM open **Settings → Integrations → AI clients (MCP)** (`/settings?tab=mcp`). Enable **Allow AI clients to connect**.
-3. Create a short-lived token with **May propose changes unchecked**. Use an account that has access only to the intended test projects; optionally narrow the token further where token scope is available. The token is displayed once. Put it only in your local secret store or the authorized client process's environment. Do not copy a displayed token-bearing config into a tracked file, chat, logs, or a shell command line. Use a separate token per client so you can revoke it independently.
+3. Click **Create token · Read only** for a 30-day token, or set a shorter expiry and leave **May propose changes** unchecked. Use an account that has access only to the intended test projects; optionally narrow the token further where token scope is available. The token is displayed once. Put it only in your local secret store or the authorized client process's environment. Do not copy a displayed token-bearing config into a tracked file, chat, logs, or a shell command line. Use a separate token per client so you can revoke it independently.
 
 GFD QSM uses the existing project's permissions and modules. The read-only token does not expose proposal tools, even when all four stages are listed.
 
@@ -99,7 +99,7 @@ Follow the [official Antigravity MCP guide](https://antigravity.google/docs/mcp/
 }
 ```
 
-On macOS use the private Keychain launcher; elsewhere set `command` to a private launcher appropriate to that host, or to the absolute Node executable and set `args` to the checked-out bridge path when the local process already has the token. Supply only the non-secret loopback URL and stage list in client config if needed. Sign in to Antigravity with your own Google account; no shared API key or GFD model credential is needed. Choose a local session on the machine running GFD QSM, not a Remote Agent. Do not add this loopback service as a cloud connector. Keep client tool approvals enabled.
+On macOS use the private Keychain launcher; elsewhere set `command` to a private launcher appropriate to that host, or to the absolute Node executable and set `args` to the checked-out bridge path when the local process already has the token. Keep the GFD QSM token out of Antigravity’s JSON, even if the file is private. Supply only the non-secret loopback URL and stage list in client config if needed. Sign in to Antigravity with your own Google account; no shared API key or GFD model credential is needed. Choose a local session on the machine running GFD QSM, not a Remote Agent. Do not add this loopback service as a cloud connector. Keep client tool approvals enabled.
 
 #### Gemini CLI
 

@@ -397,35 +397,6 @@
     "GitHub": 1
    }
   },
-  "features/about/AboutPage.tsx": {
-   "data_label": {
-    "CAD-BIM Converter": 1,
-    "DDC Excel Plugin": 1,
-    "DDC Guidebook": 1,
-    "DDC Pipeline": 1,
-    "DDC Skills for AI Agents": 1,
-    "DataDrivenConstruction": 1,
-    "GitHub": 1,
-    "LinkedIn": 1,
-    "OpenConstructionEstimate": 1,
-    "Telegram": 1,
-    "Website": 1,
-    "YouTube": 1
-   },
-   "jsx_text": {
-    "DDC CAD/BIM converters": 1,
-    "Data-Driven Construction": 1,
-    "Free": 1,
-    "LinkedIn": 1,
-    "Open Source": 1,
-    "OpenConstructionEstimate-DDC-CWICR": 1,
-    "Star the project": 1,
-    "Telegram": 1,
-    "X / Twitter": 1,
-    "become a sponsor": 1,
-    "on GitHub": 1
-   }
-  },
   "features/admin/WebhookTargetsPage.tsx": {
    "jsx_text": {
     "Active · never fired": 1,
@@ -493,20 +464,12 @@
   "features/auth/LoginPage.tsx": {
    "jsx_text": {
     "GitHub": 2,
-    "Open Source": 2,
-    "OpenConstructionERP.com": 3
+    "Open Source": 2
    }
   },
   "features/auth/LoginPageNext.tsx": {
    "jsx_text": {
-    "Artem Boiko": 1,
     "Preview · /login-next": 1
-   }
-  },
-  "features/auth/RegisterPage.tsx": {
-   "jsx_text": {
-    "GitHub": 1,
-    "OpenConstructionERP.com": 2
    }
   },
   "features/bcf/issueReport.ts": {
@@ -1679,20 +1642,6 @@
     "Custom region": 1
    }
   },
-  "shared/ui/DemoBanner.tsx": {
-   "jsx_text": {
-    "GitHub": 1,
-    "Linux": 1,
-    "OpenConstructionERP": 1,
-    "PyPI": 1,
-    "Windows": 1
-   }
-  },
-  "shared/ui/Logo.tsx": {
-   "jsx_text": {
-    "OpenConstruction": 1
-   }
-  },
   "shared/ui/OnboardingTour.tsx": {
    "data_label": {
     "Bill of Quantities": 1,
@@ -1721,5 +1670,5 @@
    }
   }
  },
- "total": 833
+ "total": 797
 }

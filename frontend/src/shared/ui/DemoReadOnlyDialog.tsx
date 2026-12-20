@@ -130,11 +130,6 @@ export function DemoReadOnlyDialog() {
             })}
           </p>
 
-          <p className="mt-3 text-sm text-content-secondary leading-relaxed">
-            {t('gfd_qsm.has_source_setup', {
-              defaultValue: 'See the repository guide to build your own evaluation environment from source.',
-            })}
-          </p>
         </div>
 
         <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 px-5 pb-5">
@@ -167,7 +162,7 @@ export function DemoReadOnlyDialog() {
             )}
           >
             <BookOpen size={14} />
-            {t('gfd_qsm.source_setup', { defaultValue: 'GFD QSM source setup' })}
+            {t('onboarding.page_title', { defaultValue: 'Getting started' })}
           </a>
         </div>
       </div>

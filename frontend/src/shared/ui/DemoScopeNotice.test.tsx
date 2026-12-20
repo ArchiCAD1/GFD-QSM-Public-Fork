@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Artem Boiko / DataDrivenConstruction
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { DemoScopeNotice } from './DemoScopeNotice';
+import { DemoHeavyNotice, DemoScopeNotice } from './DemoScopeNotice';
 import type { DemoScope } from '@/shared/lib/useDemoScope';
 
 function scope(over: Partial<DemoScope>): DemoScope {
@@ -33,6 +33,15 @@ describe('DemoScopeNotice', () => {
     expect(screen.getByTestId('demo-scope-notice').getAttribute('data-scope')).toBe('all');
     fireEvent.click(screen.getByTestId('demo-scope-toggle'));
     expect(s.setShowAll).toHaveBeenCalledWith(false);
+  });
+
+  it('offers the fork source setup instead of an installer when a demo feature is disabled', () => {
+    render(<DemoHeavyNotice />);
+    expect(screen.getByRole('note')).toHaveTextContent('3D and CAD features are off on the online demo');
+    expect(screen.getByRole('link', { name: 'Getting started' })).toHaveAttribute(
+      'href',
+      'https://github.com/ArchiCAD1/GFD-QSM/blob/main/docs/getting-started.md',
+    );
   });
 
   it('renders nothing outside a demo', () => {

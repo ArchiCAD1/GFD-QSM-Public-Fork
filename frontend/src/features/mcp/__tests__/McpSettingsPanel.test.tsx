@@ -97,20 +97,16 @@ describe('McpSettingsPanel', () => {
     renderPanel();
     const pilot = await screen.findByTestId('mcp-apple-local-pilot');
     expect(pilot).not.toHaveAttribute('open');
-    expect(screen.getByTestId('mcp-external-platform-note')).toHaveTextContent(
-      'External MCP setup does not require Apple Intelligence or a specific macOS version.',
-    );
-    expect(screen.getByTestId('mcp-external-platform-note')).toHaveTextContent('Mac, Windows, or Linux');
-    expect(screen.getByRole('combobox', { name: 'AI client' })).toBeEnabled();
-    expect(pilot).toHaveTextContent('Apple Intelligence on Mac (source pilot)');
-    fireEvent.click(screen.getByText('Apple Intelligence on Mac (source pilot)'));
+    expect(screen.getByTestId('mcp-external-platform-note')).toHaveTextContent('macOS · Windows · Linux');
+    expect(screen.getByTestId('mcp-provider-notice')).toHaveTextContent(/AI provider may receive project data/);
+    expect(screen.getByRole('combobox', { name: 'AI clients (MCP)' })).toBeEnabled();
+    expect(pilot).toHaveTextContent('Apple Intelligence · macOS 27.3');
+    fireEvent.click(screen.getByText('Apple Intelligence · macOS 27.3'));
     expect(pilot).toHaveAttribute('open');
-    expect(pilot).toHaveTextContent('If you are on macOS 27.3');
-    expect(pilot).toHaveTextContent('iPad and iPhone are roadmap only');
-    expect(screen.getByRole('link', { name: 'Mac pilot setup' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Source code · macOS' })).toHaveAttribute(
       'href', 'https://github.com/ArchiCAD1/GFD-QSM/blob/main/packages/apple-intelligence/README.md',
     );
-    expect(screen.getByRole('link', { name: 'iPad and iPhone roadmap' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Documentation · iPad / iPhone' })).toHaveAttribute(
       'href', 'https://github.com/ArchiCAD1/GFD-QSM/blob/main/docs/apple-platform-support.md',
     );
     expect(apiPost).not.toHaveBeenCalled();
@@ -166,19 +162,19 @@ describe('McpSettingsPanel', () => {
     renderPanel();
     expect(await screen.findByTestId('mcp-local-endpoint')).toHaveTextContent('http://127.0.0.1:49157/api/v1/mcp');
     expect(screen.getByTestId('mcp-workflow-stages')).toHaveTextContent('setup, measure, revise, handoff');
-    const client = screen.getByRole('combobox', { name: 'AI client' });
+    const client = screen.getByRole('combobox', { name: 'AI clients (MCP)' });
     expect(screen.getByTestId('mcp-config')).toHaveTextContent('"mcpServers"');
     fireEvent.change(client, { target: { value: 'codex' } });
     expect(screen.getByTestId('mcp-config')).toHaveTextContent('[mcp_servers.gfd-qsm]');
     fireEvent.change(client, { target: { value: 'gemini' } });
     expect(screen.getByTestId('mcp-config')).toHaveTextContent('"mcpServers"');
     fireEvent.change(client, { target: { value: 'antigravity' } });
-    expect(screen.getByText(/personal ~\/\.gemini\/config\/mcp_config\.json/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Google Antigravity MCP guide' })).toHaveAttribute(
+    expect(screen.getByTestId('mcp-config-location')).toHaveTextContent('~/.gemini/config/mcp_config.json');
+    expect(screen.getByRole('link', { name: 'Documentation · Google Antigravity' })).toHaveAttribute(
       'href', 'https://antigravity.google/docs/mcp/',
     );
-    expect(screen.getByRole('combobox', { name: 'AI client' })).toHaveValue('antigravity');
-    expect(screen.getByRole('link', { name: 'Read the local setup guide' })).toHaveAttribute(
+    expect(screen.getByRole('combobox', { name: 'AI clients (MCP)' })).toHaveValue('antigravity');
+    expect(screen.getByRole('link', { name: 'Documentation · MCP' })).toHaveAttribute(
       'href', 'https://github.com/ArchiCAD1/GFD-QSM/blob/main/docs/api/mcp.md',
     );
   });
@@ -187,8 +183,8 @@ describe('McpSettingsPanel', () => {
     serve();
     apiPost.mockResolvedValue({ ...TOKEN, token: 'oe_example_test_fixture' });
     renderPanel();
-    fireEvent.change(screen.getByRole('combobox', { name: 'AI client' }), { target: { value: 'antigravity' } });
-    const starter = screen.getByRole('button', { name: 'Create read-only starter token' });
+    fireEvent.change(screen.getByRole('combobox', { name: 'AI clients (MCP)' }), { target: { value: 'antigravity' } });
+    const starter = screen.getByRole('button', { name: 'Create token · Read only' });
     await waitFor(() => expect(starter).toBeEnabled());
     fireEvent.click(starter);
     expect(await screen.findByTestId('mcp-revealed')).toHaveTextContent('oe_example_test_fixture');
@@ -210,7 +206,7 @@ describe('McpSettingsPanel', () => {
     serve();
     apiPost.mockResolvedValue({ ...TOKEN, token: 'oe_test_fixture' });
     renderPanel();
-    const starter = screen.getByRole('button', { name: 'Create read-only starter token' });
+    const starter = screen.getByRole('button', { name: 'Create token · Read only' });
     await waitFor(() => expect(starter).toBeEnabled());
     fireEvent.click(starter);
     await waitFor(() => expect(apiPost).toHaveBeenCalledWith('/v1/mcp/tokens/', {
@@ -227,7 +223,7 @@ describe('McpSettingsPanel', () => {
     const allow = screen.getByRole('checkbox', { name: 'May propose changes' });
     expect(allow).not.toBeChecked();
     fireEvent.click(allow);
-    expect(screen.getByRole('combobox', { name: 'Proposal scope' })).toHaveValue('estimator');
+    expect(screen.getByRole('combobox', { name: 'Role' })).toHaveValue('estimator');
     fireEvent.change(screen.getByTestId('mcp-token-name'), { target: { value: 'BOQ assistant' } });
     fireEvent.click(screen.getByTestId('mcp-create-token'));
     await waitFor(() => expect(apiPost).toHaveBeenCalledWith('/v1/mcp/tokens/', {
@@ -242,11 +238,11 @@ describe('McpSettingsPanel', () => {
     serve();
     renderPanel('https://hosted.example.com');
     await screen.findByText('Laptop');
-    expect(screen.getByText(/Remote addresses are not supported/)).toBeInTheDocument();
+    expect(screen.getByTestId('mcp-loopback-required')).toHaveTextContent('localhost');
     expect(screen.queryByTestId('mcp-config')).toBeNull();
     fireEvent.change(screen.getByTestId('mcp-token-name'), { target: { value: 'IDE' } });
     expect(screen.getByTestId('mcp-create-token')).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Create read-only starter token' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Create token · Read only' })).toBeDisabled();
     expect(apiPost).not.toHaveBeenCalled();
   });
 

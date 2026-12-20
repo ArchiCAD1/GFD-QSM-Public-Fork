@@ -79,6 +79,7 @@ _DEFAULT_PROPOSAL_STAGE = "handoff"
 TOOL_MODULES: tuple[str, ...] = (
     "app.modules.mcp.tools_takeoff",
     "app.modules.mcp.tools_boq",
+    "app.modules.mcp.tools_estimate_evidence",
     "app.modules.mcp.tools_costs",
     "app.modules.mcp.tools_bim",
     "app.modules.mcp.tools_schedule",

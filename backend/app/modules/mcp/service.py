@@ -63,8 +63,8 @@ from app.modules.mcp.tools import (
 
 logger = logging.getLogger(__name__)
 
-SERVER_NAME = "openconstructionerp"
-SERVER_TITLE = "OpenConstructionERP"
+SERVER_NAME = "gfd-qsm"
+SERVER_TITLE = "GFD QSM"
 MAX_TEXT_CHARS = 60_000
 SERVER_INSTRUCTIONS = (
     "Construction estimating and project data of the signed-in person. Start with list_projects, then pass a "
@@ -72,7 +72,9 @@ SERVER_INSTRUCTIONS = (
     "propose_* never change data: they create a proposal the person reviews and applies in the app, so always "
     "give an honest confidence between 0 and 1 and a one-line rationale. Each project has its own rules (naming, "
     "status codes, sheet sets, procedures): call list_project_rules before you name, issue or judge a document, "
-    "and check_document_name or check_package_completeness to verify."
+    "and check_document_name or check_package_completeness to verify. For estimating, use get_boq, get_cost_model, "
+    "list_boq_position_resources, ask_documents and read_region when offered. Use find_tools for any other "
+    "authorized capability. Do not assume a proposal has been applied."
 )
 
 

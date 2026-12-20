@@ -1,48 +1,59 @@
 // DDC-CWICR-OE: DataDrivenConstruction · OpenConstructionERP​‌‍⁠​‌‍⁠​‌‍⁠​‌‍⁠
 // Copyright (c) 2026 Artem Boiko / DataDrivenConstruction
 /**
- * The client configuration a person pastes into their AI client.
- *
- * Most MCP clients read a `mcpServers` map whose entries name a transport,
- * a URL and extra headers; the token travels as a Bearer header. The snippet is
- * built here rather than by the server so it carries the origin the person is
- * actually using (a reverse proxy may rename the host the server sees).
+ * Local stdio client examples. Templates always use a placeholder; the live
+ * credential is handled separately in the one-time token display.
  */
-import { MCP_ENDPOINT_PATH } from './api';
+import { MCP_ENDPOINT_PATH, MCP_WORKFLOW_STAGES } from './api';
 
-export const MCP_SERVER_KEY = 'openconstructionerp';
-/** Placeholder shown when the secret is no longer available (it is returned only once). */
+export type DesktopMcpClient = 'claude' | 'codex' | 'gemini';
+export const MCP_SERVER_KEY = 'gfd-qsm';
 export const TOKEN_PLACEHOLDER = '<your-token>';
+export const MCP_BRIDGE_PATH = '<absolute-path-to-GFD-QSM>/packages/mcp-client/bin/openconstructionerp-mcp.js';
+export const MCP_STAGE_LIST = MCP_WORKFLOW_STAGES.join(',');
 
-/** Absolute endpoint URL for `origin` (no trailing slash on the origin). */
+/** An on-device origin only; do not provide a remote connection template. */
+export function localMcpOrigin(value: string): string | null {
+  try {
+    const url = new URL(value);
+    if (
+      !['http:', 'https:'].includes(url.protocol) ||
+      !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) ||
+      url.username || url.password || url.pathname !== '/' || url.search || url.hash
+    ) return null;
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
+/** No token parameter: copying a desktop setup cannot copy a live secret. */
+export function buildDesktopClientConfig(client: DesktopMcpClient, origin: string): string {
+  const url = localMcpOrigin(origin);
+  if (!url) throw new RangeError('GFD QSM desktop setup requires a loopback origin.');
+  const env = { OCERP_URL: url, OCERP_MCP_TOKEN: TOKEN_PLACEHOLDER, OCERP_MCP_STAGES: MCP_STAGE_LIST };
+  if (client === 'codex') {
+    return [
+      `[mcp_servers.${MCP_SERVER_KEY}]`,
+      'command = "node"',
+      `args = [${JSON.stringify(MCP_BRIDGE_PATH)}]`,
+      '',
+      `[mcp_servers.${MCP_SERVER_KEY}.env]`,
+      ...Object.entries(env).map(([key, value]) => `${key} = ${JSON.stringify(value)}`),
+    ].join('\n');
+  }
+  return JSON.stringify({
+    mcpServers: { [MCP_SERVER_KEY]: { command: 'node', args: [MCP_BRIDGE_PATH], env } },
+  }, null, 2);
+}
+
+/** Run after setting OCERP_MCP_TOKEN privately in the terminal's environment. */
+export function buildDesktopToolCheck(origin: string): string {
+  const url = localMcpOrigin(origin);
+  if (!url) throw new RangeError('GFD QSM desktop setup requires a loopback origin.');
+  return `node "${MCP_BRIDGE_PATH}" --url "${url}" --stages ${MCP_STAGE_LIST} --list-tools`;
+}
+
 export function mcpEndpointUrl(origin: string): string {
   return `${origin.replace(/\/+$/, '')}${MCP_ENDPOINT_PATH}`;
-}
-
-/** Pretty-printed JSON for the client's MCP server list. */
-export function buildClientConfig(origin: string, token: string | null | undefined): string {
-  const config = {
-    mcpServers: {
-      [MCP_SERVER_KEY]: {
-        type: 'http',
-        url: mcpEndpointUrl(origin),
-        headers: { Authorization: `Bearer ${token || TOKEN_PLACEHOLDER}` },
-      },
-    },
-  };
-  return JSON.stringify(config, null, 2);
-}
-
-/** A one-line handshake check a person can run in a terminal. */
-export function buildHandshakeCheck(origin: string, token: string | null | undefined): string {
-  const body = JSON.stringify({
-    jsonrpc: '2.0',
-    id: 1,
-    method: 'initialize',
-    params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'check', version: '1' } },
-  });
-  return (
-    `curl -s -X POST ${mcpEndpointUrl(origin)} -H "Authorization: Bearer ${token || TOKEN_PLACEHOLDER}" ` +
-    `-H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '${body}'`
-  );
 }

@@ -44,7 +44,9 @@ def _mcp_module_registered() -> None:
     from app.modules.boq.permissions import register_boq_permissions
     from app.modules.changeorders.permissions import register_changeorder_permissions
     from app.modules.costs.permissions import register_cost_permissions
+    from app.modules.doc_assistant.permissions import register_doc_assistant_permissions
     from app.modules.documents.permissions import register_document_permissions
+    from app.modules.dwg_takeoff.permissions import register_dwg_takeoff_permissions
     from app.modules.finance.permissions import register_finance_permissions
     from app.modules.mcp.permissions import register_mcp_permissions
     from app.modules.mcp.validators import register_mcp_rules
@@ -63,7 +65,9 @@ def _mcp_module_registered() -> None:
         register_changeorder_permissions,
         register_finance_permissions,
         register_cost_permissions,
+        register_doc_assistant_permissions,
         register_document_permissions,
+        register_dwg_takeoff_permissions,
         register_mcp_permissions,
         register_project_permissions,
         register_punchlist_permissions,

@@ -2,7 +2,7 @@
 // DDC-CWICR-OE: DataDrivenConstruction · OpenConstructionERP
 // Copyright (c) 2026 Artem Boiko / DataDrivenConstruction
 //
-// stdio <-> streamable HTTP bridge for the OpenConstructionERP MCP endpoint.
+// stdio <-> streamable HTTP bridge for the GFD QSM MCP endpoint.
 // Reads newline-delimited JSON-RPC from stdin, POSTs each message to
 // <OCERP_URL>/api/v1/mcp/ with the token, writes the JSON answer to stdout.
 // The token is taken from the environment only, so it never shows in a process list.
@@ -13,31 +13,52 @@ const VERSION = '0.1.0';
 const TIMEOUT_MS = Number(process.env.OCERP_MCP_TIMEOUT_MS || 60000);
 
 function log(...args) {
-  process.stderr.write(`[openconstructionerp-mcp] ${args.join(' ')}\n`);
+  process.stderr.write(`[gfd-qsm-mcp] ${args.join(' ')}\n`);
 }
 
 export function parseArgs(argv, env) {
-  const opts = { url: env.OCERP_URL || '', stages: env.OCERP_MCP_STAGES || '', check: false, tokenEnv: 'OCERP_MCP_TOKEN' };
+  const opts = {
+    url: env.GFD_QSM_URL || env.OCERP_URL || '',
+    stages: env.GFD_QSM_MCP_STAGES || env.OCERP_MCP_STAGES || '',
+    check: false,
+    listTools: false,
+    tokenEnv: env.GFD_QSM_MCP_TOKEN ? 'GFD_QSM_MCP_TOKEN' : 'OCERP_MCP_TOKEN',
+  };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--url') opts.url = argv[++i] || '';
     else if (a === '--stages') opts.stages = argv[++i] || '';
     else if (a === '--token-env') opts.tokenEnv = argv[++i] || opts.tokenEnv;
     else if (a === '--check') opts.check = true;
+    else if (a === '--list-tools') opts.listTools = true;
     else if (a === '--version') opts.version = true;
     else if (a === '--help' || a === '-h') opts.help = true;
     else if (a === '--token' || a.startsWith('--token=')) {
-      throw new Error('Pass the token in the OCERP_MCP_TOKEN environment variable, not on the command line.');
-    } else throw new Error(`Unknown argument: ${a}`);
+      throw new Error('Pass the token in the GFD_QSM_MCP_TOKEN environment variable (or legacy OCERP_MCP_TOKEN), not on the command line.');
+    } else throw new Error('Unknown argument. Run with --help for the supported options.');
   }
+  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(opts.tokenEnv)) throw new Error('Invalid token environment variable name.');
   opts.token = (env[opts.tokenEnv] || '').trim();
   return opts;
 }
 
 export function endpointFor(base, stages) {
   const u = new URL(base.includes('://') ? base : `https://${base}`);
+  const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname);
+  if (u.protocol !== 'https:' && !(u.protocol === 'http:' && loopback)) {
+    throw new Error('Use loopback HTTP for local GFD QSM, or HTTPS for a server you operate.');
+  }
+  if (u.username || u.password) throw new Error('Do not include credentials in the GFD QSM URL.');
+  u.hash = '';
   u.pathname = u.pathname.replace(/\/+$/, '').replace(/\/api\/v1\/mcp$/, '') + '/api/v1/mcp/';
-  if (stages) u.searchParams.set('stages', stages);
+  const requestedStages = stages.trim();
+  if (requestedStages) {
+    const allowed = ['setup', 'measure', 'revise', 'handoff'];
+    if (requestedStages !== 'all' && requestedStages.split(',').some((stage) => !allowed.includes(stage.trim()))) {
+      throw new Error('Choose all, or a comma-separated list of setup, measure, revise, and handoff.');
+    }
+    u.searchParams.set('stages', requestedStages === 'all' ? 'all' : requestedStages.split(',').map((stage) => stage.trim()).join(','));
+  }
   return u.toString();
 }
 
@@ -61,11 +82,12 @@ export async function forward(endpoint, token, msg, fetchImpl = fetch) {
   try {
     const res = await fetchImpl(endpoint, {
       method: 'POST',
+      redirect: 'error',
       headers: {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
         Accept: 'application/json, text/event-stream',
-        'User-Agent': `openconstructionerp-mcp/${VERSION}`,
+        'User-Agent': `gfd-qsm-mcp/${VERSION}`,
       },
       body: JSON.stringify(msg),
       signal: ctrl.signal,
@@ -92,36 +114,41 @@ export async function forward(endpoint, token, msg, fetchImpl = fetch) {
   }
 }
 
-async function check(endpoint, token) {
+async function check(endpoint, token, printNames) {
   const init = await forward(endpoint, token, {
     jsonrpc: '2.0', id: 1, method: 'initialize',
-    params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'openconstructionerp-mcp-check', version: VERSION } },
+    params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'gfd-qsm-mcp-check', version: VERSION } },
   });
-  if (!init || init.error) {
-    log('initialize failed:', JSON.stringify(init && init.error));
+  if (!init?.result || init.error) {
+    log('Initialize failed. Verify the local server address, MCP settings, and token.');
     return 1;
   }
+  await forward(endpoint, token, { jsonrpc: '2.0', method: 'notifications/initialized' });
   const tools = await forward(endpoint, token, { jsonrpc: '2.0', id: 2, method: 'tools/list' });
-  if (!tools || tools.error) {
-    log('tools/list failed:', JSON.stringify(tools && tools.error));
+  if (!Array.isArray(tools?.result?.tools) || tools.error) {
+    log('Tool discovery failed. Verify the token role, tool stages, and enabled modules.');
     return 1;
   }
-  log(`ok: ${init.result.serverInfo?.name} ${init.result.serverInfo?.version || ''}, ${tools.result.tools.length} tools`);
+  const names = tools.result.tools.map((tool) => tool.name).filter((name) => typeof name === 'string');
+  if (printNames) process.stdout.write(JSON.stringify({ tools: names }, null, 2) + '\n');
+  log(`GFD QSM connection OK: ${names.length} tools available to this token.`);
   return 0;
 }
 
-const HELP = `openconstructionerp-mcp ${VERSION}
-Bridge a stdio MCP client to an OpenConstructionERP server.
+const HELP = `gfd-qsm-mcp ${VERSION}
+Bridge a desktop MCP client to a GFD QSM instance you run.
 
 Environment:
-  OCERP_URL          Server address, e.g. https://erp.example.com
-  OCERP_MCP_TOKEN    MCP token from Settings > Integrations > AI clients (MCP)
-  OCERP_MCP_STAGES   Optional tool stages, e.g. setup,estimate
+  GFD_QSM_URL          Running GFD QSM address, e.g. http://127.0.0.1:8080
+  GFD_QSM_MCP_TOKEN    Token from Settings > Integrations > AI clients (MCP)
+  GFD_QSM_MCP_STAGES   Optional stages: setup,measure,revise,handoff or all
+  Legacy OCERP_URL, OCERP_MCP_TOKEN and OCERP_MCP_STAGES still work.
 Options:
   --url <url>        Overrides OCERP_URL
   --stages <list>    Overrides OCERP_MCP_STAGES
   --token-env <NAME> Read the token from another variable
-  --check            Connect, list tools, print the result to stderr and exit
+  --check            Connect and report tool count to stderr
+  --list-tools       Connect and print available tool names as JSON
 `;
 
 export async function main(argv = process.argv.slice(2), env = process.env) {
@@ -134,10 +161,12 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   }
   if (opts.help) { process.stderr.write(HELP); return 0; }
   if (opts.version) { process.stderr.write(`${VERSION}\n`); return 0; }
-  if (!opts.url) { log('Set OCERP_URL (or --url) to your server address.'); return 2; }
+  if (!opts.url) { log('Set GFD_QSM_URL (or --url) to your instance address.'); return 2; }
   if (!opts.token) { log(`Set ${opts.tokenEnv} to an MCP token.`); return 2; }
-  const endpoint = endpointFor(opts.url, opts.stages);
-  if (opts.check) return check(endpoint, opts.token);
+  let endpoint;
+  try { endpoint = endpointFor(opts.url, opts.stages); }
+  catch { log('Check the server URL and stages. Use local HTTP or an HTTPS instance you operate, no URL credentials, and stages all or setup,measure,revise,handoff.'); return 2; }
+  if (opts.check || opts.listTools) return check(endpoint, opts.token, opts.listTools);
 
   const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
   let pending = Promise.resolve();
@@ -147,7 +176,9 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
     try {
       msg = JSON.parse(line);
     } catch {
-      process.stdout.write(JSON.stringify(rpcError(null, -32700, 'Parse error.')) + '\n');
+      pending = pending.then(() => {
+        process.stdout.write(JSON.stringify(rpcError(null, -32700, 'Parse error.')) + '\n');
+      });
       return;
     }
     // Answers keep the order of requests, which some clients rely on.

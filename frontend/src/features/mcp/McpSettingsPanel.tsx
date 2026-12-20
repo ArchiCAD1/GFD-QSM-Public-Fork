@@ -4,7 +4,7 @@
  * Settings → Integrations: connect an external AI client over MCP.
  *
  * One card, top to bottom in the order a person needs it: switch MCP on, create
- * a token (its secret and the ready-made client configuration are shown once),
+ * a token (its secret is shown once, separately from the client templates),
  * see which tokens exist and revoke one, review the changes clients proposed,
  * read the validation findings, and check the latest tool calls.
  *
@@ -18,6 +18,7 @@ import { Bot, Copy, KeyRound, ListChecks, Plug, ScrollText, Wrench, ShieldCheck,
 import { Badge, Button, Card, ConfirmDialog, Input } from '@/shared/ui';
 import type { BadgeVariant } from '@/shared/ui';
 import { copyToClipboard } from '@/shared/lib/browser';
+import { GFD_REPOSITORY_URL } from '@/shared/lib/gfdBrand';
 import { fmtDate } from '@/shared/lib/formatters';
 import { useConfirm } from '@/shared/hooks/useConfirm';
 import { useToastStore } from '@/stores/useToastStore';
@@ -31,13 +32,15 @@ import {
   listMcpTokens,
   listMcpTools,
   mcpKeys,
+  MCP_WORKFLOW_STAGES,
   revokeMcpToken,
   updateMcpSettings,
   type McpCallOutcome,
+  type McpTokenCreate,
   type McpTokenCreated,
   type McpValidationFinding,
 } from './api';
-import { buildClientConfig, buildHandshakeCheck } from './mcpClientConfig';
+import { buildDesktopClientConfig, buildDesktopToolCheck, localMcpOrigin, mcpEndpointUrl, type DesktopMcpClient } from './mcpClientConfig';
 
 const EXPIRY_CHOICES = [30, 90, 365] as const;
 const RATE_MIN = 1;
@@ -76,7 +79,9 @@ export function McpSettingsPanel({ origin }: McpSettingsPanelProps) {
 
   const [tokenName, setTokenName] = useState('');
   const [expiryDays, setExpiryDays] = useState<number>(90);
-  const [canPropose, setCanPropose] = useState(true);
+  const [canPropose, setCanPropose] = useState(false);
+  const [proposalRole, setProposalRole] = useState<'estimator' | 'coordinator'>('estimator');
+  const [desktopClient, setDesktopClient] = useState<DesktopMcpClient>('claude');
   const [revealed, setRevealed] = useState<McpTokenCreated | null>(null);
   const [rateDraft, setRateDraft] = useState<string | null>(null);
 
@@ -107,11 +112,15 @@ export function McpSettingsPanel({ origin }: McpSettingsPanelProps) {
   });
 
   const createToken = useMutation({
-    mutationFn: () =>
-      createMcpToken({ name: tokenName.trim(), expires_in_days: expiryDays, can_propose: canPropose }),
-    onSuccess: (created) => {
-      setRevealed(created);
+    mutationFn: async (body: McpTokenCreate) => {
+      // Keep the one-time secret out of the React Query mutation result/cache.
+      setRevealed(null);
+      setRevealed(await createMcpToken(body));
+    },
+    onSuccess: () => {
       setTokenName('');
+      setCanPropose(false);
+      setProposalRole('estimator');
       refreshAll();
     },
     onError: () => {
@@ -135,7 +144,18 @@ export function McpSettingsPanel({ origin }: McpSettingsPanelProps) {
   const enabled = settings?.enabled ?? false;
   const activeTokens = useMemo(() => (tokensQ.data ?? []).filter((tk) => tk.is_active), [tokensQ.data]);
   const pendingCount = pendingQ.data?.counts.proposed ?? 0;
-  const config = buildClientConfig(serverOrigin, revealed?.token);
+  const localOrigin = localMcpOrigin(serverOrigin);
+  const config = localOrigin ? buildDesktopClientConfig(desktopClient, localOrigin) : '';
+  const issueToken = (name: string, days: number, proposals: boolean) => {
+    if (!enabled || !localOrigin || !name || createToken.isPending) return;
+    createToken.mutate({
+      name,
+      expires_in_days: days,
+      can_propose: proposals,
+      agent_role: proposals ? proposalRole : 'reader',
+      stages: [...MCP_WORKFLOW_STAGES],
+    });
+  };
   const rateValue = rateDraft ?? String(settings?.rate_limit_per_minute ?? 60);
   const rateNumber = Number(rateValue);
   const rateValid = Number.isInteger(rateNumber) && rateNumber >= RATE_MIN && rateNumber <= RATE_MAX;
@@ -240,12 +260,105 @@ export function McpSettingsPanel({ origin }: McpSettingsPanelProps) {
         )}
       </section>
 
+      <section className="mt-6 space-y-2" aria-labelledby="mcp-desktop-heading">
+        <h4 id="mcp-desktop-heading" className="oe-card-title">
+          {t('mcp.gfd_desktop_heading', { defaultValue: 'Connect a local AI client' })}
+        </h4>
+        <p className="text-sm text-content-secondary">
+          {t('mcp.gfd_desktop_intro', {
+            defaultValue:
+              'Run GFD QSM and the client on the same computer with Node.js 18 or newer and the GFD QSM source checkout. The client uses its own model account; GFD QSM supplies no provider API key or public endpoint.',
+          })}
+        </p>
+        <p className="text-sm text-content-secondary">
+          {t('mcp.gfd_stages', { defaultValue: 'Tool stages requested:' })}{' '}
+          <code dir="ltr" data-testid="mcp-workflow-stages">{MCP_WORKFLOW_STAGES.join(', ')}</code>.
+          {' '}
+          {t('mcp.gfd_scope_hint', {
+            defaultValue:
+              'Tools remain subject to the token, your project access and enabled modules. Proposals never apply automatically.',
+          })}
+        </p>
+        <a
+          href={`${GFD_REPOSITORY_URL}/blob/main/docs/api/mcp.md`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-block text-sm font-medium text-oe-blue hover:underline"
+        >
+          {t('mcp.gfd_setup_guide', { defaultValue: 'Read the local setup guide' })}
+        </a>
+        {localOrigin ? (
+          <>
+            <p className="text-sm text-content-secondary">
+              {t('mcp.gfd_local_endpoint', { defaultValue: 'This running instance:' })}{' '}
+              <code dir="ltr" data-testid="mcp-local-endpoint">{mcpEndpointUrl(localOrigin)}</code>.
+              {' '}
+              {t('mcp.gfd_port_hint', { defaultValue: 'If the desktop app changes ports after restart, copy a fresh template.' })}
+            </p>
+            <label className="flex flex-wrap items-center gap-2 text-sm text-content-primary">
+              {t('mcp.gfd_client_label', { defaultValue: 'AI client' })}
+              <select className="oe-select" value={desktopClient} onChange={(e) => setDesktopClient(e.target.value as DesktopMcpClient)}>
+                <option value="claude">Claude Desktop</option>
+                <option value="codex">Codex desktop</option>
+                <option value="gemini">Gemini CLI</option>
+              </select>
+            </label>
+            <p className="text-xs text-content-secondary">
+              {desktopClient === 'claude'
+                ? t('mcp.gfd_claude_location', { defaultValue: 'Merge the entry into the mcpServers section of your personal claude_desktop_config.json, then restart Claude Desktop.' })
+                : desktopClient === 'codex'
+                  ? t('mcp.gfd_codex_location', { defaultValue: 'Add this section to your personal ~/.codex/config.toml (not a project config), then reload Codex.' })
+                  : t('mcp.gfd_gemini_location', { defaultValue: 'Merge the entry into the mcpServers section of your personal ~/.gemini/settings.json, then restart Gemini CLI.' })}
+            </p>
+            <p className="text-xs text-content-secondary">
+              {t('mcp.gfd_template_hint', {
+                defaultValue:
+                  'Replace the checkout path with its absolute location and the token placeholder with your MCP token, only in your private client settings. Do not paste the token into chat, logs, or a repository. Use the absolute path to node if the client cannot find it.',
+              })}
+            </p>
+            <pre className="max-h-56 overflow-auto rounded bg-surface-secondary p-2 text-xs" dir="ltr" data-testid="mcp-config">
+              {config}
+            </pre>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="secondary" icon={<Copy size={14} />} onClick={() => void copy(config)}>
+                {t('mcp.gfd_copy_template', { defaultValue: 'Copy configuration template' })}
+              </Button>
+              <Button size="sm" variant="ghost" icon={<Copy size={14} />} onClick={() => void copy(buildDesktopToolCheck(localOrigin))}>
+                {t('mcp.gfd_copy_tool_check', { defaultValue: 'Copy tool-list check' })}
+              </Button>
+            </div>
+            <p className="text-xs text-content-secondary">
+              {t('mcp.gfd_check_hint', { defaultValue: 'Before running the tool-list check, set OCERP_MCP_TOKEN privately in the terminal environment. The copied command contains no token.' })}
+            </p>
+          </>
+        ) : (
+          <p className="text-sm text-content-secondary" role="status">
+            {t('mcp.gfd_local_only', {
+              defaultValue: 'Open the GFD QSM instance running on this computer to get its local address. Remote addresses are not supported by this setup.',
+            })}
+          </p>
+        )}
+      </section>
+
       {/* 2. Create a token */}
       <section className="mt-6" aria-labelledby="mcp-new-token-heading">
         <h4 id="mcp-new-token-heading" className="oe-card-title flex items-center gap-2">
           <KeyRound size={14} aria-hidden="true" />
           {t('mcp.new_token', { defaultValue: 'New token' })}
         </h4>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={!enabled || !localOrigin || createToken.isPending}
+            onClick={() => issueToken('Desktop MCP (read only)', 30, false)}
+          >
+            {t('mcp.gfd_starter_token', { defaultValue: 'Create read-only starter token' })}
+          </Button>
+          <span className="text-xs text-content-secondary">
+            {t('mcp.gfd_starter_hint', { defaultValue: '30 days, all four tool stages, no proposals.' })}
+          </span>
+        </div>
         <div className="mt-2 flex flex-wrap items-end gap-3">
           <div className="w-56">
             <Input
@@ -280,12 +393,29 @@ export function McpSettingsPanel({ origin }: McpSettingsPanelProps) {
             />
             {t('mcp.can_propose', { defaultValue: 'May propose changes' })}
           </label>
+          {canPropose && (
+            <label className="flex flex-col text-xs text-content-secondary">
+              {t('mcp.gfd_proposal_role', { defaultValue: 'Proposal scope' })}
+              <select
+                className="mt-1 oe-select"
+                value={proposalRole}
+                onChange={(e) => setProposalRole(e.target.value === 'coordinator' ? 'coordinator' : 'estimator')}
+              >
+                <option value="estimator">
+                  {t('mcp.gfd_estimator_role', { defaultValue: 'Estimator (BOQ, takeoff, BIM and costs)' })}
+                </option>
+                <option value="coordinator">
+                  {t('mcp.gfd_coordinator_role', { defaultValue: 'Coordinator (all proposals your permissions allow)' })}
+                </option>
+              </select>
+            </label>
+          )}
           <Button
             size="sm"
             icon={<Plug size={14} />}
-            disabled={!enabled || !tokenName.trim()}
+            disabled={!enabled || !localOrigin || !tokenName.trim()}
             loading={createToken.isPending}
-            onClick={() => createToken.mutate()}
+            onClick={() => issueToken(tokenName.trim(), expiryDays, canPropose)}
             data-testid="mcp-create-token"
           >
             {t('mcp.create_token', { defaultValue: 'Create token' })}
@@ -310,29 +440,9 @@ export function McpSettingsPanel({ origin }: McpSettingsPanelProps) {
                 {t('mcp.copy', { defaultValue: 'Copy' })}
               </Button>
             </div>
-            <p className="mt-3 text-xs text-content-secondary">
-              {t('mcp.config_hint', { defaultValue: 'Paste this into the MCP server list of your AI client:' })}
-            </p>
-            <pre
-              className="mt-1 max-h-56 overflow-auto rounded bg-surface-secondary p-2 text-xs"
-              dir="ltr"
-              data-testid="mcp-config"
-            >
-              {config}
-            </pre>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <Button size="sm" variant="secondary" icon={<Copy size={14} />} onClick={() => void copy(config)}>
-                {t('mcp.copy_config', { defaultValue: 'Copy configuration' })}
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                icon={<Copy size={14} />}
-                onClick={() => void copy(buildHandshakeCheck(serverOrigin, revealed.token))}
-              >
-                {t('mcp.copy_check', { defaultValue: 'Copy connection test' })}
-              </Button>
-            </div>
+            <Button size="sm" variant="ghost" className="mt-2" onClick={() => setRevealed(null)}>
+              {t('mcp.gfd_hide_token', { defaultValue: 'Hide token' })}
+            </Button>
           </div>
         )}
       </section>
@@ -494,6 +604,9 @@ export function McpSettingsPanel({ origin }: McpSettingsPanelProps) {
                   ? t('mcp.tool_kind_read', { defaultValue: 'Read' })
                   : t('mcp.tool_kind_propose', { defaultValue: 'Proposal' })}
               </Badge>
+              {tool.stage && (
+                <Badge size="sm" variant="neutral">{tool.stage}</Badge>
+              )}
               {!tool.available && (
                 <Badge size="sm" variant="warning">
                   {t('mcp.tool_module_off', { defaultValue: 'Module off' })}

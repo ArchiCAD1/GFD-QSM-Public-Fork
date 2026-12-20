@@ -160,6 +160,8 @@ async def require_project(session: AsyncSession, project_id: uuid.UUID, principa
     from app.dependencies import verify_project_access
     from app.modules.projects.models import Project
 
+    if not principal.allows_project(project_id):
+        raise ToolError("project_not_found", "Project not found or not accessible.")
     try:
         await verify_project_access(project_id, str(principal.user_id), session)
     except HTTPException:

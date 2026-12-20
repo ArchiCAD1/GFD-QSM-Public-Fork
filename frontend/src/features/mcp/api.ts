@@ -14,6 +14,9 @@ export const MCP_BASE = '/v1/mcp';
 /** Path an external client posts to, relative to the server origin. */
 export const MCP_ENDPOINT_PATH = '/api/v1/mcp';
 
+export const MCP_WORKFLOW_STAGES = ['setup', 'measure', 'revise', 'handoff'] as const;
+export type McpStage = (typeof MCP_WORKFLOW_STAGES)[number];
+
 export interface McpSettings {
   enabled: boolean;
   rate_limit_per_minute: number;
@@ -46,6 +49,7 @@ export interface McpToolInfo {
   description: string;
   permission: string | null;
   available: boolean;
+  stage?: string;
 }
 
 export interface McpToolCall {
@@ -80,6 +84,8 @@ export interface McpTokenCreate {
   name: string;
   expires_in_days: number | null;
   can_propose: boolean;
+  agent_role: 'reader' | 'estimator' | 'coordinator';
+  stages: McpStage[];
 }
 
 export const mcpKeys = {

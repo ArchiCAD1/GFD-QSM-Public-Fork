@@ -71,11 +71,11 @@ function serve(overrides: Record<string, unknown> = {}) {
   });
 }
 
-function renderPanel() {
+function renderPanel(origin = 'http://127.0.0.1:49157') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <McpSettingsPanel origin="https://erp.example.com" />
+      <McpSettingsPanel origin={origin} />
     </QueryClientProvider>,
   );
 }
@@ -107,7 +107,7 @@ describe('McpSettingsPanel', () => {
     expect(apiGet).toHaveBeenCalledWith(expect.stringMatching(/status=proposed/));
   });
 
-  it('creates a token and shows its secret and the client configuration once', async () => {
+  it('creates a read-only token with all workflow stages and keeps its secret out of templates', async () => {
     serve();
     apiPost.mockResolvedValue({ ...TOKEN, id: 't-2', name: 'IDE', token: 'oe_the_secret' });
     renderPanel();
@@ -115,11 +115,80 @@ describe('McpSettingsPanel', () => {
     fireEvent.change(screen.getByTestId('mcp-token-name'), { target: { value: 'IDE' } });
     fireEvent.click(screen.getByTestId('mcp-create-token'));
     await waitFor(() =>
-      expect(apiPost).toHaveBeenCalledWith('/v1/mcp/tokens/', { name: 'IDE', expires_in_days: 90, can_propose: true }),
+      expect(apiPost).toHaveBeenCalledWith('/v1/mcp/tokens/', {
+        name: 'IDE', expires_in_days: 90, can_propose: false, agent_role: 'reader',
+        stages: ['setup', 'measure', 'revise', 'handoff'],
+      }),
     );
-    const config = await screen.findByTestId('mcp-config');
-    expect(config.textContent).toContain('Bearer oe_the_secret');
-    expect(config.textContent).toContain('https://erp.example.com/api/v1/mcp');
+    const secret = await screen.findByTestId('mcp-revealed');
+    expect(secret).toHaveTextContent('oe_the_secret');
+    const config = screen.getByTestId('mcp-config');
+    expect(config).toHaveTextContent('<your-token>');
+    expect(config).toHaveTextContent('http://127.0.0.1:49157');
+    expect(config).not.toHaveTextContent('oe_the_secret');
+    fireEvent.click(screen.getByRole('button', { name: 'Hide token' }));
+    expect(screen.queryByText('oe_the_secret')).toBeNull();
+    expect(screen.getByTestId('mcp-config')).toBeInTheDocument();
+  });
+
+  it('offers three local client formats and uses the running desktop port', async () => {
+    serve();
+    renderPanel();
+    expect(await screen.findByTestId('mcp-local-endpoint')).toHaveTextContent('http://127.0.0.1:49157/api/v1/mcp');
+    expect(screen.getByTestId('mcp-workflow-stages')).toHaveTextContent('setup, measure, revise, handoff');
+    const client = screen.getByRole('combobox', { name: 'AI client' });
+    expect(screen.getByTestId('mcp-config')).toHaveTextContent('"mcpServers"');
+    fireEvent.change(client, { target: { value: 'codex' } });
+    expect(screen.getByTestId('mcp-config')).toHaveTextContent('[mcp_servers.gfd-qsm]');
+    fireEvent.change(client, { target: { value: 'gemini' } });
+    expect(screen.getByTestId('mcp-config')).toHaveTextContent('"mcpServers"');
+    expect(screen.getByRole('link', { name: 'Read the local setup guide' })).toHaveAttribute(
+      'href', 'https://github.com/ArchiCAD1/GFD-QSM/blob/main/docs/api/mcp.md',
+    );
+  });
+
+  it('creates a short-lived starter with no proposal privileges', async () => {
+    serve();
+    apiPost.mockResolvedValue({ ...TOKEN, token: 'oe_test_fixture' });
+    renderPanel();
+    const starter = screen.getByRole('button', { name: 'Create read-only starter token' });
+    await waitFor(() => expect(starter).toBeEnabled());
+    fireEvent.click(starter);
+    await waitFor(() => expect(apiPost).toHaveBeenCalledWith('/v1/mcp/tokens/', {
+      name: 'Desktop MCP (read only)', expires_in_days: 30, can_propose: false, agent_role: 'reader',
+      stages: ['setup', 'measure', 'revise', 'handoff'],
+    }));
+  });
+
+  it('grants estimator proposals only after opt-in and never directly applies a change', async () => {
+    serve();
+    apiPost.mockResolvedValue({ ...TOKEN, token: 'oe_test_fixture' });
+    renderPanel();
+    await screen.findByText('Laptop');
+    const allow = screen.getByRole('checkbox', { name: 'May propose changes' });
+    expect(allow).not.toBeChecked();
+    fireEvent.click(allow);
+    expect(screen.getByRole('combobox', { name: 'Proposal scope' })).toHaveValue('estimator');
+    fireEvent.change(screen.getByTestId('mcp-token-name'), { target: { value: 'BOQ assistant' } });
+    fireEvent.click(screen.getByTestId('mcp-create-token'));
+    await waitFor(() => expect(apiPost).toHaveBeenCalledWith('/v1/mcp/tokens/', {
+      name: 'BOQ assistant', expires_in_days: 90, can_propose: true, agent_role: 'estimator',
+      stages: ['setup', 'measure', 'revise', 'handoff'],
+    }));
+    expect(apiPost).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('link', { name: 'Review agent proposals' })).toHaveAttribute('href', '/ai-agents/proposals');
+  });
+
+  it('does not create a remote template or a new token from a hosted address', async () => {
+    serve();
+    renderPanel('https://hosted.example.com');
+    await screen.findByText('Laptop');
+    expect(screen.getByText(/Remote addresses are not supported/)).toBeInTheDocument();
+    expect(screen.queryByTestId('mcp-config')).toBeNull();
+    fireEvent.change(screen.getByTestId('mcp-token-name'), { target: { value: 'IDE' } });
+    expect(screen.getByTestId('mcp-create-token')).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Create read-only starter token' })).toBeDisabled();
+    expect(apiPost).not.toHaveBeenCalled();
   });
 
   it('cannot create a token while MCP is switched off', async () => {

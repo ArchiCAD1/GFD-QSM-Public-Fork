@@ -1,27 +1,13 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.datadrivenconstruction/openconstructionerp",
-  "title": "OpenConstructionERP",
-  "description": "Work with construction projects (BOQ, takeoff, costs, schedule, RFIs) in a self-hosted ERP; every write is a proposal a person applies.",
+  "name": "io.github.archicad1/gfd-qsm",
+  "title": "GFD QSM",
+  "description": "Private local bridge for authorized BOQ tools. Changes stay proposals until reviewed in GFD QSM.",
   "version": "0.1.0",
-  "websiteUrl": "https://github.com/datadrivenconstruction/OpenConstructionERP",
+  "websiteUrl": "https://github.com/ArchiCAD1/GFD-QSM",
   "repository": {
-    "url": "https://github.com/datadrivenconstruction/OpenConstructionERP",
+    "url": "https://github.com/ArchiCAD1/GFD-QSM",
     "source": "github",
     "subfolder": "packages/mcp-client"
-  },
-  "packages": [
-    {
-      "registryType": "npm",
-      "registryBaseUrl": "https://registry.npmjs.org",
-      "identifier": "openconstructionerp-mcp",
-      "version": "0.1.0",
-      "transport": { "type": "stdio" },
-      "environmentVariables": [
-        { "name": "OCERP_URL", "description": "Address of your OpenConstructionERP server, e.g. https://erp.example.com", "isRequired": true, "isSecret": false, "format": "string" },
-        { "name": "OCERP_MCP_TOKEN", "description": "MCP token from Settings > Integrations > AI clients (MCP)", "isRequired": true, "isSecret": true, "format": "string" },
-        { "name": "OCERP_MCP_STAGES", "description": "Optional comma-separated tool stages to list, e.g. setup,estimate", "isRequired": false, "isSecret": false, "format": "string" }
-      ]
-    }
-  ]
+  }
 }

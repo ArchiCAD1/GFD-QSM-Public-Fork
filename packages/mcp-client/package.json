@@ -1,14 +1,36 @@
 {
-  "name": "openconstructionerp-mcp",
+  "name": "gfd-qsm-mcp",
   "version": "0.1.0",
-  "description": "Connect any stdio MCP client to a running OpenConstructionERP server (token auth, proposals only).",
-  "mcpName": "io.github.datadrivenconstruction/openconstructionerp",
+  "description": "Local stdio bridge for GFD QSM desktop MCP clients. No hosted GFD service or model key.",
+  "mcpName": "io.github.archicad1/gfd-qsm",
   "license": "AGPL-3.0-or-later",
   "type": "module",
-  "bin": { "openconstructionerp-mcp": "bin/openconstructionerp-mcp.js" },
-  "files": ["bin/", "README.md", "server.json"],
-  "engines": { "node": ">=18" },
-  "scripts": { "test": "node --test test/bridge.test.mjs" },
-  "keywords": ["mcp", "model-context-protocol", "construction", "erp", "boq"],
-  "repository": { "type": "git", "url": "https://github.com/datadrivenconstruction/OpenConstructionERP.git", "directory": "packages/mcp-client" }
+  "bin": {
+    "gfd-qsm-mcp": "bin/openconstructionerp-mcp.js",
+    "openconstructionerp-mcp": "bin/openconstructionerp-mcp.js"
+  },
+  "files": [
+    "bin/",
+    "README.md",
+    "server.json"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/bridge.test.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "construction",
+    "erp",
+    "boq"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ArchiCAD1/GFD-QSM.git",
+    "directory": "packages/mcp-client"
+  },
+  "private": true
 }

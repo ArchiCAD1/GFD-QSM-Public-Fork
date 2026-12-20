@@ -1,88 +1,52 @@
-# openconstructionerp-mcp
+# GFD QSM local MCP bridge
 
-Connect an MCP client (a desktop assistant, an IDE, a coding agent or your own script) to a running
-OpenConstructionERP server. The package is a small bridge with no dependencies: it speaks MCP over
-stdio to the client and forwards each message to your server's `/api/v1/mcp` endpoint with your token.
+The private source bridge lets a **local** MCP client speak stdio to a running GFD QSM application over loopback. It does not start GFD QSM, expose a hosted endpoint, call a model, or need a GFD model key. Bring your own Claude, Codex or Gemini configuration. See [client setup and read/proposal acceptance](../../docs/api/mcp.md).
 
-The client acts as you and nothing more. It sees the projects your role and memberships allow, and
-it never changes data directly: every write becomes a proposal that waits in **Agent proposals**
-until a person applies it. Applied changes can be undone.
-
-## 1. Get a token
-
-In the ERP open **Settings > Integrations > AI clients (MCP)**, tick *Allow AI clients to connect*
-and create a token. Copy it; it is shown once. Narrow it to a role and projects if you like.
-
-## 2. Check the connection
+Run the checked-out entry point with Node.js 18 or later. Do not use a registry package. The legacy filename is retained for local compatibility:
 
 ```bash
-OCERP_URL=https://erp.example.com OCERP_MCP_TOKEN=oe_... npx -y openconstructionerp-mcp --check
+node /absolute/path/to/GFD-QSM/packages/mcp-client/bin/openconstructionerp-mcp.js --help
 ```
 
-It prints the server name and the number of tools, or the reason it could not connect.
+## macOS Keychain launcher
 
-## 3. Add it to your client
+1. In GFD QSM create a short-lived MCP token, first with **May propose changes unchecked**. In the local macOS login Keychain, create a generic password item named `GFD QSM MCP` with account `gfd-qsm`. Save the token as its password; do not write it into this file, client config, terminal history or chat.
+2. Save the following launcher **outside the checkout** in a directory only you can edit. Replace the Node and source paths with actual absolute paths and change **only the port** in the loopback URL to match the local GFD QSM backend. Set the launcher executable for yourself (`chmod 700 /absolute/user-private/path/gfd-qsm-mcp-launcher.sh`).
 
-### Clients that launch stdio servers (most desktop and IDE clients)
+```bash
+#!/bin/sh
+set -eu
 
-Add this to the client's MCP server list (usually a JSON file named in its settings, under
-`mcpServers` or `servers`), then restart the client:
-
-```json
-{
-  "mcpServers": {
-    "openconstructionerp": {
-      "command": "npx",
-      "args": ["-y", "openconstructionerp-mcp"],
-      "env": {
-        "OCERP_URL": "https://erp.example.com",
-        "OCERP_MCP_TOKEN": "oe_..."
-      }
-    }
+GFD_QSM_URL='http://127.0.0.1:8080'
+GFD_QSM_MCP_STAGES='setup,measure,revise,handoff'
+if [ -z "${GFD_QSM_MCP_TOKEN:-}" ]; then
+  GFD_QSM_MCP_TOKEN="$(/usr/bin/security find-generic-password -s 'GFD QSM MCP' -a 'gfd-qsm' -w)" || {
+    printf '%s\n' 'GFD QSM MCP token is not available in the login Keychain.' >&2
+    exit 2
   }
-}
+fi
+if [ -z "$GFD_QSM_MCP_TOKEN" ]; then
+  printf '%s\n' 'GFD QSM MCP token is empty.' >&2
+  exit 2
+fi
+export GFD_QSM_URL GFD_QSM_MCP_STAGES GFD_QSM_MCP_TOKEN
+exec '/absolute/path/to/node' '/absolute/path/to/GFD-QSM/packages/mcp-client/bin/openconstructionerp-mcp.js' "$@"
 ```
 
-Clients configured from a terminal command take the same three parts: command `npx`, arguments
-`-y openconstructionerp-mcp`, and the two environment variables.
+3. In a local terminal run the launcher with `--check` and `--list-tools`. Use the launcher path as the stdio command in the three client examples. It places the secret into the child environment without printing it or supplying it as an argument. Do not run the launcher with shell tracing enabled. For separate client tokens, use distinct local Keychain item names in private launchers.
+4. On other platforms, use an approved local secret store or a client environment that inherits the token. Do not assume a GUI app inherits shell variables. If it cannot, use a private launcher for that OS or use a supported CLI client launched from the local environment instead. Never work around missing inheritance by publishing an endpoint.
 
-On Windows, if the client cannot start `npx` directly, use `"command": "cmd"` and
-`"args": ["/c", "npx", "-y", "openconstructionerp-mcp"]`.
+## Options and behavior
 
-### Clients that speak streamable HTTP
-
-These need no bridge. Point them at the server itself:
-
-```json
-{
-  "mcpServers": {
-    "openconstructionerp": {
-      "type": "http",
-      "url": "https://erp.example.com/api/v1/mcp",
-      "headers": { "Authorization": "Bearer oe_..." }
-    }
-  }
-}
-```
-
-## Options
-
-| Variable / flag | Meaning |
+| Setting or flag | Purpose |
 | --- | --- |
-| `OCERP_URL`, `--url` | Server address. `/api/v1/mcp` is added for you. |
-| `OCERP_MCP_TOKEN` | The token. It is read only from the environment, never from arguments, so it does not appear in process lists. `--token-env NAME` reads another variable. |
-| `OCERP_MCP_STAGES`, `--stages` | Tool stages to list (for example `setup,estimate`); default is the token's own. |
-| `OCERP_MCP_TIMEOUT_MS` | Per-request timeout, default 60000. |
-| `--check` | Connect, list tools and exit. |
+| `GFD_QSM_URL` / `OCERP_URL` / `--url` | Local backend origin; the bridge appends `/api/v1/mcp/`. Verify the actual port. |
+| `GFD_QSM_MCP_TOKEN` / `OCERP_MCP_TOKEN` | Token supplied through environment only; `--token-env NAME` selects another variable by name, not value. |
+| `GFD_QSM_MCP_STAGES` / `OCERP_MCP_STAGES` / `--stages` | List `setup,measure,revise,handoff` or use `all`. If omitted, the server applies its default listing. Listing is not authorization. |
+| `OCERP_MCP_TIMEOUT_MS` | Legacy per-request timeout setting; default 60000 ms. |
+| `--check` | Initialize, list tools, and print server/count diagnostics. |
+| `--list-tools` | Initialize and print allowed tool names as JSON. |
 
-The bridge writes only protocol messages to stdout and diagnostics to stderr. Answers keep the order
-of requests. A server it cannot reach, a timeout or a rejected token comes back to the client as a
-JSON-RPC error on the request that caused it.
+In stdio mode stdout is reserved for JSON-RPC and diagnostics go to stderr. A desktop client's inability to connect proves neither that the GFD service is down nor that it is exposed elsewhere: first confirm its local process, port, token, and client support. Use synthetic data and revoke temporary tokens after evaluation.
 
-## Security
-
-- Revoke the token in the ERP and the client stops at once.
-- Rate limits, project scope and the audit log are enforced by the server, not by this bridge.
-- Prefer a token limited to the projects the agent needs and an expiry date.
-
-Licence: AGPL-3.0-or-later, like the server.
+License: see [LICENSE](../../LICENSE) and [upstream attribution](../../README.md#upstream-attribution).

@@ -25,7 +25,7 @@ function fakeServer() {
       }
       if (msg.id === undefined) { res.writeHead(202); res.end(); return; }
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      const result = msg.method === 'tools/list' ? { tools: [{ name: 'list_projects' }] } : { serverInfo: { name: 'openconstructionerp' } };
+      const result = msg.method === 'tools/list' ? { tools: req.url?.endsWith('stages=all') ? [{ name: 'list_projects' }, { name: 'get_boq' }] : [{ name: 'list_projects' }] } : { serverInfo: { name: 'gfd-qsm' } };
       res.end(JSON.stringify({ jsonrpc: '2.0', id: msg.id, result }));
     });
   });
@@ -40,7 +40,7 @@ test('token is refused on the command line and read from the environment', () =>
 
 test('endpoint is normalised', () => {
   assert.equal(endpointFor('https://erp.example.com/', ''), 'https://erp.example.com/api/v1/mcp/');
-  assert.equal(endpointFor('https://erp.example.com/api/v1/mcp', 'setup,estimate'), 'https://erp.example.com/api/v1/mcp/?stages=setup%2Cestimate');
+  assert.equal(endpointFor('https://erp.example.com/api/v1/mcp', 'setup,revise'), 'https://erp.example.com/api/v1/mcp/?stages=setup%2Crevise');
   assert.equal(endpointFor('erp.example.com/sub', ''), 'https://erp.example.com/sub/api/v1/mcp/');
 });
 
@@ -76,8 +76,48 @@ test('stdio round trip keeps stdout protocol-only and in request order', async (
     const code = await new Promise((r) => child.on('close', r));
     assert.equal(code, 0);
     const lines = out.trim().split('\n').map((l) => JSON.parse(l));
-    assert.deepEqual(lines.map((l) => l.id), [null, 1, 2]);
-    assert.equal(lines[0].error.code, -32700);
+    assert.deepEqual(lines.map((l) => l.id), [1, null, 2]);
+    assert.equal(lines[1].error.code, -32700);
+  } finally {
+    server.close();
+  }
+});
+
+test('first-party environment aliases take precedence, without breaking older desktop configs', () => {
+  const settings = parseArgs([], {
+    GFD_QSM_URL: 'http://127.0.0.1:8080',
+    GFD_QSM_MCP_TOKEN: 'test-token',
+    GFD_QSM_MCP_STAGES: 'all',
+    OCERP_URL: 'https://legacy.example',
+    OCERP_MCP_TOKEN: 'legacy',
+  });
+  assert.equal(settings.url, 'http://127.0.0.1:8080');
+  assert.equal(settings.token, 'test-token');
+  assert.equal(settings.stages, 'all');
+});
+
+test('no cleartext non-loopback bearer transport, URL credentials, or unknown stages', () => {
+  assert.throws(() => endpointFor('http://remote.example', 'all'), /loopback HTTP/);
+  assert.throws(() => endpointFor('https://token@remote.example', 'all'), /include credentials/);
+  assert.throws(() => endpointFor('https://remote.example', 'estimate'), /comma-separated/);
+  assert.equal(endpointFor('http://[::1]:8080', 'all'), 'http://[::1]:8080/api/v1/mcp/?stages=all');
+});
+
+test('desktop diagnostic lists authorized tools with the full stages and no token in output', async () => {
+  const { server, seen, url } = await fakeServer();
+  try {
+    const child = spawn(process.execPath, [BIN, '--list-tools', '--stages', 'all'], {
+      env: { ...process.env, OCERP_MCP_NO_MAIN: '', GFD_QSM_URL: url, GFD_QSM_MCP_TOKEN: 'good' },
+    });
+    let out = '';
+    let diagnostics = '';
+    child.stdout.on('data', (d) => (out += d));
+    child.stderr.on('data', (d) => (diagnostics += d));
+    assert.equal(await new Promise((done) => child.on('close', done)), 0);
+    assert.deepEqual(JSON.parse(out), { tools: ['list_projects', 'get_boq'] });
+    assert.deepEqual(seen.map((request) => request.msg.method), ['initialize', 'notifications/initialized', 'tools/list']);
+    assert(seen.every((request) => request.url === '/api/v1/mcp/?stages=all'));
+    assert(!out.includes('good') && !diagnostics.includes('good'));
   } finally {
     server.close();
   }

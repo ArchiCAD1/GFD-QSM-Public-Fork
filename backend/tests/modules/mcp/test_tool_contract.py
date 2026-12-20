@@ -9,7 +9,7 @@ from app.modules.mcp.registry import META_STAGE, STAGES, register_read_tool, sta
 from app.modules.mcp.search import SearchDoc, rank, tokenize
 from app.modules.mcp.tools import McpTool, ToolOutcome, all_tools, find_tool
 
-READS = 35
+READS = 41
 
 
 def test_catalogue_size_and_unique_names() -> None:

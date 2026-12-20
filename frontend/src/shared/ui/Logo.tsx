@@ -29,7 +29,7 @@ const sizeMap: Record<LogoSize, string> = {
 
 /** OpenConstructionERP mark, rendered from the unmodified brand-kit SVGs. */
 export function Logo({ size = 'md', animate = false, tone = 'auto', className }: LogoProps) {
-  const img = 'block h-full w-full select-none';
+  const img = 'block h-full w-full select-none object-contain rounded-[15%]';
   return (
     <span
       className={clsx(sizeMap[size], 'relative inline-block shrink-0', animate && 'animate-fade-in', className)}
@@ -37,7 +37,7 @@ export function Logo({ size = 'md', animate = false, tone = 'auto', className }:
     >
       {tone !== 'dark' && (
         <img
-          src={publicAsset('/brand/erp/erp-mark-light.svg')}
+          src={publicAsset('/brand/gfd/company-logo.png')}
           alt=""
           aria-hidden
           draggable={false}
@@ -46,7 +46,7 @@ export function Logo({ size = 'md', animate = false, tone = 'auto', className }:
       )}
       {tone !== 'light' && (
         <img
-          src={publicAsset('/brand/erp/erp-mark-dark.svg')}
+          src={publicAsset('/brand/gfd/company-logo.png')}
           alt=""
           aria-hidden
           draggable={false}
@@ -78,8 +78,8 @@ export function Wordmark({ size = 'md', className }: { size?: LogoSize; classNam
       className={clsx(textSizeMap[size], 'whitespace-nowrap leading-none text-content-primary', className)}
       style={{ fontFamily: WORDMARK_FONT }}
     >
-      <span className="font-normal">OpenConstruction</span>
-      <span className="font-semibold">ERP</span>
+      <span className="font-normal">GFD </span>
+      <span className="font-semibold">QSM</span>
     </span>
   );
 }
@@ -98,7 +98,7 @@ export function LogoWithText({ size = 'md', animate, tone, className }: LogoWith
     <span
       className={clsx('inline-flex items-center', gap, className)}
       role="img"
-      aria-label="OpenConstructionERP"
+      aria-label="GFD QSM"
     >
       <Logo size={size} animate={animate} tone={tone} />
       <Wordmark size={size} />
@@ -134,14 +134,14 @@ const LOCKUP = {
 export function BrandLockup({ size = 'nav', animate, className }: { size?: keyof typeof LOCKUP; animate?: boolean; className?: string }) {
   const s = LOCKUP[size];
   return (
-    <span className={clsx('inline-flex items-center', s.gap, className)} role="img" aria-label="OpenConstructionERP" style={{ ['--oe-lockup-mark' as string]: s.mark }}>
+    <span className={clsx('inline-flex items-center', s.gap, className)} role="img" aria-label="GFD QSM" style={{ ['--oe-lockup-mark' as string]: s.mark }}>
       <Logo animate={animate} className="!h-[var(--oe-lockup-mark)] !w-[var(--oe-lockup-mark)]" />
       <span
         aria-hidden
         className="whitespace-nowrap font-medium leading-none tracking-tight text-content-primary"
         style={{ fontFamily: WORDMARK_FONT, fontSize: s.text }}
       >
-        OpenConstruction<span className="text-oe-blue">ERP</span>
+        GFD <span className="text-oe-blue">QSM</span>
       </span>
     </span>
   );

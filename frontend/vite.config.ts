@@ -248,10 +248,10 @@ export default defineConfig({
       // server is HMR-driven and a stale workbox precache would mask
       // edits during development.  ``npm run build`` still emits both.
       devOptions: { enabled: false },
-      includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'brand/erp/*.svg', 'pwa/*.png'],
+      includeAssets: ['brand/gfd/*.png'],
       manifest: {
-        name: 'OpenConstructionERP',
-        short_name: 'OCERP',
+        name: 'GFD QSM',
+        short_name: 'GFD QSM',
         description:
           'Open-source construction cost estimation, BIM takeoff, BOQ, tendering and field operations.',
         theme_color: '#2987F8',
@@ -262,12 +262,9 @@ export default defineConfig({
         scope: './',
         lang: 'en',
         icons: [
-          { src: 'brand/erp/erp-appicon-512.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
-          { src: 'pwa/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: 'pwa/icon-256.png', sizes: '256x256', type: 'image/png', purpose: 'any' },
-          { src: 'pwa/icon-384.png', sizes: '384x384', type: 'image/png', purpose: 'any' },
-          { src: 'pwa/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: 'pwa/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'brand/gfd/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'brand/gfd/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'brand/gfd/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {

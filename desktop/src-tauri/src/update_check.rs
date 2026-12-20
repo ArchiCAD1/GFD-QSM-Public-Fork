@@ -47,12 +47,12 @@ use std::time::Duration;
 use tauri::Manager;
 
 /// The repository the desktop build is published from.
-const REPO: &str = "datadrivenconstruction/OpenConstructionERP";
+const REPO: &str = "ArchiCAD1/GFD-QSM";
 
 /// Bare product token. GitHub answers 403 to a request that carries no
 /// user-agent at all, so one is required; it deliberately carries no version,
 /// no machine name and nothing else that would report anything outward.
-const USER_AGENT: &str = "OpenConstructionERP-Desktop";
+const USER_AGENT: &str = "GFD-QSM-Desktop";
 
 /// Short on purpose. This runs beside startup and must never be the reason
 /// anything waits, so a proxy that accepts a connection and then says nothing

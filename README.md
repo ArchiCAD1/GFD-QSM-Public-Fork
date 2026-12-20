@@ -1,3 +1,11 @@
+# GFD QSM
+
+Internal quantity-surveying evaluation fork of [OpenConstructionERP](https://github.com/datadrivenconstruction/OpenConstructionERP). This is not a production release. The GitHub fork is public: never commit client drawings, pricing, credentials, or database exports.
+
+This fork changes the visible application identity, with the GFD company logo, separate desktop bundle identity, and browser/PWA icons. The original AGPL license, upstream notices and third-party attribution remain in effect. The GFD logo is a company mark, not a grant of trademark rights. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Use synthetic or sanitized drawings for checkout tests.
+
+---
+
 <div align="center">
 
 # OpenConstructionERP

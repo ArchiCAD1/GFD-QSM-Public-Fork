@@ -1,9 +1,9 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "OpenConstructionERP",
+  "productName": "GFD QSM",
   "version": "21.0.0",
-  "identifier": "io.openconstructionerp.desktop",
-  "mainBinaryName": "OpenConstructionERP",
+  "identifier": "com.gerardofaustindesigns.gfdqsm",
+  "mainBinaryName": "GFD-QSM",
   "build": {
     "frontendDist": "../../frontend/dist",
     "beforeBuildCommand": "",
@@ -15,7 +15,7 @@
       {
         "label": "main",
         "url": "splash.html",
-        "title": "OpenConstructionERP",
+        "title": "GFD QSM",
         "width": 1280,
         "height": 800,
         "minWidth": 1024,
@@ -28,9 +28,9 @@
       }
     ],
     "trayIcon": {
-      "iconPath": "icons/icon.png",
+      "iconPath": "icons/gfd/icon-512.png",
       "iconAsTemplate": false,
-      "tooltip": "OpenConstructionERP"
+      "tooltip": "GFD QSM"
     },
     "security": {
       "csp": null
@@ -40,18 +40,18 @@
     "active": true,
     "targets": "all",
     "createUpdaterArtifacts": false,
-    "publisher": "DataDrivenConstruction",
+    "publisher": "Gerardo Faustin Designs Limited",
     "copyright": "Copyright DataDrivenConstruction. Licensed under AGPL-3.0.",
     "category": "Business",
     "shortDescription": "Open-source construction cost estimation and BOQ platform.",
-    "longDescription": "OpenConstructionERP is an open-source platform for construction cost estimation, bills of quantities, and data validation, with CAD/BIM quantity takeoff and multi-currency support across 29 locales. It runs fully local on an embedded database, so there is no Python install or extra setup to manage. Import, validate, estimate, and report from a single desktop app that works offline.",
+    "longDescription": "GFD QSM is an internal evaluation fork of OpenConstructionERP, an open-source platform for construction cost estimation, bills of quantities, and data validation, with CAD/BIM quantity takeoff and multi-currency support across 29 locales. It runs fully local on an embedded database, so there is no Python install or extra setup to manage. Import, validate, estimate, and report from a single desktop app that works offline.",
     "licenseFile": "../../LICENSE",
     "icon": [
-      "icons/32x32.png",
-      "icons/128x128.png",
-      "icons/128x128@2x.png",
-      "icons/icon.icns",
-      "icons/icon.ico"
+      "icons/gfd/icon-32.png",
+      "icons/gfd/icon-128.png",
+      "icons/gfd/icon-256.png",
+      "icons/gfd/icon.icns",
+      "icons/gfd/icon.ico"
     ],
     "externalBin": [
       "binaries/openconstructionerp-server"
@@ -64,7 +64,7 @@
         "type": "offlineInstaller"
       },
       "nsis": {
-        "installerIcon": "icons/icon.ico",
+        "installerIcon": "icons/gfd/icon.ico",
         "headerImage": "installer/header.bmp",
         "sidebarImage": "installer/sidebar.bmp",
         "installMode": "perMachine",
